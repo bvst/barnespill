@@ -1,0 +1,69 @@
+# barnespill – Rally Pals 🏁
+
+A racing game for kids that runs on **iPad, iPhone and Android** (and desktop browsers), and works **fully offline**.
+
+- Pick one of **8 racers** (Frida the fox, Bjørn the bear, Mia the cat, Fred the frog, Pingo the penguin, Rosa the bunny, Luna the unicorn, Robo the robot)
+- Pick one of **4 vehicles**, each handles differently: Go-Kart, Race Car, Monster Truck, Scooter
+- **6 tracks** that get harder step by step. Finish in the top 3 to unlock the next one:
+
+| # | Track | Difficulty | What's new |
+|---|-------|-----------|------------|
+| 1 | Sunny Meadow | Easy | Wide oval, slow opponents, **tutorial hints** that teach the controls |
+| 2 | Lazy River | Easy | Gentle S-curves, 3 laps |
+| 3 | Pine Forest | Medium | Sharper corners, narrower road, first **oil puddles** |
+| 4 | Desert Canyon | Medium | Hairpin turns, more oil |
+| 5 | Snowy Peaks | Hard | **Icy, slippery road**, twisty |
+| 6 | Volcano Rush | Expert | Narrowest and twistiest, fastest opponents |
+
+## Controls
+
+- **Left half of the screen:** steer left / right
+- **Right half of the screen:** green **GO** to drive, red **STOP** to brake or reverse
+- Yellow arrow pads give a speed boost
+- **Auto-gas** (in Settings) makes the car drive by itself, so the youngest players only need to steer
+- Keyboard: arrow keys / WASD, P to pause
+
+## Playing offline
+
+The game is a Progressive Web App with no external dependencies: all graphics and sounds are generated in code, and a service worker (`sw.js`) caches every file the first time the game is opened.
+
+1. Host the folder on any HTTPS web server (e.g. GitHub Pages: *Settings → Pages → Deploy from branch*).
+2. Open the URL once on the device while online.
+3. Install it:
+   - **iPad / iPhone (Safari):** Share button → *Add to Home Screen*
+   - **Android (Chrome):** tap *Install* on the title screen, or menu → *Install app*
+4. From then on, launch it from the home screen icon, no internet needed.
+
+Progress (unlocked tracks, stars, best times) is saved on the device.
+
+## Development
+
+No build step. Serve the folder and open `index.html`:
+
+```sh
+python3 -m http.server 8000     # then open http://localhost:8000
+```
+
+Automated checks (track geometry, full simulated races on every track with every vehicle, offline reload, screenshots):
+
+```sh
+node tools/test.js [screenshot-dir]
+```
+
+`node tools/make-icons.js` regenerates the app icons.
+
+**When you change any game file, bump `VERSION` in `sw.js`** so installed copies pick up the update.
+
+### Files
+
+- `js/data.js` – characters, vehicles, themes and track definitions (edit here to add tracks)
+- `js/race.js` – physics, AI, laps, tutorial, rendering of a race
+- `js/art.js` – all drawings (characters, vehicles, trees…)
+- `js/track.js` – turns control points into a smooth track
+- `js/input.js` – multi-touch and keyboard controls
+- `js/audio.js` – synthesised sound effects
+- `js/main.js` – menus, game flow, offline/service-worker setup
+
+### App stores (optional)
+
+To publish in the App Store / Google Play, the same folder can be wrapped with [Capacitor](https://capacitorjs.com/) (`npx cap init`, set `webDir` to this folder, then `npx cap add ios` / `npx cap add android`). Building the iOS app needs a Mac with Xcode.
