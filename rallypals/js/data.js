@@ -62,6 +62,12 @@
       offroad: 0.42, grip: 1, dust: '#8a6a3a',
       decos: ['tree', 'tree', 'bush', 'flower', 'pond', 'rock'],
     },
+    ocean: {
+      ground: '#f1d89c', ground2: '#e9cb87', ground3: '#f8e7bd',
+      road: '#5f6672', roadEdge: '#ffffff', curb: '#1e88e5', line: 'rgba(255,255,255,0.65)',
+      offroad: 0.45, grip: 1, dust: '#d9b878',
+      decos: ['palm', 'palm', 'palm', 'umbrella', 'rock', 'flowerbush'],
+    },
     desert: {
       ground: '#e9c47e', ground2: '#ddb46a', ground3: '#f2d496',
       road: '#7a6c63', roadEdge: '#fff4dd', curb: '#e67e22', line: 'rgba(255,255,255,0.6)',
@@ -128,6 +134,19 @@
       boosts: [{ t: 0.04, lat: 0 }, { t: 0.5, lat: 0.15 }, { t: 0.8, lat: -0.1 }],
       oil: [{ t: 0.66, lat: 0.2 }],
       decoCount: 420,
+    },
+    {
+      // Beach track: a glass tunnel under the sea, a ramp jump over water,
+      // and flowering bushes at the finish line.
+      id: 'ocean', name: 'Ocean Adventure', difficulty: 'Medium', theme: 'ocean',
+      laps: 3, width: 230, finishBushes: true,
+      ai: [0.68, 0.73, 0.78, 0.83], rubber: 0.3,
+      points: [[0, -1200], [1200, -1200], [2000, -900], [2300, -200], [2000, 500], [1500, 900], [1300, 1600], [800, 2300], [0, 2500], [-800, 2300], [-1300, 1600], [-1500, 900], [-2100, 500], [-2400, -200], [-2000, -900], [-1200, -1200]],
+      sea: [[[-4200, 1300], [-2600, 1450], [-1000, 1250], [0, 1380], [1000, 1250], [2600, 1450], [4200, 1300], [4200, 4400], [-4200, 4400]]],
+      jumps: [{ at: [-2250, -560], gap: 170 }],
+      boosts: [{ at: [-2330, -330], lat: 0 }, { t: 0.08, lat: 0 }, { at: [800, 2300], lat: 0 }],
+      oil: [],
+      decoCount: 300,
     },
     {
       id: 'desert', name: 'Desert Canyon', difficulty: 'Medium', theme: 'desert',

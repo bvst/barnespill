@@ -65,6 +65,24 @@
     return { s, N, step, length: total, path };
   }
 
+  function pointInPoly(x, y, pts) {
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const a = pts[i], b = pts[j];
+      if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+    }
+    return inside;
+  }
+  function bboxOf(pts) {
+    const bb = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+    for (const p of pts) {
+      bb.minX = Math.min(bb.minX, p.x); bb.minY = Math.min(bb.minY, p.y);
+      bb.maxX = Math.max(bb.maxX, p.x); bb.maxY = Math.max(bb.maxY, p.y);
+    }
+    return bb;
+  }
+  const inBB = (bb, x, y) => x >= bb.minX && x <= bb.maxX && y >= bb.minY && y <= bb.maxY;
+
   RG.buildTrack = function (def, index) {
     const main = sampleCurve(def.points, true);
     const s = main.s, N = main.N;
@@ -89,9 +107,6 @@
       return { i, x: p.x - p.ty * lat * W, y: p.y + p.tx * lat * W, a: Math.atan2(p.ty, p.tx) };
     };
     T.at = at;
-    for (const b of def.boosts) T.boosts.push(at(b.t, b.lat));
-    for (const o of def.oil) T.oil.push(Object.assign(at(o.t, o.lat), { seed: Math.floor(o.t * 1000) }));
-
     const nearestIdx = (x, y) => {
       let best = 0, bd = Infinity;
       for (let k = 0; k < N; k++) {
@@ -100,6 +115,70 @@
       }
       return best;
     };
+    T.nearestIdx = nearestIdx;
+    const tOf = (o) => (o.at ? nearestIdx(o.at[0], o.at[1]) / N : o.t);
+    for (const b of def.boosts) T.boosts.push(at(tOf(b), b.lat));
+    for (const o of def.oil) T.oil.push(Object.assign(at(tOf(o), o.lat), { seed: Math.floor(tOf(o) * 1000) }));
+
+    // ---- water: the sea (road through it becomes a glass tunnel) ----
+    T.sea = [];
+    for (const w of def.sea || []) {
+      const c = sampleCurve(w, true);
+      T.sea.push({ path: c.path, pts: c.s, bbox: bboxOf(c.s) });
+    }
+    T.inSea = (x, y) => T.sea.some((w) => inBB(w.bbox, x, y) && pointInPoly(x, y, w.pts));
+
+    // ---- jumps: a ramp, then a water channel across the road ----
+    T.jumps = [];
+    T.gap = new Uint8Array(N);
+    for (const j of def.jumps || []) {
+      const gs = nearestIdx(j.at[0], j.at[1]);
+      const gapN = Math.round(j.gap / main.step);
+      const ge = (gs + gapN) % N;
+      const L = W / 2 + 260;
+      const A = s[gs], B = s[ge];
+      const pts = [
+        { x: A.x - A.ty * L, y: A.y + A.tx * L }, { x: B.x - B.ty * L, y: B.y + B.tx * L },
+        { x: B.x + B.ty * L, y: B.y - B.tx * L }, { x: A.x + A.ty * L, y: A.y - A.tx * L },
+      ];
+      const path = new Path2D();
+      path.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < 4; i++) path.lineTo(pts[i].x, pts[i].y);
+      path.closePath();
+      for (let k = 0; k <= gapN; k++) T.gap[(gs + k) % N] = 1;
+      T.jumps.push({ gs, ge, gapLen: gapN * main.step, rampStart: (gs - Math.round(130 / main.step) + N) % N, pts, path, bbox: bboxOf(pts) });
+    }
+    T.inJumpWater = (x, y) => T.jumps.some((j) => inBB(j.bbox, x, y) && pointInPoly(x, y, j.pts));
+
+    // road samples inside the sea are a tunnel
+    T.tunnel = new Uint8Array(N);
+    T.tunnelRuns = [];
+    if (T.sea.length) {
+      for (let k = 0; k < N; k++) if (!T.gap[k] && T.inSea(s[k].x, s[k].y)) T.tunnel[k] = 1;
+      let k = 0;
+      while (k < N) {
+        if (!T.tunnel[k]) { k++; continue; }
+        const start = k;
+        while (k < N && T.tunnel[k]) k++;
+        const end = k - 1;
+        const path = new Path2D();
+        path.moveTo(s[start].x, s[start].y);
+        for (let i = start + 1; i <= end; i++) path.lineTo(s[i].x, s[i].y);
+        T.tunnelRuns.push({ start, end, path });
+      }
+    }
+    // fish swimming in the sea near the tunnel
+    T.fish = [];
+    if (T.tunnelRuns.length) {
+      const fr = RG.rng(55 + index);
+      const cols = ['#ffb03b', '#ff6b8b', '#ffe14d', '#7cf0ff', '#b48cf0'];
+      for (let i = 0; i < 40; i++) {
+        const run = T.tunnelRuns[Math.floor(fr() * T.tunnelRuns.length)];
+        const p = s[run.start + Math.floor(fr() * (run.end - run.start))];
+        const side = fr() < 0.5 ? -1 : 1, off = W / 2 + 60 + fr() * 380;
+        T.fish.push({ x: p.x - p.ty * off * side, y: p.y + p.tx * off * side, r: 30 + fr() * 70, ph: fr() * 6.28, sp: (0.3 + fr() * 0.5) * (fr() < 0.5 ? -1 : 1), c: cols[Math.floor(fr() * cols.length)], size: 0.7 + fr() * 0.6 });
+      }
+    }
 
     // shortcuts: leave the main road at `from`, rejoin at `to`
     for (const sc of def.shortcuts || []) {
@@ -139,11 +218,23 @@
       return best;
     };
 
+    // flowering bushes lining the finish line
+    if (def.finishBushes) {
+      const fb = RG.rng(77 + index);
+      for (let d = -300; d <= 300; d += 62) {
+        for (const side of [-1, 1]) {
+          const p = s[(Math.round(d / main.step) + N) % N];
+          const lat = side * (W / 2 + 60 + fb() * 14);
+          T.decos.push({ type: 'flowerbush', x: p.x - p.ty * lat, y: p.y + p.tx * lat, r: RG.decoRadius('flowerbush'), v: Math.floor(fb() * 4) });
+        }
+      }
+    }
+
     // decorations, deterministic per track
     const rnd = RG.rng(1000 + index * 97);
     const pad = 650;
     let tries = 0;
-    while (T.decos.length < def.decoCount && tries < def.decoCount * 12) {
+    while (T.decos.length < def.decoCount + (def.finishBushes ? 22 : 0) && tries < def.decoCount * 12) {
       tries++;
       const type = theme.decos[Math.floor(rnd() * theme.decos.length)];
       const r = RG.decoRadius(type);
@@ -151,6 +242,7 @@
       const y = minY - pad + rnd() * (maxY - minY + pad * 2);
       const d = T.distToCenter(x, y);
       if (d < W / 2 + 70 + r) continue;
+      if (T.inSea(x, y) || T.inJumpWater(x, y)) continue;
       let clash = false;
       for (const o of T.decos) {
         const dx = o.x - x, dy = o.y - y;

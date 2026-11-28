@@ -147,11 +147,13 @@
     const pad = 16;
     const sc = Math.min((w - pad * 2) / (b.maxX - b.minX), (h - pad * 2) / (b.maxY - b.minY));
     g.save();
+    RG.rrect(g, 0, 0, w, h, 14); g.clip();
     g.translate(w / 2, h / 2);
     g.scale(sc, sc);
     g.translate(-(b.minX + b.maxX) / 2, -(b.minY + b.maxY) / 2);
     g.lineJoin = 'round';
     g.strokeStyle = th.roadEdge; g.lineWidth = T.width + 60; g.stroke(T.path);
+    for (const wt of T.sea.concat(T.jumps)) { g.fillStyle = '#3aa0e0'; g.fill(wt.path); }
     for (const sc of T.shortcuts) {
       g.strokeStyle = '#c99d63'; g.lineWidth = sc.width + 30; g.setLineDash([sc.width, sc.width * 0.6]); g.stroke(sc.path);
     }
@@ -173,7 +175,7 @@
       trackPreview(g, i, 230, 130);
       card.appendChild(c);
       const best = (save.best[t.id] != null ? 'Best ' + RG.formatTime(save.best[t.id]) : t.laps + ' laps') +
-        (t.shortcuts ? ' &middot; shortcuts!' : '');
+        (t.shortcuts ? ' &middot; shortcuts!' : '') + (t.jumps ? ' &middot; tunnel &amp; jump!' : '');
       card.insertAdjacentHTML('beforeend',
         '<div class="name">' + (i + 1) + '. ' + t.name + '</div>' +
         '<span class="badge ' + t.difficulty + '">' + t.difficulty + '</span>' +

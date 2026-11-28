@@ -108,6 +108,64 @@ const serve = require('./serve');
   await page.screenshot({ path: path.join(outDir, '07-results.png') });
 
   // later tracks, in-race view
+  // 2c. Ocean track: everyone jumps the ramp, nobody falls in by accident,
+  //     and a car that drives into the sea is put back on the road.
+  const oc = await page.evaluate(() => {
+    const ti = RG.TRACKS.findIndex((t) => t.jumps);
+    const r = new RG.Race({ trackIndex: ti, charId: 'fox', vehicleId: 'truck', settings: {} });
+    r.playerControl = function (car, input, dt) { this.aiControl(car, dt); };
+    const jumps = {}, splashes = {}, tunnel = {};
+    let n = 0;
+    const was = new Map();
+    while (!r.player.finished && n < 120 * 400) {
+      r.step(1 / 120, { steer: 0 }); n++;
+      for (const c of r.cars) {
+        if (c.air > 0 && !was.get(c)) jumps[c.name] = (jumps[c.name] || 0) + 1;
+        was.set(c, c.air > 0);
+        if (c.splash > 1.09) splashes[c.name] = (splashes[c.name] || 0) + 1;
+        if (r.T.tunnel[c.idx]) tunnel[c.name] = true;
+      }
+    }
+    // drive the player into the sea on purpose
+    const r2 = new RG.Race({ trackIndex: ti, charId: 'fox', vehicleId: 'kart', settings: {} });
+    r2.state = 'racing';
+    const p = r2.player;
+    p.x = 0; p.y = 1900; p.idx = r2.T.nearestIdx(0, 2500); p.vx = 0; p.vy = 0;
+    // put it in open water next to (not inside) the tunnel: move far off the road sideways
+    p.x = 1800; p.y = 2600; p.idx = r2.T.nearestIdx(800, 2300);
+    r2.trackPos(p); r2.items(p);
+    const splashed = p.splash > 0;
+    for (let k = 0; k < 200; k++) r2.step(1 / 120, { steer: 0 });
+    const back = !p.offroad && p.splash <= 0;
+    return { finished: r.player.finished, time: r.player.finishTime && +r.player.finishTime.toFixed(1), place: r.player.place,
+      laps: r.def.laps, jumpsPerCar: jumps, splashes, carsThroughTunnel: Object.keys(tunnel).length, splashed, back,
+      tunnelRuns: r.T.tunnelRuns.length, jumpGap: r.T.jumps[0] && Math.round(r.T.jumps[0].gapLen) };
+  });
+  console.log('Ocean:', JSON.stringify(oc));
+  const oceanOk = oc.finished && oc.tunnelRuns === 1 && oc.carsThroughTunnel === 5 && Object.keys(oc.splashes).length === 0 &&
+    Object.keys(oc.jumpsPerCar).length === 5 && oc.jumpsPerCar.Frida === oc.laps && Object.values(oc.jumpsPerCar).every((v) => v >= oc.laps - 1) && oc.splashed && oc.back;
+  console.log('Ocean track works:', oceanOk);
+
+  // ocean screenshots: finish bushes, tunnel, flying over the water
+  for (const [name, target] of [['finish', 'start'], ['tunnel', 'tunnel'], ['jump', 'jump']]) {
+    await page.evaluate((target) => {
+      const ti = RG.TRACKS.findIndex((t) => t.jumps);
+      document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+      RG.game.race = new RG.Race({ trackIndex: ti, charId: 'rabbit', vehicleId: 'kart', settings: {}, onFinish() {} });
+      const r = RG.game.race;
+      r.playerControl = function (car, input, dt) { this.aiControl(car, dt); };
+      const T = r.T;
+      const stop = target === 'start' ? () => r.state === 'racing' && r.time > 0.6
+        : target === 'tunnel' ? () => T.tunnel[r.player.idx] && r.player.idx > T.tunnelRuns[0].start + 60
+        : () => r.player.air > 0 && r.player.air < r.player.airMax * 0.55;
+      for (let n = 0; n < 120 * 120 && !stop(); n++) r.step(1 / 120, { steer: 0 });
+      r.paused = true;
+      for (let k = 0; k < 60; k++) r.updateCamera(1 / 60);
+    }, target);
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(outDir, '11-ocean-' + name + '.png') });
+  }
+
   // shortcut entrance view
   await page.evaluate(() => {
     const ti = RG.TRACKS.findIndex((t) => t.shortcuts);
@@ -123,7 +181,7 @@ const serve = require('./serve');
   await page.waitForTimeout(400);
   await page.screenshot({ path: path.join(outDir, '08-shortcut.png') });
 
-  for (const ti of [4, 5, 6]) {
+  for (const ti of [5, 6, 7]) {
     await page.evaluate((ti) => {
       RG.game.race = null;
       document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
@@ -165,7 +223,7 @@ const serve = require('./serve');
   console.log('Errors:', errors.length ? errors : 'none');
   await browser.close();
   srv.close();
-  const allOk = geo.every((g) => g.ok) && sims.every((s) => s.finished) && shortcutOk && offlineOk && !errors.length;
+  const allOk = geo.every((g) => g.ok) && sims.every((s) => s.finished) && shortcutOk && oceanOk && offlineOk && !errors.length;
   console.log(allOk ? 'ALL CHECKS PASSED' : 'SOME CHECKS FAILED');
   process.exit(allOk ? 0 : 1);
 })();

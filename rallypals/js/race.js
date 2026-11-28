@@ -66,7 +66,7 @@
         steer: 0, throttle: 0, brake: 0,
         idx, lap: 0, maxLap: 0, progress: idx, latDist: lat, offroad: false,
         finished: false, finishTime: null, place: grid + 1,
-        boost: 0, boostCd: 0, spin: 0, spinDir: 1, oilCd: 0,
+        boost: 0, boostCd: 0, spin: 0, spinDir: 1, oilCd: 0, air: 0, airMax: 1, splash: 0, splashIdx: 0,
         skillNow: 1,
         ai: { skill: 0.7, phase: Math.random() * 6, wander: 0.3 + Math.random() * 0.4, offset: Math.random() * 2 - 1, stuck: 0, reverse: 0, route: null, scj: 0, scLap: {} },
         dims: RG.VEHICLE_DIMS[veh.id],
@@ -220,6 +220,18 @@
       let throttle = car.throttle, brake = car.brake, steer = car.steer;
       if (this.state === 'countdown') { throttle = 0; brake = 0; steer = 0; }
       car.boostCd -= dt; car.oilCd -= dt;
+      if (car.splash > 0) {
+        car.splash -= dt;
+        if (car.splash <= 0) this.respawn(car);
+        return;
+      }
+      if (car.air > 0) {
+        // flying over the water: no steering, keep going straight
+        car.air -= dt;
+        car.x += car.vx * dt; car.y += car.vy * dt;
+        if (car.air <= 0 && car.isPlayer) RG.audio.bump();
+        return;
+      }
 
       let maxS = this.carTopSpeed(car);
       let acc = st.accel * (car.isPlayer ? 1 : 0.75 + 0.25 * car.skillNow);
@@ -277,6 +289,7 @@
           const d2 = dx * dx + dy * dy;
           const R = CAR_R * 2;
           if (d2 >= R * R || d2 === 0) continue;
+          if (a.air > 0 || b.air > 0 || a.splash > 0 || b.splash > 0) continue;
           const d = Math.sqrt(d2), nx = dx / d, ny = dy / d;
           const push = (R - d) / 2;
           a.x -= nx * push; a.y -= ny * push;
@@ -328,6 +341,17 @@
       car.idx = best;
       if (old > N * 0.75 && best < N * 0.25) car.lap++;
       else if (old < N * 0.25 && best > N * 0.75) car.lap--;
+      // glass tunnel walls under the sea
+      if (T.tunnel[best] && !(car.air > 0)) {
+        const lim = T.width / 2 - 22;
+        if (Math.abs(lat) > lim) {
+          const sg = Math.sign(lat), over = Math.abs(lat) - lim;
+          car.x -= -p.ty * over * sg; car.y -= p.tx * over * sg;
+          const vn = car.vx * -p.ty + car.vy * p.tx;
+          if (vn * sg > 0) { car.vx -= -p.ty * vn * 1.3; car.vy -= p.tx * vn * 1.3; }
+          lat = lim * sg;
+        }
+      }
       // soft invisible wall so nobody gets lost far away
       const wall = T.width / 2 + 160;
       if (!nearSc && Math.abs(lat) > wall) {
@@ -338,11 +362,26 @@
         lat = wall * sg;
       }
       car.latDist = lat;
-      car.offroad = !onMain && !onSc;
+      car.offroad = !onMain && !onSc && !(car.air > 0);
       car.progress = car.lap * N + best;
     }
 
     items(car) {
+      if (car.air > 0 || car.splash > 0) return;
+      const T = this.T;
+      // ramp: launch over the water
+      for (const j of T.jumps) {
+        const d = (j.gs - car.idx + T.N) % T.N;
+        if (d <= 4 && Math.abs(car.latDist) < T.width / 2 + 10) {
+          const fwd = car.vx * Math.cos(car.angle) + car.vy * Math.sin(car.angle);
+          if (fwd > 20) { this.launch(car, j); return; }
+        }
+      }
+      // fell in the water?
+      if (T.inJumpWater(car.x, car.y) || (car.offroad && T.sea.length && T.inSea(car.x, car.y))) {
+        this.doSplash(car);
+        return;
+      }
       for (const b of this.T.boosts) {
         const dx = car.x - b.x, dy = car.y - b.y;
         if (dx * dx + dy * dy < 46 * 46 && car.boostCd <= 0) {
@@ -362,6 +401,45 @@
           for (let i = 0; i < 8; i++) this.spawn(car.x, car.y, '#2a2a3a', 0.6, 6, (Math.random() - 0.5) * 140, (Math.random() - 0.5) * 140);
         }
       }
+    }
+
+    launch(car, j) {
+      const T = this.T, s = T.s[j.gs];
+      // the ramp straightens the car out so it always lands on the road
+      let hx = Math.cos(car.angle) * 0.3 + s.tx * 0.7, hy = Math.sin(car.angle) * 0.3 + s.ty * 0.7;
+      const l = Math.hypot(hx, hy) || 1; hx /= l; hy /= l;
+      const v = Math.max(car.speed, 340);
+      const cosT = Math.max(0.6, hx * s.tx + hy * s.ty);
+      car.angle = Math.atan2(hy, hx);
+      car.vx = hx * v; car.vy = hy * v; car.speed = v;
+      car.air = car.airMax = (j.gapLen / cosT + 170) / v;
+      car.spin = 0;
+      if (car.isPlayer) RG.audio.jump();
+    }
+
+    doSplash(car) {
+      const T = this.T;
+      car.splash = 1.1;
+      let idx = car.idx;
+      for (const j of T.jumps) if (T.inJumpWater(car.x, car.y)) idx = (j.rampStart - 30 + T.N) % T.N;
+      car.splashIdx = idx;
+      for (let i = 0; i < 22; i++) {
+        const a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 180;
+        this.spawn(car.x, car.y, i % 3 ? '#ffffff' : '#7cc8ff', 0.8, 6 + Math.random() * 6, Math.cos(a) * sp, Math.sin(a) * sp);
+      }
+      car.vx = car.vy = 0; car.speed = 0;
+      if (car.isPlayer) {
+        RG.audio.splash();
+        this.msg = { text: 'Splash!', t: 1.4 };
+      }
+    }
+
+    respawn(car) {
+      const T = this.T, idx = car.splashIdx, s = T.s[idx];
+      car.x = s.x; car.y = s.y; car.angle = Math.atan2(s.ty, s.tx);
+      car.vx = car.vy = 0; car.speed = 0; car.spin = 0; car.boost = 0;
+      car.idx = idx;
+      car.ai.stuck = 0; car.ai.reverse = 0;
     }
 
     checkLap(car) {
@@ -399,7 +477,7 @@
 
     wrongWay(dt) {
       const p = this.player;
-      if (this.state !== 'racing' || p.finished || p.spin > 0 || p.onSc) { this.wrongT = 0; return; }
+      if (this.state !== 'racing' || p.finished || p.spin > 0 || p.onSc || p.air > 0 || p.splash > 0) { this.wrongT = 0; return; }
       const s = this.T.s[p.idx];
       const dot = p.vx * s.tx + p.vy * s.ty;
       const face = Math.cos(p.angle) * s.tx + Math.sin(p.angle) * s.ty;
@@ -500,6 +578,8 @@
 
       ctx.fillStyle = this.pattern;
       ctx.fillRect(c.x - R, c.y - R, R * 2, R * 2);
+      if ((T.sea.length || T.jumps.length) && !this.waterPattern) this.waterPattern = RG.makeWaterPattern(ctx);
+      this.drawSea(ctx, c, R);
 
       // decorations that lie flat (ponds, lava, flowers) and others
       for (const d of T.decos) {
@@ -529,20 +609,44 @@
       ctx.stroke(T.path);
       ctx.setLineDash([]);
 
+      this.drawTunnelFloor(ctx);
+      this.drawJumps(ctx);
       this.drawStartLine(ctx);
       this.drawItems(ctx);
 
-      // cars: shadows first, then bodies
-      for (const car of this.cars) {
+      // cars: shadows first, then bodies (flying cars are drawn later, on top)
+      const ground = this.cars.filter((car) => !(car.air > 0));
+      for (const car of ground) {
+        if (car.splash > 0) continue;
         const d = car.dims;
         ctx.save(); ctx.translate(car.x + 5, car.y + 7); ctx.rotate(car.angle);
         ctx.beginPath(); ctx.ellipse(0, 0, d.L / 2 + 4, d.W / 2 + 3, 0, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fill();
         ctx.restore();
       }
-      const order = this.cars.slice().sort((a, b) => (a.isPlayer ? 1 : 0) - (b.isPlayer ? 1 : 0));
+      const order = ground.sort((a, b) => (a.isPlayer ? 1 : 0) - (b.isPlayer ? 1 : 0));
       for (const car of order) {
         ctx.save(); ctx.translate(car.x, car.y); ctx.rotate(car.angle);
+        if (car.splash > 0) {
+          const k = car.splash / 1.1;
+          ctx.globalAlpha = k; ctx.scale(0.4 + 0.6 * k, 0.4 + 0.6 * k);
+        }
+        RG.drawVehicle(ctx, car.veh.id, car.color, car.ch.id);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+      this.drawTunnelGlass(ctx);
+      for (const car of this.cars) {
+        if (!(car.air > 0)) continue;
+        const h = Math.sin(Math.PI * RG.clamp(1 - car.air / car.airMax, 0, 1));
+        const d = car.dims;
+        ctx.save(); ctx.translate(car.x + 5 + 60 * h, car.y + 7 + 80 * h); ctx.rotate(car.angle);
+        ctx.beginPath(); ctx.ellipse(0, 0, d.L / 2 + 4 - 6 * h, d.W / 2 + 3 - 4 * h, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,' + (0.22 - 0.1 * h) + ')'; ctx.fill();
+        ctx.restore();
+        ctx.save(); ctx.translate(car.x, car.y); ctx.rotate(car.angle);
+        const sc = 1 + 0.75 * h;
+        ctx.scale(sc, sc);
         RG.drawVehicle(ctx, car.veh.id, car.color, car.ch.id);
         ctx.restore();
       }
@@ -574,6 +678,100 @@
       ctx.restore();
 
       if (!this.demo) this.drawHud(ctx, w, h, layout);
+    }
+
+    // Sea with waves, surf and fish.
+    drawSea(ctx, c, R) {
+      const T = this.T;
+      if (!T.sea.length) return;
+      ctx.save();
+      ctx.lineJoin = 'round';
+      for (const w of T.sea) {
+        ctx.fillStyle = this.waterPattern; ctx.fill(w.path);
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 46; ctx.stroke(w.path);
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 10; ctx.stroke(w.path);
+      }
+      const t = performance.now() / 1000;
+      for (const f of T.fish) {
+        const a = f.ph + t * f.sp;
+        const x = f.x + Math.cos(a) * f.r, y = f.y + Math.sin(a) * f.r;
+        if ((x - c.x) ** 2 + (y - c.y) ** 2 > R * R) continue;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(a + (f.sp > 0 ? Math.PI / 2 : -Math.PI / 2));
+        RG.drawFish(ctx, f.size, f.c);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    // Light glass walls along the tunnel road (drawn under the cars).
+    drawTunnelFloor(ctx) {
+      const T = this.T, th = this.theme;
+      if (!T.tunnelRuns.length) return;
+      ctx.save();
+      ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+      for (const run of T.tunnelRuns) {
+        ctx.strokeStyle = '#3d6f99'; ctx.lineWidth = T.width + 44; ctx.stroke(run.path);
+        ctx.strokeStyle = '#c9ecff'; ctx.lineWidth = T.width + 26; ctx.stroke(run.path);
+        ctx.strokeStyle = th.road; ctx.lineWidth = T.width; ctx.stroke(run.path);
+        ctx.setLineDash([40, 50]); ctx.strokeStyle = th.line; ctx.lineWidth = 5; ctx.stroke(run.path);
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    }
+
+    // Glass roof over the tunnel (drawn over the cars, see-through).
+    drawTunnelGlass(ctx) {
+      const T = this.T;
+      if (!T.tunnelRuns.length) return;
+      const W = T.width;
+      ctx.save();
+      ctx.lineCap = 'butt'; ctx.lineJoin = 'round';
+      for (const run of T.tunnelRuns) {
+        ctx.strokeStyle = 'rgba(150,215,255,0.28)'; ctx.lineWidth = W + 44; ctx.stroke(run.path);
+        for (let k = run.start + 6; k < run.end - 6; k += 16) {
+          const p = T.s[k];
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(p.ty, p.tx));
+          ctx.fillStyle = 'rgba(255,255,255,0.32)'; ctx.fillRect(-3, -(W / 2 + 22), 6, W + 44);
+          ctx.restore();
+        }
+        for (const k of [run.start, run.end]) {
+          const p = T.s[k];
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(p.ty, p.tx));
+          RG.fillRR(ctx, -20, -(W / 2 + 44), 40, W + 88, 10, '#7d8b99', '#4c5865', 4);
+          ctx.fillStyle = '#4c5865';
+          for (let y = -(W / 2 + 30); y < W / 2 + 30; y += 26) ctx.fillRect(-20, y, 40, 3);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+
+    // Water channel across the road, with a wooden ramp in front of it.
+    drawJumps(ctx) {
+      const T = this.T, W = T.width;
+      for (const j of T.jumps) {
+        ctx.save();
+        ctx.fillStyle = this.waterPattern; ctx.fill(j.path);
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 14; ctx.stroke(j.path);
+        // ramp
+        const p0 = T.s[j.rampStart], p1 = T.s[j.gs];
+        const len = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+        ctx.translate(p0.x, p0.y); ctx.rotate(Math.atan2(p1.y - p0.y, p1.x - p0.x));
+        const g = ctx.createLinearGradient(0, 0, len, 0);
+        g.addColorStop(0, '#9a5f33'); g.addColorStop(1, '#e8ad6a');
+        RG.fillRR(ctx, 0, -(W / 2 - 4), len + 6, W - 8, 6, g, '#6b3f1f', 4);
+        ctx.strokeStyle = 'rgba(90,50,20,0.45)'; ctx.lineWidth = 3;
+        for (let x = 16; x < len; x += 18) { ctx.beginPath(); ctx.moveTo(x, -(W / 2 - 6)); ctx.lineTo(x, W / 2 - 6); ctx.stroke(); }
+        const q = 18;
+        for (let y = -(W / 2 - 4), i = 0; y < W / 2 - 4; y += q, i++) {
+          ctx.fillStyle = i % 2 ? '#222' : '#ffd23f';
+          ctx.fillRect(len - 6, y, 12, Math.min(q, W / 2 - 4 - y));
+        }
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.moveTo(len * 0.75, 0); ctx.lineTo(len * 0.35, -30); ctx.lineTo(len * 0.35, 30); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
     }
 
     // Shortcuts are narrow dirt roads, drawn under the main asphalt.
@@ -729,10 +927,13 @@
       const ox = w - safe.right - 14 - M, oy = safe.top + 14;
       RG.fillRR(ctx, ox - 8, oy - 8, M + 16, bh * sc + 16, 14, 'rgba(0,0,0,0.3)');
       ctx.save();
+      RG.rrect(ctx, ox - 8, oy - 8, M + 16, bh * sc + 16, 14);
+      ctx.clip();
       ctx.translate(ox + (M - bw * sc) / 2, oy);
       ctx.scale(sc, sc);
       ctx.translate(-b.minX, -b.minY);
       ctx.lineJoin = 'round';
+      for (const w of T.sea.concat(T.jumps)) { ctx.fillStyle = 'rgba(60,160,230,0.85)'; ctx.fill(w.path); }
       for (const scut of T.shortcuts) {
         ctx.strokeStyle = 'rgba(240,200,140,0.9)'; ctx.lineWidth = Math.max(scut.width * 0.5, 3 / sc);
         ctx.stroke(scut.path);
