@@ -4,7 +4,7 @@ A racing game for kids that runs on **iPad, iPhone and Android** (and desktop br
 
 - Pick one of **8 racers** (Frida the fox, Bjørn the bear, Mia the cat, Fred the frog, Pingo the penguin, Rosa the bunny, Luna the unicorn, Robo the robot)
 - Pick one of **4 vehicles**, each handles differently: Go-Kart, Race Car, Monster Truck, Scooter
-- **7 tracks** that get harder step by step. All tracks are open, so you can pick any of them:
+- **8 tracks** that get harder step by step. All tracks are open, so you can pick any of them:
 
 | # | Track | Difficulty | What's new |
 |---|-------|-----------|------------|
@@ -12,9 +12,10 @@ A racing game for kids that runs on **iPad, iPhone and Android** (and desktop br
 | 2 | Lazy River | Easy | Gentle S-curves, 3 laps |
 | 3 | Pine Forest | Medium | Sharper corners, narrower road, first **oil puddles** |
 | 4 | Shortcut Valley | Medium | The **longest track**, with two secret **dirt-road shortcuts** (one has an oil puddle) |
-| 5 | Desert Canyon | Medium | Hairpin turns, more oil |
-| 6 | Snowy Peaks | Hard | **Icy, slippery road**, twisty |
-| 7 | Volcano Rush | Expert | Narrowest and twistiest, fastest opponents |
+| 5 | Ocean Adventure | Medium | Beach track with a **glass tunnel under the sea** (fish!), a **ramp jump over water** and flowering bushes at the finish. Drive into the water and you get a *Splash!* and are put back on the road |
+| 6 | Desert Canyon | Medium | Hairpin turns, more oil |
+| 7 | Snowy Peaks | Hard | **Icy, slippery road**, twisty |
+| 8 | Volcano Rush | Expert | Narrowest and twistiest, fastest opponents |
 
 ## Controls
 

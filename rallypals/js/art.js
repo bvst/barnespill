@@ -394,6 +394,44 @@
       blob(ctx, r * 0.72, '#ff7a1f', seed + 2, 0.2);
       blob(ctx, r * 0.38, '#ffcf3f', seed + 3, 0.25);
     } },
+    palm: { r: 48, draw(ctx, r, rnd) {
+      ell(ctx, r * 0.3, r * 0.35, r * 0.95, r * 0.85, 'rgba(120,90,30,0.22)');
+      const n = 7, rot = rnd() * TAU;
+      for (let i = 0; i < n; i++) {
+        const a = rot + (i / n) * TAU;
+        ctx.save(); ctx.rotate(a);
+        ell(ctx, r * 0.55, 0, r * 0.5, r * 0.2, i % 2 ? '#3a9a3e' : '#4cb34f');
+        ctx.strokeStyle = '#2a7a2e'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(r * 0.1, 0); ctx.lineTo(r * 1.0, 0); ctx.stroke();
+        ctx.restore();
+      }
+      circ(ctx, 0, 0, r * 0.16, '#8a5a2b');
+      circ(ctx, r * 0.12, r * 0.06, r * 0.08, '#6b4220');
+      circ(ctx, -r * 0.06, r * 0.12, r * 0.08, '#6b4220');
+    } },
+    umbrella: { r: 34, draw(ctx, r, rnd) {
+      fillRR(ctx, r * 0.2, r * 0.5, r * 1.3, r * 0.7, 6, ['#ff6b8b', '#3fa9f5', '#ffd23f'][Math.floor(rnd() * 3)]);
+      ell(ctx, r * 0.25, r * 0.3, r, r * 0.9, 'rgba(120,90,30,0.25)');
+      const c2 = ['#e8423f', '#2b7de9', '#3bb34a', '#f39c12'][Math.floor(rnd() * 4)];
+      for (let i = 0; i < 8; i++) {
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r, (i / 8) * TAU, ((i + 1) / 8) * TAU); ctx.closePath();
+        ctx.fillStyle = i % 2 ? '#ffffff' : c2; ctx.fill();
+      }
+      circ(ctx, 0, 0, r * 0.12, '#555');
+    } },
+    flowerbush: { r: 26, draw(ctx, r, rnd) {
+      ell(ctx, r * 0.2, r * 0.3, r * 1.1, r * 0.8, 'rgba(0,0,0,0.15)');
+      circ(ctx, -r * 0.4, 0, r * 0.62, '#2f8f3a');
+      circ(ctx, r * 0.42, r * 0.1, r * 0.58, '#2f8f3a');
+      circ(ctx, 0, -r * 0.3, r * 0.64, '#43a84b');
+      circ(ctx, -r * 0.15, -r * 0.45, r * 0.26, '#63c463');
+      const c = ['#ff6b8b', '#ffd23f', '#ffffff', '#b48cf0'][Math.floor(rnd() * 4)];
+      for (let i = 0; i < 7; i++) {
+        const a = rnd() * TAU, d = rnd() * r * 0.75;
+        circ(ctx, Math.cos(a) * d, Math.sin(a) * d - r * 0.1, r * 0.13, c);
+        circ(ctx, Math.cos(a) * d, Math.sin(a) * d - r * 0.1, r * 0.05, '#ffb300');
+      }
+    } },
     pond: { r: 80, draw(ctx, r, rnd) {
       const seed = Math.floor(rnd() * 1e6);
       blob(ctx, r * 1.08, '#c8b47a', seed, 0.15);
@@ -424,6 +462,32 @@
     const sprite = { canvas: c, world: size / res };
     spriteCache[key] = sprite;
     return sprite;
+  };
+
+  // A fish seen from above, pointing towards +x.
+  RG.drawFish = function (ctx, size, color) {
+    ctx.save(); ctx.scale(size, size);
+    poly(ctx, [-14, 0, -24, -9, -24, 9], RG.shade(color, -0.2));
+    ell(ctx, 0, 0, 16, 8, color);
+    circ(ctx, 9, -3, 2.2, '#111');
+    ctx.restore();
+  };
+
+  // Repeating water texture (light wave marks on blue).
+  RG.makeWaterPattern = function (ctx) {
+    const S = 200;
+    const c = document.createElement('canvas');
+    c.width = c.height = S;
+    const g = c.getContext('2d');
+    g.fillStyle = '#2b8fd6'; g.fillRect(0, 0, S, S);
+    const rnd = RG.rng(99);
+    for (let i = 0; i < 14; i++) ell(g, rnd() * S, rnd() * S, 30 + rnd() * 30, 18 + rnd() * 18, 'rgba(70,170,235,0.5)', rnd() * 3);
+    g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 3; g.lineCap = 'round';
+    for (let i = 0; i < 12; i++) {
+      const x = 20 + rnd() * (S - 40), y = 10 + rnd() * (S - 20);
+      g.beginPath(); g.arc(x, y, 9, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
+    }
+    return ctx.createPattern(c, 'repeat');
   };
 
   // Repeating ground texture for a theme.
