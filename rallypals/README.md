@@ -49,7 +49,8 @@ python3 -m http.server 8000     # then open http://localhost:8000
 Automated checks (track geometry, full simulated races on every track with every vehicle, offline reload, screenshots):
 
 ```sh
-node tools/test.js [screenshot-dir]
+node tools/test.js [screenshot-dir]   # run inside rallypals/
+node tools/site-test.js              # whole site: front page + both games offline
 ```
 
 `node tools/make-icons.js` regenerates the app icons.
