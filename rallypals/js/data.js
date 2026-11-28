@@ -1,0 +1,140 @@
+// Game content: characters, vehicles, themes and tracks.
+(function (RG) {
+  'use strict';
+
+  RG.CHARACTERS = [
+    { id: 'fox',     name: 'Frida', animal: 'Fox',     color: '#f28c28' },
+    { id: 'bear',    name: 'Bjørn', animal: 'Bear',    color: '#a0632d' },
+    { id: 'cat',     name: 'Mia',   animal: 'Cat',     color: '#8d99a6' },
+    { id: 'frog',    name: 'Fred',  animal: 'Frog',    color: '#4fb83f' },
+    { id: 'penguin', name: 'Pingo', animal: 'Penguin', color: '#2f4a6b' },
+    { id: 'rabbit',  name: 'Rosa',  animal: 'Bunny',   color: '#f07aa5' },
+    { id: 'unicorn', name: 'Luna',  animal: 'Unicorn', color: '#a679f0' },
+    { id: 'robot',   name: 'Robo',  animal: 'Robot',   color: '#2fa3e6' },
+  ];
+
+  // Stats are 1..5. offroad = how well it copes with grass/sand/snow.
+  RG.VEHICLES = [
+    { id: 'kart',    name: 'Go-Kart',       speed: 3, accel: 3, handling: 4, offroad: 2, desc: 'Easy to drive' },
+    { id: 'racer',   name: 'Race Car',      speed: 5, accel: 3, handling: 2, offroad: 1, desc: 'Super fast' },
+    { id: 'truck',   name: 'Monster Truck', speed: 3, accel: 2, handling: 2, offroad: 5, desc: 'Drives on grass' },
+    { id: 'scooter', name: 'Scooter',       speed: 2, accel: 5, handling: 5, offroad: 3, desc: 'Quick and nimble' },
+  ];
+
+  RG.charById = (id) => RG.CHARACTERS.find((c) => c.id === id) || RG.CHARACTERS[0];
+  RG.vehById = (id) => RG.VEHICLES.find((v) => v.id === id) || RG.VEHICLES[0];
+
+  // Physics numbers derived from the 1..5 stats.
+  RG.vehicleStats = function (v) {
+    return {
+      maxSpeed: 520 + v.speed * 42,
+      accel: 250 + v.accel * 65,
+      turn: 2.0 + v.handling * 0.24,
+      grip: 11 + v.handling * 2.2,
+      offroad: v.offroad,
+    };
+  };
+
+  // offroad: speed multiplier when off the road (before vehicle bonus).
+  // grip: multiplier on tyre grip (snow is slippery).
+  RG.THEMES = {
+    meadow: {
+      ground: '#7dcf5c', ground2: '#6cc04c', ground3: '#94dc72',
+      road: '#5f6672', roadEdge: '#ffffff', curb: '#e8423f', line: 'rgba(255,255,255,0.65)',
+      offroad: 0.45, grip: 1, dust: '#8a6a3a',
+      decos: ['tree', 'tree', 'flower', 'flower', 'bush'],
+    },
+    river: {
+      ground: '#69c45a', ground2: '#5bb24d', ground3: '#86d673',
+      road: '#5c6370', roadEdge: '#ffffff', curb: '#2f7de1', line: 'rgba(255,255,255,0.65)',
+      offroad: 0.42, grip: 1, dust: '#7a5f36',
+      decos: ['tree', 'bush', 'flower', 'pond', 'tree'],
+    },
+    forest: {
+      ground: '#3f9a4a', ground2: '#35883f', ground3: '#52ad58',
+      road: '#605a55', roadEdge: '#f4e9d0', curb: '#c0392b', line: 'rgba(255,255,255,0.55)',
+      offroad: 0.4, grip: 1, dust: '#5a4426',
+      decos: ['pine', 'pine', 'pine', 'mushroom', 'bush'],
+    },
+    desert: {
+      ground: '#e9c47e', ground2: '#ddb46a', ground3: '#f2d496',
+      road: '#7a6c63', roadEdge: '#fff4dd', curb: '#e67e22', line: 'rgba(255,255,255,0.6)',
+      offroad: 0.4, grip: 0.92, dust: '#c99a52',
+      decos: ['cactus', 'cactus', 'rock', 'rock'],
+    },
+    snow: {
+      ground: '#eef5fb', ground2: '#dde9f3', ground3: '#ffffff',
+      road: '#6e7d8f', roadEdge: '#ffffff', curb: '#2f7de1', line: 'rgba(255,255,255,0.7)',
+      offroad: 0.4, grip: 0.42, dust: '#ffffff',
+      decos: ['snowpine', 'snowpine', 'snowman', 'rock'],
+    },
+    volcano: {
+      ground: '#4a3632', ground2: '#3c2b28', ground3: '#5a423c',
+      road: '#3b3b42', roadEdge: '#ffcf6b', curb: '#ff5a1f', line: 'rgba(255,220,150,0.6)',
+      offroad: 0.34, grip: 0.95, dust: '#ff8a3d',
+      decos: ['lavarock', 'lavarock', 'lavapool', 'rock'],
+    },
+  };
+
+  // Tracks get progressively harder: narrower roads, sharper corners,
+  // more laps, faster opponents, slippery oil and icy roads.
+  // ai: skill (fraction of top speed) of the 4 opponents.
+  // rubber: how strongly opponents wait for / catch up with the player.
+  // boosts/oil: t = position along the lap (0..1), lat = sideways (-0.5..0.5 of width).
+  RG.TRACKS = [
+    {
+      id: 'meadow', name: 'Sunny Meadow', difficulty: 'Easy', theme: 'meadow',
+      laps: 2, width: 300, tutorial: true,
+      ai: [0.48, 0.53, 0.58, 0.63], rubber: 0.55,
+      points: [[0, -600], [700, -600], [1100, -300], [1100, 300], [700, 600], [-700, 600], [-1100, 300], [-1100, -300], [-700, -600]],
+      boosts: [{ t: 0.12, lat: 0 }, { t: 0.62, lat: 0 }],
+      oil: [],
+      decoCount: 170,
+    },
+    {
+      id: 'river', name: 'Lazy River', difficulty: 'Easy', theme: 'river',
+      laps: 3, width: 250,
+      ai: [0.6, 0.65, 0.7, 0.75], rubber: 0.45,
+      points: [[0, -700], [800, -800], [1400, -400], [1300, 300], [700, 500], [300, 900], [-500, 900], [-1100, 500], [-1200, -200], [-700, -700]],
+      boosts: [{ t: 0.08, lat: 0.15 }, { t: 0.45, lat: -0.15 }, { t: 0.78, lat: 0 }],
+      oil: [],
+      decoCount: 200,
+    },
+    {
+      id: 'forest', name: 'Pine Forest', difficulty: 'Medium', theme: 'forest',
+      laps: 3, width: 215,
+      ai: [0.68, 0.73, 0.78, 0.82], rubber: 0.32,
+      points: [[0, -900], [900, -900], [1400, -500], [1000, 0], [1500, 500], [1100, 1000], [300, 800], [-200, 1200], [-1000, 1000], [-1300, 300], [-800, -100], [-1300, -600], [-800, -1000]],
+      boosts: [{ t: 0.05, lat: 0 }, { t: 0.5, lat: 0.2 }],
+      oil: [{ t: 0.33, lat: 0.2 }, { t: 0.72, lat: -0.2 }],
+      decoCount: 320,
+    },
+    {
+      id: 'desert', name: 'Desert Canyon', difficulty: 'Medium', theme: 'desert',
+      laps: 3, width: 195,
+      ai: [0.74, 0.79, 0.84, 0.88], rubber: 0.25,
+      points: [[0, -1000], [1200, -1000], [1500, -700], [1200, -400], [200, -400], [-100, -100], [200, 200], [1300, 200], [1600, 550], [1300, 900], [-900, 900], [-1300, 500], [-1300, -600], [-900, -1000]],
+      boosts: [{ t: 0.03, lat: 0 }, { t: 0.42, lat: 0 }, { t: 0.7, lat: 0.15 }],
+      oil: [{ t: 0.2, lat: -0.15 }, { t: 0.31, lat: 0.2 }, { t: 0.58, lat: -0.2 }, { t: 0.86, lat: 0.1 }],
+      decoCount: 230,
+    },
+    {
+      id: 'snow', name: 'Snowy Peaks', difficulty: 'Hard', theme: 'snow',
+      laps: 3, width: 180,
+      ai: [0.78, 0.83, 0.88, 0.92], rubber: 0.2,
+      points: [[0, -1100], [1000, -1100], [1500, -800], [1500, -200], [900, 0], [400, -300], [0, 0], [300, 500], [1000, 500], [1400, 900], [1000, 1300], [0, 1300], [-600, 900], [-1000, 1300], [-1600, 1000], [-1500, 200], [-900, -100], [-1400, -600], [-900, -1100]],
+      boosts: [{ t: 0.04, lat: 0 }, { t: 0.55, lat: 0 }],
+      oil: [{ t: 0.27, lat: 0.2 }, { t: 0.66, lat: -0.15 }, { t: 0.82, lat: 0.2 }],
+      decoCount: 300,
+    },
+    {
+      id: 'volcano', name: 'Volcano Rush', difficulty: 'Expert', theme: 'volcano',
+      laps: 3, width: 165,
+      ai: [0.82, 0.87, 0.92, 0.96], rubber: 0.14,
+      points: [[0, -1100], [800, -1100], [1100, -800], [800, -500], [1100, -200], [1500, -400], [1700, 0], [1400, 400], [900, 300], [600, 600], [900, 900], [1300, 1000], [1100, 1400], [300, 1400], [-200, 1000], [-600, 1400], [-1300, 1300], [-1500, 700], [-900, 500], [-1100, 0], [-1600, -300], [-1400, -900], [-800, -1100]],
+      boosts: [{ t: 0.02, lat: 0 }, { t: 0.36, lat: 0.15 }, { t: 0.64, lat: -0.1 }],
+      oil: [{ t: 0.14, lat: 0.15 }, { t: 0.25, lat: -0.2 }, { t: 0.47, lat: 0.2 }, { t: 0.56, lat: -0.15 }, { t: 0.75, lat: 0.15 }, { t: 0.9, lat: -0.2 }],
+      decoCount: 260,
+    },
+  ];
+})(window.RG);

@@ -1,0 +1,704 @@
+// A single race: physics, AI opponents, laps, tutorial hints and rendering.
+(function (RG) {
+  'use strict';
+  const STEP = 1 / 120;
+  const CAR_R = 23;
+  const AI_BASE_SPEED = 640;
+
+  class Race {
+    // opts: { trackIndex, charId, vehicleId, settings, onFinish, demo }
+    constructor(opts) {
+      this.opts = opts;
+      this.demo = !!opts.demo;
+      this.ti = opts.trackIndex;
+      this.def = RG.TRACKS[this.ti];
+      this.T = RG.getTrack(this.ti);
+      this.theme = this.T.theme;
+      this.laps = this.demo ? 9999 : this.def.laps;
+      this.cars = [];
+      this.particles = [];
+      this.time = 0;
+      this.acc = 0;
+      this.state = this.demo ? 'racing' : 'countdown';
+      this.count = 3.5;
+      this.lastBeep = 4;
+      this.goTimer = 0;
+      this.finishOrder = [];
+      this.endTimer = 0;
+      this.ended = false;
+      this.paused = false;
+      this.msg = null;
+      this.hint = null;
+      this.wrongT = 0;
+      this.pattern = null;
+
+      const others = RG.shuffle(RG.CHARACTERS.filter((c) => c.id !== opts.charId).slice());
+      for (let i = 0; i < 4; i++) {
+        const veh = RG.VEHICLES[Math.floor(Math.random() * RG.VEHICLES.length)];
+        const car = this.makeCar(others[i], veh, false, i);
+        car.ai.skill = this.def.ai[i];
+        this.cars.push(car);
+      }
+      this.player = this.makeCar(RG.charById(opts.charId), RG.vehById(opts.vehicleId), !this.demo, 4);
+      if (this.demo) this.player.ai.skill = 0.75;
+      this.cars.push(this.player);
+
+      const p = this.player;
+      this.cam = { x: p.x, y: p.y, heading: p.angle, zoomMul: 1 };
+      this.tut = this.def.tutorial && !this.demo
+        ? { stage: 0, t: 0, gasTime: 0, steerTime: 0, offShown: -99, offT: 0, stuckT: 0 } : null;
+    }
+
+    makeCar(ch, veh, isPlayer, grid) {
+      const T = this.T;
+      const row = Math.floor(grid / 2);
+      const idx = (T.N - 6 - row * 11) % T.N;
+      const s = T.s[idx];
+      const side = grid === 4 ? 0 : (grid % 2 ? 1 : -1);
+      const lat = side * T.width * 0.22;
+      const stats = RG.vehicleStats(veh);
+      return {
+        ch, veh, stats, isPlayer,
+        name: ch.name, color: ch.color,
+        x: s.x - s.ty * lat, y: s.y + s.tx * lat,
+        angle: Math.atan2(s.ty, s.tx),
+        vx: 0, vy: 0, speed: 0,
+        steer: 0, throttle: 0, brake: 0,
+        idx, lap: 0, maxLap: 0, progress: idx, latDist: lat, offroad: false,
+        finished: false, finishTime: null, place: grid + 1,
+        boost: 0, boostCd: 0, spin: 0, spinDir: 1, oilCd: 0,
+        skillNow: 1,
+        ai: { skill: 0.7, phase: Math.random() * 6, wander: 0.3 + Math.random() * 0.4, offset: Math.random() * 2 - 1, stuck: 0, reverse: 0 },
+        dims: RG.VEHICLE_DIMS[veh.id],
+      };
+    }
+
+    // ------------------------------------------------------------ update
+    update(dt, input) {
+      if (this.paused) return;
+      this.acc += Math.min(dt, 0.1);
+      while (this.acc >= STEP) {
+        this.step(STEP, input);
+        this.acc -= STEP;
+      }
+      this.updateCamera(dt);
+      this.updateParticles(dt);
+      if (!this.demo) {
+        const p = this.player;
+        RG.audio.setEngine(Math.abs(p.speed) / p.stats.maxSpeed, true);
+      }
+    }
+
+    step(dt, input) {
+      if (this.state === 'countdown') {
+        this.count -= dt;
+        const c = Math.ceil(this.count);
+        if (c < this.lastBeep && c >= 1 && c <= 3) { this.lastBeep = c; RG.audio.beep(false); }
+        if (this.count <= 0) { this.state = 'racing'; this.goTimer = 1.2; RG.audio.beep(true); }
+      } else {
+        this.time += dt;
+      }
+      if (this.goTimer > 0) this.goTimer -= dt;
+
+      for (const car of this.cars) {
+        if (car.isPlayer && !car.finished) this.playerControl(car, input, dt);
+        else this.aiControl(car, dt);
+        this.physics(car, dt);
+      }
+      this.collide();
+      for (const car of this.cars) {
+        this.trackPos(car);
+        this.items(car);
+        this.checkLap(car);
+      }
+      this.computePlaces();
+      if (!this.demo) {
+        this.wrongWay(dt);
+        if (this.tut) this.tutorial(dt);
+        if (this.msg) { this.msg.t -= dt; if (this.msg.t <= 0) this.msg = null; }
+        if (this.player.finished) {
+          this.endTimer += dt;
+          if (this.endTimer > 3.2 && !this.ended) {
+            this.ended = true;
+            if (this.opts.onFinish) this.opts.onFinish(this.results());
+          }
+        }
+      }
+    }
+
+    playerControl(car, input, dt) {
+      const target = input.steer;
+      // quick but smooth steering ramp
+      const rate = 9 * dt;
+      if (car.steer < target) car.steer = Math.min(target, car.steer + rate);
+      else if (car.steer > target) car.steer = Math.max(target, car.steer - rate);
+      const auto = this.opts.settings && this.opts.settings.autoGas;
+      car.throttle = (input.gas || auto) && !input.brake ? 1 : 0;
+      car.brake = input.brake ? 1 : 0;
+    }
+
+    aiControl(car, dt) {
+      const T = this.T, N = T.N, st = car.stats, ai = car.ai;
+      const spd = Math.max(0, car.speed);
+      ai.phase += dt * ai.wander;
+      const latT = Math.sin(ai.phase) * T.width * 0.2 + ai.offset * T.width * 0.08;
+      const look = Math.floor((80 + spd * 0.35) / T.step);
+      const s = T.s[(car.idx + look) % N];
+      const tx = s.x - s.ty * latT, ty = s.y + s.tx * latT;
+      const desired = Math.atan2(ty - car.y, tx - car.x);
+      const diff = RG.wrapAngle(desired - car.angle);
+      car.steer = RG.clamp(diff * 2.6, -1, 1);
+
+      // slow down for corners ahead
+      const far = T.s[(car.idx + look + Math.floor(240 / T.step)) % N];
+      const near = T.s[(car.idx + 2) % N];
+      const curv = Math.abs(RG.wrapAngle(Math.atan2(far.ty, far.tx) - Math.atan2(near.ty, near.tx)));
+      let skill = ai.skill;
+      const p = this.player;
+      if (!this.demo && !car.isPlayer && !p.finished && this.state === 'racing') {
+        const delta = (car.progress - p.progress) / N; // laps ahead of the player
+        skill *= 1 - RG.clamp(delta * 2, -0.6, 1) * this.def.rubber * 0.5;
+      }
+      if (car.isPlayer) skill = 0.8; // autopilot after finishing / demo
+      car.skillNow = RG.clamp(skill, 0.3, 1.03);
+      const top = this.carTopSpeed(car);
+      const target = top * (1 - RG.clamp(curv * 0.42, 0, 0.5));
+
+      car.throttle = car.speed < target ? 1 : 0;
+      car.brake = car.speed > target * 1.12 ? 0.4 : 0;
+
+      // get unstuck (e.g. after a crash)
+      if (this.state === 'racing') {
+        if (ai.reverse > 0) {
+          ai.reverse -= dt;
+          car.throttle = 0; car.brake = 1; car.steer = -car.steer;
+        } else if (Math.abs(car.speed) < 30) {
+          ai.stuck += dt;
+          if (ai.stuck > 1.3) { ai.stuck = 0; ai.reverse = 0.7; }
+        } else ai.stuck = 0;
+      }
+    }
+
+    carTopSpeed(car) {
+      if (car.isPlayer && !car.finished && !this.demo) return car.stats.maxSpeed;
+      return AI_BASE_SPEED * (1 + (car.veh.speed - 3) * 0.03) * car.skillNow;
+    }
+
+    physics(car, dt) {
+      const st = car.stats, th = this.theme;
+      let throttle = car.throttle, brake = car.brake, steer = car.steer;
+      if (this.state === 'countdown') { throttle = 0; brake = 0; }
+      car.boostCd -= dt; car.oilCd -= dt;
+
+      let maxS = this.carTopSpeed(car);
+      let acc = st.accel * (car.isPlayer ? 1 : 0.75 + 0.25 * car.skillNow);
+      if (car.offroad) maxS *= RG.clamp(th.offroad + st.offroad * 0.09, 0, 0.9);
+      if (car.boost > 0) { car.boost -= dt; maxS *= 1.4; acc *= 2; }
+      if (car.spin > 0) {
+        car.spin -= dt;
+        throttle *= 0.15; steer = 0;
+        car.angle += car.spinDir * 11 * dt * Math.min(1, car.spin * 1.6);
+      }
+
+      // steering (scaled by speed so the car can't spin on the spot)
+      let fwd0 = car.vx * Math.cos(car.angle) + car.vy * Math.sin(car.angle);
+      const sf = RG.clamp(Math.abs(fwd0) / 160, 0, 1);
+      car.angle += steer * st.turn * sf * dt * (fwd0 < -5 ? -1 : 1);
+
+      const ca = Math.cos(car.angle), sa = Math.sin(car.angle);
+      let fwd = car.vx * ca + car.vy * sa;
+      let lat = -car.vx * sa + car.vy * ca;
+
+      if (throttle > 0 && fwd < maxS) fwd = Math.min(maxS, fwd + acc * throttle * dt);
+      if (brake > 0) {
+        if (fwd > 0) fwd = Math.max(0, fwd - 950 * brake * dt);
+        else if (fwd > -maxS * 0.35) fwd -= acc * 0.7 * brake * dt;
+      }
+      if (fwd > maxS) fwd = Math.max(maxS, fwd - 650 * dt);
+      if (throttle === 0 && brake === 0) fwd -= Math.sign(fwd) * Math.min(Math.abs(fwd), 200 * dt);
+
+      const grip = st.grip * th.grip * (car.spin > 0 ? 0.12 : 1);
+      lat *= Math.exp(-grip * dt);
+
+      car.vx = ca * fwd - sa * lat;
+      car.vy = sa * fwd + ca * lat;
+      car.x += car.vx * dt;
+      car.y += car.vy * dt;
+      car.speed = fwd;
+
+      // dust / flames
+      if (car.offroad && Math.abs(fwd) > 120 && Math.random() < 0.35) {
+        this.spawn(car.x - ca * 25, car.y - sa * 25, th.dust, 0.5, 6 + Math.random() * 5, (Math.random() - 0.5) * 60, (Math.random() - 0.5) * 60);
+      }
+      if (car.boost > 0 && Math.random() < 0.6) {
+        this.spawn(car.x - ca * 32, car.y - sa * 32, Math.random() < 0.5 ? '#ffd23f' : '#ff7a1f', 0.35, 7, -ca * 120 + (Math.random() - 0.5) * 50, -sa * 120 + (Math.random() - 0.5) * 50);
+      }
+    }
+
+    collide() {
+      const cs = this.cars;
+      for (let i = 0; i < cs.length; i++) {
+        for (let j = i + 1; j < cs.length; j++) {
+          const a = cs[i], b = cs[j];
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const d2 = dx * dx + dy * dy;
+          const R = CAR_R * 2;
+          if (d2 >= R * R || d2 === 0) continue;
+          const d = Math.sqrt(d2), nx = dx / d, ny = dy / d;
+          const push = (R - d) / 2;
+          a.x -= nx * push; a.y -= ny * push;
+          b.x += nx * push; b.y += ny * push;
+          const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+          if (rv < 0) {
+            const jimp = -(1 + 0.3) * rv / 2;
+            a.vx -= jimp * nx; a.vy -= jimp * ny;
+            b.vx += jimp * nx; b.vy += jimp * ny;
+            if ((a.isPlayer || b.isPlayer) && rv < -90) RG.audio.bump();
+          }
+        }
+      }
+    }
+
+    trackPos(car) {
+      const T = this.T, N = T.N, s = T.s;
+      let best = car.idx, bd = Infinity;
+      for (let k = -24; k <= 24; k++) {
+        const i = (car.idx + k + N) % N;
+        const dx = car.x - s[i].x, dy = car.y - s[i].y;
+        const d = dx * dx + dy * dy;
+        if (d < bd) { bd = d; best = i; }
+      }
+      const old = car.idx;
+      car.idx = best;
+      if (old > N * 0.75 && best < N * 0.25) car.lap++;
+      else if (old < N * 0.25 && best > N * 0.75) car.lap--;
+      const p = s[best];
+      let lat = (car.x - p.x) * -p.ty + (car.y - p.y) * p.tx;
+      // soft invisible wall so nobody gets lost far away
+      const wall = T.width / 2 + 160;
+      if (Math.abs(lat) > wall) {
+        const over = Math.abs(lat) - wall, sg = Math.sign(lat);
+        car.x -= -p.ty * over * sg; car.y -= p.tx * over * sg;
+        const vn = car.vx * -p.ty + car.vy * p.tx;
+        if (vn * sg > 0) { car.vx -= -p.ty * vn * 1.3; car.vy -= p.tx * vn * 1.3; }
+        lat = wall * sg;
+      }
+      car.latDist = lat;
+      car.offroad = Math.abs(lat) > T.width / 2 + 4;
+      car.progress = car.lap * N + best;
+    }
+
+    items(car) {
+      for (const b of this.T.boosts) {
+        const dx = car.x - b.x, dy = car.y - b.y;
+        if (dx * dx + dy * dy < 46 * 46 && car.boostCd <= 0) {
+          car.boost = 1.3; car.boostCd = 0.6;
+          const ca = Math.cos(car.angle), sa = Math.sin(car.angle);
+          car.vx += ca * 140; car.vy += sa * 140;
+          if (car.isPlayer) RG.audio.boost();
+          if (this.tut) this.tut.boosted = true;
+        }
+      }
+      for (const o of this.T.oil) {
+        const dx = car.x - o.x, dy = car.y - o.y;
+        if (dx * dx + dy * dy < 40 * 40 && car.oilCd <= 0 && car.spin <= 0) {
+          car.spin = 0.85; car.oilCd = 1.6;
+          car.spinDir = Math.random() < 0.5 ? -1 : 1;
+          if (car.isPlayer) RG.audio.spin();
+          for (let i = 0; i < 8; i++) this.spawn(car.x, car.y, '#2a2a3a', 0.6, 6, (Math.random() - 0.5) * 140, (Math.random() - 0.5) * 140);
+        }
+      }
+    }
+
+    checkLap(car) {
+      if (car.lap > car.maxLap) {
+        car.maxLap = car.lap;
+        if (car.isPlayer && !car.finished && car.lap > 1 && car.lap <= this.laps) {
+          RG.audio.lap();
+          this.msg = { text: car.lap === this.laps ? 'Final lap!' : 'Lap ' + car.lap, t: 2 };
+        }
+      }
+      if (!car.finished && car.lap > this.laps) {
+        car.finished = true;
+        car.finishTime = this.time;
+        this.finishOrder.push(car);
+        if (car.isPlayer) {
+          const place = this.finishOrder.length;
+          RG.audio.fanfare(place <= 3);
+          this.msg = { text: 'FINISH!', t: 3.5, big: true };
+          this.hint = null;
+          this.confetti();
+        }
+      }
+    }
+
+    computePlaces() {
+      const sorted = this.cars.slice().sort((a, b) => {
+        if (a.finished && b.finished) return a.finishTime - b.finishTime;
+        if (a.finished) return -1;
+        if (b.finished) return 1;
+        return b.progress - a.progress;
+      });
+      sorted.forEach((c, i) => { c.place = i + 1; });
+      this.sorted = sorted;
+    }
+
+    wrongWay(dt) {
+      const p = this.player;
+      if (this.state !== 'racing' || p.finished || p.spin > 0) { this.wrongT = 0; return; }
+      const s = this.T.s[p.idx];
+      const dot = p.vx * s.tx + p.vy * s.ty;
+      const face = Math.cos(p.angle) * s.tx + Math.sin(p.angle) * s.ty;
+      if (dot < -40 && face < -0.3) this.wrongT += dt; else this.wrongT = Math.max(0, this.wrongT - dt * 2);
+    }
+
+    tutorial(dt) {
+      const t = this.tut, p = this.player;
+      const auto = this.opts.settings && this.opts.settings.autoGas;
+      if (this.state === 'countdown') { this.hint = { text: 'Get ready! Green GO drives. Red STOP brakes.', hl: null }; return; }
+      if (p.finished) { this.hint = null; return; }
+      if (t.stage === 0) {
+        if (p.throttle > 0) t.gasTime += dt;
+        this.hint = auto ? { text: 'Your car drives by itself. You just steer!', hl: 'steer' }
+                         : { text: 'Hold the green GO button to drive!', hl: 'gas' };
+        if (t.gasTime > 1 || (auto && this.time > 2.5)) t.stage = 1;
+      } else if (t.stage === 1) {
+        if (Math.abs(p.steer) > 0.5) t.steerTime += dt;
+        this.hint = { text: 'Use the arrow buttons to steer!', hl: 'steer' };
+        if (t.steerTime > 1.2) { t.stage = 2; t.t = 0; }
+      } else if (t.stage === 2) {
+        t.t += dt;
+        this.hint = { text: 'Super! Drive over the yellow arrows to zoom!', hl: null };
+        if (t.t > 4 || t.boosted) { t.stage = 3; t.t = 0; }
+      } else {
+        if (p.offroad && this.time - t.offShown > 9) { t.offShown = this.time; t.offT = 3; }
+        if (t.offT > 0) { t.offT -= dt; this.hint = { text: 'Stay on the road. Grass is slow!', hl: 'steer' }; return; }
+        if (Math.abs(p.speed) < 25) t.stuckT += dt; else t.stuckT = 0;
+        if (t.stuckT > 2) { this.hint = { text: 'Stuck? Hold red STOP to back up.', hl: 'brake' }; return; }
+        this.hint = null;
+      }
+    }
+
+    results() {
+      const p = this.player;
+      const place = p.place;
+      return {
+        trackIndex: this.ti,
+        place,
+        time: p.finishTime,
+        stars: place <= 3 ? 4 - place : 0,
+        order: this.sorted.map((c) => ({ name: c.name, charId: c.ch.id, vehicle: c.veh.id, color: c.color, isPlayer: c.isPlayer, time: c.finished ? c.finishTime : null })),
+      };
+    }
+
+    // ------------------------------------------------------------ effects
+    spawn(x, y, color, life, size, vx, vy) {
+      if (this.particles.length > 260) return;
+      this.particles.push({ x, y, vx: vx || 0, vy: vy || 0, life, max: life, color, size });
+    }
+    confetti() {
+      const p = this.player;
+      const cols = ['#ff4d6d', '#ffd23f', '#3fa9f5', '#4fb83f', '#b48cf0', '#ffffff'];
+      for (let i = 0; i < 90; i++) {
+        const a = Math.random() * Math.PI * 2, s = 80 + Math.random() * 320;
+        this.particles.push({ x: p.x, y: p.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 2.2, max: 2.2, color: cols[i % cols.length], size: 5 + Math.random() * 5, confetti: true, rot: Math.random() * 6 });
+      }
+    }
+    updateParticles(dt) {
+      const ps = this.particles;
+      for (let i = ps.length - 1; i >= 0; i--) {
+        const q = ps[i];
+        q.life -= dt;
+        if (q.life <= 0) { ps.splice(i, 1); continue; }
+        q.x += q.vx * dt; q.y += q.vy * dt;
+        q.vx *= 1 - 2 * dt; q.vy *= 1 - 2 * dt;
+        if (q.confetti) q.rot += dt * 8;
+      }
+    }
+
+    updateCamera(dt) {
+      const p = this.player;
+      const c = this.cam;
+      const heading = p.spin > 0 ? Math.atan2(p.vy, p.vx) : p.angle;
+      if (p.spin <= 0 || Math.hypot(p.vx, p.vy) > 60) c.heading += RG.wrapAngle(heading - c.heading) * Math.min(1, dt * 3.2);
+      const look = 50 + Math.max(0, p.speed) * 0.12;
+      const tx = p.x + Math.cos(c.heading) * look, ty = p.y + Math.sin(c.heading) * look;
+      const k = Math.min(1, dt * 7);
+      c.x += (tx - c.x) * k; c.y += (ty - c.y) * k;
+      const sp = RG.clamp(Math.abs(p.speed) / p.stats.maxSpeed, 0, 1.4);
+      c.zoomMul += ((1 - 0.16 * sp) - c.zoomMul) * Math.min(1, dt * 2);
+    }
+
+    // ------------------------------------------------------------ render
+    render(ctx, w, h, layout) {
+      const T = this.T, th = this.theme, c = this.cam;
+      if (!this.pattern) this.pattern = RG.makeGroundPattern(ctx, th, 11 + this.ti);
+      const z = RG.clamp(Math.sqrt(w * h) / 800, 0.55, 1.25) * c.zoomMul * (this.demo ? 0.85 : 1);
+
+      ctx.fillStyle = th.ground;
+      ctx.fillRect(0, 0, w, h);
+      ctx.save();
+      ctx.translate(w / 2, h * 0.66);
+      ctx.scale(z, z);
+      ctx.rotate(-c.heading - Math.PI / 2);
+      ctx.translate(-c.x, -c.y);
+      const R = Math.hypot(w, h) / z * 0.75 + 60;
+
+      ctx.fillStyle = this.pattern;
+      ctx.fillRect(c.x - R, c.y - R, R * 2, R * 2);
+
+      // decorations that lie flat (ponds, lava, flowers) and others
+      for (const d of T.decos) {
+        const dx = d.x - c.x, dy = d.y - c.y;
+        if (dx * dx + dy * dy > (R + 150) * (R + 150)) continue;
+        const sp = RG.decoSprite(d.type, d.v);
+        ctx.drawImage(sp.canvas, d.x - sp.world / 2, d.y - sp.world / 2, sp.world, sp.world);
+      }
+
+      // road
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = T.width + 44;
+      ctx.stroke(T.path);
+      ctx.strokeStyle = th.roadEdge; ctx.lineWidth = T.width + 28;
+      ctx.stroke(T.path);
+      ctx.setLineDash([34, 34]);
+      ctx.lineCap = 'butt';
+      ctx.strokeStyle = th.curb;
+      ctx.stroke(T.path);
+      ctx.setLineDash([]);
+      ctx.strokeStyle = th.road; ctx.lineWidth = T.width;
+      ctx.stroke(T.path);
+      ctx.setLineDash([40, 50]);
+      ctx.strokeStyle = th.line; ctx.lineWidth = 5;
+      ctx.stroke(T.path);
+      ctx.setLineDash([]);
+
+      this.drawStartLine(ctx);
+      this.drawItems(ctx);
+
+      // cars: shadows first, then bodies
+      for (const car of this.cars) {
+        const d = car.dims;
+        ctx.save(); ctx.translate(car.x + 5, car.y + 7); ctx.rotate(car.angle);
+        ctx.beginPath(); ctx.ellipse(0, 0, d.L / 2 + 4, d.W / 2 + 3, 0, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fill();
+        ctx.restore();
+      }
+      const order = this.cars.slice().sort((a, b) => (a.isPlayer ? 1 : 0) - (b.isPlayer ? 1 : 0));
+      for (const car of order) {
+        ctx.save(); ctx.translate(car.x, car.y); ctx.rotate(car.angle);
+        RG.drawVehicle(ctx, car.veh.id, car.color, car.ch.id);
+        ctx.restore();
+      }
+
+      for (const q of this.particles) {
+        ctx.globalAlpha = RG.clamp(q.life / q.max, 0, 1);
+        ctx.fillStyle = q.color;
+        if (q.confetti) {
+          ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.fillRect(-q.size / 2, -q.size / 4, q.size, q.size / 2); ctx.restore();
+        } else {
+          ctx.beginPath(); ctx.arc(q.x, q.y, q.size * (1.4 - q.life / q.max * 0.6), 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // name tags above opponents
+      if (!this.demo) {
+        for (const car of this.cars) {
+          if (car.isPlayer) continue;
+          const dx = car.x - this.player.x, dy = car.y - this.player.y;
+          if (dx * dx + dy * dy > 700 * 700) continue;
+          ctx.save(); ctx.translate(car.x, car.y); ctx.rotate(c.heading + Math.PI / 2);
+          ctx.font = 'bold 20px ' + RG.FONT; ctx.textAlign = 'center';
+          ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.strokeText(car.name, 0, -44);
+          ctx.fillStyle = '#fff'; ctx.fillText(car.name, 0, -44);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+
+      if (!this.demo) this.drawHud(ctx, w, h, layout);
+    }
+
+    drawStartLine(ctx) {
+      const T = this.T, s = T.s[0];
+      const a = Math.atan2(s.ty, s.tx);
+      ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(a);
+      const W = T.width, n = 10, q = W / n;
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < 2; j++) {
+          ctx.fillStyle = (i + j) % 2 ? '#111' : '#fff';
+          ctx.fillRect(-q + j * q, -W / 2 + i * q, q, q);
+        }
+      }
+      ctx.restore();
+    }
+
+    drawItems(ctx) {
+      const t = performance.now() / 1000;
+      for (const b of this.T.boosts) {
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a);
+        RG.fillRR(ctx, -40, -34, 80, 68, 12, '#ffb703', '#fff', 4);
+        for (let i = 0; i < 3; i++) {
+          const ph = (t * 2.2 + i / 3) % 1;
+          ctx.globalAlpha = 0.45 + 0.55 * Math.sin(ph * Math.PI);
+          const x = -26 + i * 20;
+          ctx.beginPath(); ctx.moveTo(x, -20); ctx.lineTo(x + 16, 0); ctx.lineTo(x, 20); ctx.lineTo(x + 7, 0); ctx.closePath();
+          ctx.fillStyle = '#fff'; ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.restore();
+      }
+      for (const o of this.T.oil) {
+        ctx.save(); ctx.translate(o.x, o.y);
+        ctx.fillStyle = '#1f1f2b';
+        ctx.beginPath(); ctx.ellipse(0, 0, 38, 28, o.seed, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(18, 10, 18, 14, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(-20, -8, 16, 12, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(160,120,255,0.35)';
+        ctx.beginPath(); ctx.ellipse(-6, -6, 14, 6, 0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(120,255,220,0.25)';
+        ctx.beginPath(); ctx.ellipse(10, 6, 10, 4, 0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // ------------------------------------------------------------ HUD
+    drawHud(ctx, w, h, L) {
+      const p = this.player;
+      const u = RG.clamp(Math.min(w, h) / 480, 0.75, 1.5);
+      const safe = RG.safe;
+      const F = RG.FONT;
+      ctx.textBaseline = 'middle';
+
+      // pause button
+      const pb = L.pause;
+      ctx.beginPath(); ctx.arc(pb.x, pb.y, pb.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(pb.x - pb.r * 0.32, pb.y - pb.r * 0.4, pb.r * 0.22, pb.r * 0.8);
+      ctx.fillRect(pb.x + pb.r * 0.1, pb.y - pb.r * 0.4, pb.r * 0.22, pb.r * 0.8);
+
+      // position + lap + time
+      const x0 = pb.x + pb.r + 12 * u;
+      const y0 = pb.y;
+      const lapNow = RG.clamp(p.lap, 1, this.laps);
+      ctx.textAlign = 'left';
+      this.outlined(ctx, RG.ordinal(p.place), x0, y0, 'bold ' + Math.round(40 * u) + 'px ' + F, p.place === 1 ? '#ffd23f' : '#fff');
+      ctx.font = 'bold ' + Math.round(40 * u) + 'px ' + F;
+      const pw = ctx.measureText(RG.ordinal(p.place)).width;
+      this.outlined(ctx, 'of ' + this.cars.length, x0 + pw + 6 * u, y0 + 6 * u, 'bold ' + Math.round(17 * u) + 'px ' + F, '#fff');
+      this.outlined(ctx, 'Lap ' + lapNow + '/' + this.laps, x0, y0 + 34 * u, 'bold ' + Math.round(20 * u) + 'px ' + F, '#fff');
+      this.outlined(ctx, RG.formatTime(p.finished ? p.finishTime : this.time), x0, y0 + 58 * u, 'bold ' + Math.round(16 * u) + 'px ' + F, '#fff');
+
+      this.drawMinimap(ctx, w, h, u, safe);
+
+      // countdown / GO / messages
+      ctx.textAlign = 'center';
+      if (this.state === 'countdown') {
+        const n = Math.ceil(this.count);
+        if (n <= 3) {
+          const f = this.count - Math.floor(this.count);
+          const sc = 1 + f * 0.5;
+          this.outlined(ctx, String(n), w / 2, h * 0.38, 'bold ' + Math.round(110 * u * sc) + 'px ' + F, ['#4fb83f', '#ffd23f', '#ff4d4d'][n - 1] || '#fff', 10);
+        }
+      } else if (this.goTimer > 0) {
+        this.outlined(ctx, 'GO!', w / 2, h * 0.38, 'bold ' + Math.round(120 * u) + 'px ' + F, '#4fb83f', 10);
+      }
+      if (this.msg) {
+        const big = this.msg.big;
+        this.outlined(ctx, this.msg.text, w / 2, h * (big ? 0.36 : 0.3), 'bold ' + Math.round((big ? 84 : 44) * u) + 'px ' + F, big ? '#ffd23f' : '#fff', 8);
+      }
+      if (this.wrongT > 0.7) {
+        const blink = Math.floor(performance.now() / 300) % 2;
+        if (blink) this.outlined(ctx, 'Wrong way! Turn around', w / 2, h * 0.45, 'bold ' + Math.round(34 * u) + 'px ' + F, '#ff4d4d', 7);
+      }
+
+      // tutorial hint bubble
+      if (this.hint) {
+        ctx.font = 'bold ' + Math.round(21 * u) + 'px ' + F;
+        const tw = Math.min(ctx.measureText(this.hint.text).width, w - 40);
+        const bw = tw + 36 * u, bh = 50 * u;
+        const bx = w / 2 - bw / 2, by = Math.max(safe.top + 10, 10) + (w < 640 ? 100 * u : 12 * u);
+        RG.fillRR(ctx, bx, by, bw, bh, bh / 2, 'rgba(255,255,255,0.94)', '#2b7de9', 4);
+        ctx.fillStyle = '#1d2b4a';
+        ctx.fillText(this.hint.text, w / 2, by + bh / 2, w - 50);
+      }
+
+      this.drawControls(ctx, L, u);
+    }
+
+    outlined(ctx, text, x, y, font, color, lw) {
+      ctx.font = font;
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = lw || 6;
+      ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+      ctx.strokeText(text, x, y);
+      ctx.fillStyle = color;
+      ctx.fillText(text, x, y);
+    }
+
+    drawMinimap(ctx, w, h, u, safe) {
+      const T = this.T, b = T.bounds;
+      const M = RG.clamp(Math.min(w, h) * 0.26, 90, 190);
+      const bw = b.maxX - b.minX, bh = b.maxY - b.minY;
+      const sc = M / Math.max(bw, bh);
+      const ox = w - safe.right - 14 - M, oy = safe.top + 14;
+      RG.fillRR(ctx, ox - 8, oy - 8, M + 16, bh * sc + 16, 14, 'rgba(0,0,0,0.3)');
+      ctx.save();
+      ctx.translate(ox + (M - bw * sc) / 2, oy);
+      ctx.scale(sc, sc);
+      ctx.translate(-b.minX, -b.minY);
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = Math.max(T.width * 0.5, 4 / sc);
+      ctx.stroke(T.path);
+      const s0 = T.s[0];
+      ctx.fillStyle = '#111';
+      ctx.beginPath(); ctx.arc(s0.x, s0.y, 5 / sc, 0, Math.PI * 2); ctx.fill();
+      for (const car of this.cars) {
+        ctx.beginPath(); ctx.arc(car.x, car.y, (car.isPlayer ? 7 : 5) / sc, 0, Math.PI * 2);
+        ctx.fillStyle = car.color; ctx.fill();
+        ctx.lineWidth = (car.isPlayer ? 3 : 1.5) / sc; ctx.strokeStyle = '#fff'; ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    drawControls(ctx, L, u) {
+      const st = RG.input.state();
+      const hl = this.hint && this.hint.hl;
+      const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 180);
+      const btn = (b, color, on, highlight, icon, label) => {
+        if (highlight) {
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 8 + pulse * 10, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255,230,80,' + (0.5 + pulse * 0.5) + ')'; ctx.lineWidth = 7; ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fillStyle = on ? color : 'rgba(0,0,0,0.28)'; ctx.fill();
+        ctx.lineWidth = 4; ctx.strokeStyle = on ? '#fff' : color; ctx.stroke();
+        ctx.fillStyle = '#fff';
+        icon(b);
+        if (label) {
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = 'bold ' + Math.round(b.r * 0.42) + 'px ' + RG.FONT;
+          ctx.fillText(label, b.x, b.y + b.r * 0.02);
+        }
+      };
+      const arrow = (dir) => (b) => {
+        const r = b.r * 0.42;
+        ctx.beginPath();
+        ctx.moveTo(b.x + dir * r, b.y);
+        ctx.lineTo(b.x - dir * r * 0.6, b.y - r);
+        ctx.lineTo(b.x - dir * r * 0.6, b.y + r);
+        ctx.closePath(); ctx.fill();
+      };
+      const none = () => {};
+      const auto = this.opts.settings && this.opts.settings.autoGas;
+      btn(L.left, '#2b7de9', st.left, hl === 'steer', arrow(-1));
+      btn(L.right, '#2b7de9', st.right, hl === 'steer', arrow(1));
+      btn(L.brake, '#e8423f', st.brake, hl === 'brake', none, 'STOP');
+      btn(L.gas, '#3bb34a', st.gas || (auto && !st.brake && this.state === 'racing'), hl === 'gas', none, 'GO');
+    }
+  }
+
+  RG.Race = Race;
+})(window.RG);

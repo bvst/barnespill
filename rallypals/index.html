@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Rally Pals">
+  <meta name="theme-color" content="#2b7de9">
+  <meta name="description" content="A racing game for kids. Pick a racer and a vehicle and race on six tracks. Works offline.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="css/style.css">
+  <title>Rally Pals</title>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="safe-probe"></div>
+
+  <div id="ui">
+    <!-- Title -->
+    <section id="screen-title" class="screen">
+      <div class="title-wrap">
+        <h1 class="logo"><span class="l1">Rally</span> <span class="l2">Pals</span></h1>
+        <canvas id="title-art" width="640" height="220"></canvas>
+        <button class="btn btn-big btn-green" data-action="play">PLAY</button>
+        <div class="row">
+          <button class="btn btn-blue" data-action="settings">Settings</button>
+          <button class="btn btn-blue" id="install-btn" hidden>Install</button>
+        </div>
+        <p class="tip" id="install-tip"></p>
+      </div>
+    </section>
+
+    <!-- Character select -->
+    <section id="screen-chars" class="screen">
+      <header class="bar">
+        <button class="btn btn-back" data-action="back" data-to="title">&lsaquo; Back</button>
+        <h2>Pick your racer</h2>
+        <button class="btn btn-green" data-action="to-vehicles">Next &rsaquo;</button>
+      </header>
+      <div class="grid" id="char-grid"></div>
+    </section>
+
+    <!-- Vehicle select -->
+    <section id="screen-vehicles" class="screen">
+      <header class="bar">
+        <button class="btn btn-back" data-action="back" data-to="chars">&lsaquo; Back</button>
+        <h2>Pick your ride</h2>
+        <button class="btn btn-green" data-action="to-tracks">Next &rsaquo;</button>
+      </header>
+      <div class="grid grid-veh" id="veh-grid"></div>
+    </section>
+
+    <!-- Track select -->
+    <section id="screen-tracks" class="screen">
+      <header class="bar">
+        <button class="btn btn-back" data-action="back" data-to="vehicles">&lsaquo; Back</button>
+        <h2>Pick a track</h2>
+        <span class="bar-spacer"></span>
+      </header>
+      <div class="grid grid-track" id="track-grid"></div>
+      <p class="tip">Finish in the top 3 to unlock the next track.</p>
+    </section>
+
+    <!-- Settings -->
+    <section id="screen-settings" class="screen">
+      <header class="bar">
+        <button class="btn btn-back" data-action="back" data-to="title">&lsaquo; Back</button>
+        <h2>Settings</h2>
+        <span class="bar-spacer"></span>
+      </header>
+      <div class="panel">
+        <label class="toggle"><input type="checkbox" id="set-sound"><span>Sound</span></label>
+        <label class="toggle"><input type="checkbox" id="set-autogas"><span>Auto-gas <small>(the car drives by itself, you only steer &ndash; great for little ones)</small></span></label>
+        <div class="help">
+          <h3>How to play</h3>
+          <p><b>Left side of the screen:</b> steer left and right.</p>
+          <p><b>Right side of the screen:</b> green GO to drive, red STOP to brake or back up.</p>
+          <p>Yellow arrows give a speed boost. Watch out for oil puddles!</p>
+          <p>Keyboard: arrow keys or WASD, P to pause.</p>
+        </div>
+        <button class="btn btn-red" data-action="reset">Reset progress</button>
+      </div>
+    </section>
+
+    <!-- Pause -->
+    <section id="screen-pause" class="screen overlay">
+      <div class="panel center">
+        <h2>Paused</h2>
+        <button class="btn btn-big btn-green" data-action="resume">Keep racing</button>
+        <button class="btn btn-blue" data-action="restart">Start over</button>
+        <button class="btn btn-blue" data-action="quit">Choose track</button>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section id="screen-results" class="screen overlay">
+      <div class="panel center">
+        <div id="res-place" class="res-place"></div>
+        <div id="res-stars" class="res-stars"></div>
+        <div id="res-msg" class="res-msg"></div>
+        <ol id="res-list" class="res-list"></ol>
+        <div class="row">
+          <button class="btn btn-big btn-green" data-action="next-track" id="btn-next">Next track</button>
+          <button class="btn btn-blue" data-action="restart">Race again</button>
+          <button class="btn btn-blue" data-action="quit">Tracks</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/util.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/track.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/race.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
