@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Dyreløpet</title>
+<meta name="description" content="Et løpespill for barn: løp som gepard, kanin, bjørn og pingvin!">
+<meta name="theme-color" content="#FFB347">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dyreløpet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-box hud-left">
+    <img id="hudIcon" alt="">
+    <div>
+      <div id="hudName">Gepard</div>
+      <div id="hudLeg" class="big">0,0 s</div>
+    </div>
+  </div>
+  <div class="hud-box hud-center">
+    <div class="small">Total tid</div>
+    <div id="hudTotal" class="big">0:00,0</div>
+  </div>
+  <div class="hud-right">
+    <div class="hud-box" id="hudTask">⚡ 0/10</div>
+    <button id="pauseBtn" class="round-btn" aria-label="Pause">⏸</button>
+  </div>
+</div>
+
+<div id="progress" class="hidden"></div>
+<div id="hint" class="hidden"></div>
+
+<button id="abilityBtn" class="hidden" aria-label="Superkraft">
+  <span id="abilityIcon">💨</span>
+  <span id="abilityLabel">Turbo</span>
+</button>
+
+<!-- Meny -->
+<div id="menu" class="overlay">
+  <div class="card">
+    <h1>Dyreløpet <span>🏁</span></h1>
+    <p class="sub">Løp, hopp og bytt dyr underveis!</p>
+    <canvas id="parade" class="parade"></canvas>
+    <button id="startBtn" class="big-btn">▶ Start</button>
+    <p id="menuBest" class="best"></p>
+    <div class="howto">
+      <div>👆 <b>Trykk på skjermen</b> for å hoppe</div>
+      <div>⭐ <b>Trykk på den runde knappen</b> for dyrets superkraft</div>
+      <div>🌈 Løp over <b>regnbuepilene</b> for ekstra fart</div>
+    </div>
+    <p id="rotateHint" class="rotate">🔄 Snu skjermen på tvers for best plass</p>
+  </div>
+</div>
+
+<!-- Intro til hver etappe -->
+<div id="intro" class="overlay hidden">
+  <div class="card">
+    <div id="prevResult" class="prev hidden"></div>
+    <div id="introStage" class="stage">Etappe 1 av 4</div>
+    <canvas id="introAnimal" class="preview"></canvas>
+    <h2 id="introName">Gepard</h2>
+    <div class="info"><span class="tag">Superkraft</span><span id="introAbility"></span></div>
+    <div class="info"><span class="tag task">Oppgave</span><span id="introTask"></span></div>
+    <button id="goBtn" class="big-btn">Løp! ▶</button>
+  </div>
+</div>
+
+<!-- Pause -->
+<div id="pause" class="overlay hidden">
+  <div class="card">
+    <h2>Pause</h2>
+    <button id="resumeBtn" class="big-btn">▶ Fortsett</button>
+    <div class="row">
+      <button id="muteBtn" class="mid-btn">🔊 Lyd på</button>
+      <button id="quitBtn" class="mid-btn">🏠 Meny</button>
+    </div>
+  </div>
+</div>
+
+<!-- Slutt -->
+<div id="end" class="overlay hidden">
+  <div class="card">
+    <h1>I mål! <span>🏆</span></h1>
+    <table id="resultTable"></table>
+    <div class="total">Total tid: <b id="endTotal">0:00,0</b></div>
+    <div id="endRecord" class="record"></div>
+    <div class="row">
+      <button id="againBtn" class="big-btn">🔁 Spill igjen</button>
+      <button id="menuBtn" class="mid-btn">🏠 Meny</button>
+    </div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
