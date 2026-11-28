@@ -1,6 +1,6 @@
 // Service worker: caches every file the game needs so it runs fully offline.
 // Bump VERSION whenever any game file changes so devices pick up the update.
-const VERSION = 'rallypals-v3';
+const VERSION = 'rallypals-v4';
 const FILES = [
   './',
   './index.html',
