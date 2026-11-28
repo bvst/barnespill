@@ -102,6 +102,14 @@ h1 { margin: 4px 0; font-size: 38px; color: var(--accent); text-shadow: 0 3px 0 
 h2 { margin: 2px 0 8px; font-size: 30px; }
 .sub { margin: 0 0 6px; font-weight: 700; opacity: .8; }
 .parade { width: 100%; height: 110px; display: block; }
+.menu-card { position: relative; }
+.back-link {
+  position: absolute; left: 14px; top: 14px;
+  background: #eee4ff; color: var(--ink); text-decoration: none; font-weight: 800; font-size: 16px;
+  padding: 8px 14px; border-radius: 20px; box-shadow: 0 3px 0 #b9a8e0;
+}
+.back-link:active { transform: translateY(3px); box-shadow: 0 0 0 #b9a8e0; }
+@media (max-width: 520px) { .menu-card h1 { margin-top: 40px; } }
 .preview { width: 230px; height: 140px; display: block; margin: 0 auto; }
 .big-btn {
   background: linear-gradient(#ffb347, #ff7b2e); color: #fff; font-size: 26px; font-weight: 900;
