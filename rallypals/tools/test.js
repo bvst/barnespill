@@ -52,6 +52,30 @@ const serve = require('./serve');
   });
   console.table(sims);
 
+  // 2b. Shortcuts: a driver that always takes them must finish (laps still count)
+  //     and be faster than one that never does; opponents should use them too.
+  const sc = await page.evaluate(() => {
+    const ti = RG.TRACKS.findIndex((t) => t.shortcuts);
+    const run = (force) => {
+      const r = new RG.Race({ trackIndex: ti, charId: 'fox', vehicleId: 'kart', settings: {} });
+      r.playerControl = function (car, input, dt) { this.aiControl(car, dt); };
+      r.player.ai.forceShortcut = force;
+      if (!force) r.T.shortcuts.forEach((_, k) => { r.player.ai.scLap[k] = 'never'; });
+      const used = new Set();
+      let n = 0, lastLap = 0;
+      while (!r.player.finished && n < 120 * 400) {
+        if (!force) r.T.shortcuts.forEach((_, k) => { r.player.ai.scLap[k] = r.player.lap; });
+        r.step(1 / 120, { steer: 0 }); n++;
+        for (const c of r.cars) if (c.onSc) used.add(c.name);
+      }
+      return { force, finished: r.player.finished, time: r.player.finishTime && +r.player.finishTime.toFixed(1), lap: r.player.lap, carsUsingShortcuts: used.size };
+    };
+    return [run(true), run(false)];
+  });
+  console.table(sc);
+  const shortcutOk = sc[0].finished && sc[1].finished && sc[0].time < sc[1].time && sc[1].carsUsingShortcuts > 0;
+  console.log('Shortcuts work:', shortcutOk);
+
   // 3. Click through the menus and start a race on track 1.
   await page.click('[data-action=play]');
   await page.waitForTimeout(300);
@@ -61,10 +85,6 @@ const serve = require('./serve');
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(outDir, '03-vehicles.png') });
   await page.click('[data-action=to-tracks]');
-  await page.waitForTimeout(300);
-  await page.evaluate(() => { RG.save.data.unlocked = 3; });
-  await page.click('#screen-tracks [data-action=back]');
-  await page.click('#screen-vehicles [data-action=to-tracks]');
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(outDir, '04-tracks.png') });
   await page.click('#track-grid .card:nth-child(1)');
@@ -88,7 +108,22 @@ const serve = require('./serve');
   await page.screenshot({ path: path.join(outDir, '07-results.png') });
 
   // later tracks, in-race view
-  for (const ti of [3, 4, 5]) {
+  // shortcut entrance view
+  await page.evaluate(() => {
+    const ti = RG.TRACKS.findIndex((t) => t.shortcuts);
+    document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
+    RG.game.race = new RG.Race({ trackIndex: ti, charId: 'bear', vehicleId: 'kart', settings: {}, onFinish() {} });
+    const r = RG.game.race;
+    r.playerControl = function (car, input, dt) { this.aiControl(car, dt); };
+    r.player.ai.forceShortcut = true;
+    const a = r.T.shortcuts[0].a;
+    for (let n = 0; n < 120 * 60 && !(r.player.idx > a - 25 && r.player.idx < a + 40 && r.player.lap === 1); n++) r.step(1 / 120, { steer: 0 });
+    for (let n = 0; n < 40; n++) r.step(1 / 120, { steer: 0 });
+  });
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: path.join(outDir, '08-shortcut.png') });
+
+  for (const ti of [4, 5, 6]) {
     await page.evaluate((ti) => {
       RG.game.race = null;
       document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
@@ -130,7 +165,7 @@ const serve = require('./serve');
   console.log('Errors:', errors.length ? errors : 'none');
   await browser.close();
   srv.close();
-  const allOk = geo.every((g) => g.ok) && sims.every((s) => s.finished) && offlineOk && !errors.length;
+  const allOk = geo.every((g) => g.ok) && sims.every((s) => s.finished) && shortcutOk && offlineOk && !errors.length;
   console.log(allOk ? 'ALL CHECKS PASSED' : 'SOME CHECKS FAILED');
   process.exit(allOk ? 0 : 1);
 })();
