@@ -27,8 +27,8 @@
   // Physics numbers derived from the 1..5 stats.
   RG.vehicleStats = function (v) {
     return {
-      maxSpeed: 520 + v.speed * 42,
-      accel: 250 + v.accel * 65,
+      maxSpeed: 390 + v.speed * 32,
+      accel: 200 + v.accel * 52,
       turn: 2.0 + v.handling * 0.24,
       grip: 11 + v.handling * 2.2,
       offroad: v.offroad,
