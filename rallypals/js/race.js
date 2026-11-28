@@ -3,7 +3,7 @@
   'use strict';
   const STEP = 1 / 120;
   const CAR_R = 23;
-  const AI_BASE_SPEED = 640;
+  const AI_BASE_SPEED = 480;
 
   class Race {
     // opts: { trackIndex, charId, vehicleId, settings, onFinish, demo }
@@ -347,7 +347,7 @@
         if (dx * dx + dy * dy < 46 * 46 && car.boostCd <= 0) {
           car.boost = 1.3; car.boostCd = 0.6;
           const ca = Math.cos(car.angle), sa = Math.sin(car.angle);
-          car.vx += ca * 140; car.vy += sa * 140;
+          car.vx += ca * 105; car.vy += sa * 105;
           if (car.isPlayer) RG.audio.boost();
           if (this.tut) this.tut.boosted = true;
         }
