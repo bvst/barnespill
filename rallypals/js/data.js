@@ -29,7 +29,7 @@
     return {
       maxSpeed: 390 + v.speed * 32,
       accel: 200 + v.accel * 52,
-      turn: 2.0 + v.handling * 0.24,
+      turn: 1.35 + v.handling * 0.15,
       grip: 11 + v.handling * 2.2,
       offroad: v.offroad,
     };
