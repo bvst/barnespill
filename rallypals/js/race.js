@@ -187,7 +187,7 @@
     physics(car, dt) {
       const st = car.stats, th = this.theme;
       let throttle = car.throttle, brake = car.brake, steer = car.steer;
-      if (this.state === 'countdown') { throttle = 0; brake = 0; }
+      if (this.state === 'countdown') { throttle = 0; brake = 0; steer = 0; }
       car.boostCd -= dt; car.oilCd -= dt;
 
       let maxS = this.carTopSpeed(car);
@@ -200,9 +200,10 @@
         car.angle += car.spinDir * 11 * dt * Math.min(1, car.spin * 1.6);
       }
 
-      // steering (scaled by speed so the car can't spin on the spot)
+      // steering works even when standing still (turn on the spot),
+      // so you can steer without holding GO or STOP
       let fwd0 = car.vx * Math.cos(car.angle) + car.vy * Math.sin(car.angle);
-      const sf = RG.clamp(Math.abs(fwd0) / 160, 0, 1);
+      const sf = RG.clamp(0.65 + Math.abs(fwd0) / 450, 0.65, 1);
       car.angle += steer * st.turn * sf * dt * (fwd0 < -5 ? -1 : 1);
 
       const ca = Math.cos(car.angle), sa = Math.sin(car.angle);
@@ -215,7 +216,7 @@
         else if (fwd > -maxS * 0.35) fwd -= acc * 0.7 * brake * dt;
       }
       if (fwd > maxS) fwd = Math.max(maxS, fwd - 650 * dt);
-      if (throttle === 0 && brake === 0) fwd -= Math.sign(fwd) * Math.min(Math.abs(fwd), 200 * dt);
+      if (throttle === 0 && brake === 0) fwd -= Math.sign(fwd) * Math.min(Math.abs(fwd), 110 * dt);
 
       const grip = st.grip * th.grip * (car.spin > 0 ? 0.12 : 1);
       lat *= Math.exp(-grip * dt);
