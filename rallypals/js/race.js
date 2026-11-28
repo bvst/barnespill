@@ -128,8 +128,9 @@
 
     playerControl(car, input, dt) {
       const target = input.steer;
-      // quick but smooth steering ramp
-      const rate = 9 * dt;
+      // gentle steering ramp: a short tap only nudges the car,
+      // holding the button turns fully after about a third of a second
+      const rate = (target === 0 ? 8 : 3.5) * dt;
       if (car.steer < target) car.steer = Math.min(target, car.steer + rate);
       else if (car.steer > target) car.steer = Math.max(target, car.steer - rate);
       const auto = this.opts.settings && this.opts.settings.autoGas;
