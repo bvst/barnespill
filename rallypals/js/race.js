@@ -68,7 +68,7 @@
         finished: false, finishTime: null, place: grid + 1,
         boost: 0, boostCd: 0, spin: 0, spinDir: 1, oilCd: 0,
         skillNow: 1,
-        ai: { skill: 0.7, phase: Math.random() * 6, wander: 0.3 + Math.random() * 0.4, offset: Math.random() * 2 - 1, stuck: 0, reverse: 0 },
+        ai: { skill: 0.7, phase: Math.random() * 6, wander: 0.3 + Math.random() * 0.4, offset: Math.random() * 2 - 1, stuck: 0, reverse: 0, route: null, scj: 0, scLap: {} },
         dims: RG.VEHICLE_DIMS[veh.id],
       };
     }
@@ -143,16 +143,46 @@
       ai.phase += dt * ai.wander;
       const latT = Math.sin(ai.phase) * T.width * 0.2 + ai.offset * T.width * 0.08;
       const look = Math.floor((80 + spd * 0.35) / T.step);
-      const s = T.s[(car.idx + look) % N];
-      const tx = s.x - s.ty * latT, ty = s.y + s.tx * latT;
+
+      // sometimes decide to take a shortcut when one is coming up
+      if (ai.route == null) {
+        T.shortcuts.forEach((sc, k) => {
+          const dA = (sc.a - car.idx + N) % N;
+          if (dA > 12 && dA < 60 && ai.scLap[k] !== car.lap) {
+            ai.scLap[k] = car.lap;
+            if (ai.forceShortcut || Math.random() < 0.45) { ai.route = k; ai.scj = 0; }
+          }
+        });
+      }
+
+      let tx, ty, curv;
+      const sc = ai.route != null ? T.shortcuts[ai.route] : null;
+      if (sc) {
+        let bj = ai.scj, bd = Infinity;
+        for (let k = ai.scj; k < Math.min(sc.N, ai.scj + 40); k++) {
+          const d = (car.x - sc.s[k].x) ** 2 + (car.y - sc.s[k].y) ** 2;
+          if (d < bd) { bd = d; bj = k; }
+        }
+        ai.scj = bj;
+        if (bj + look >= sc.N - 2) ai.route = null;
+      }
+      if (ai.route != null) {
+        const t = sc.s[ai.scj + look];
+        tx = t.x; ty = t.y;
+        const near = sc.s[Math.min(sc.N - 1, ai.scj + 2)];
+        const far = sc.s[Math.min(sc.N - 1, ai.scj + look + Math.floor(240 / T.step))];
+        curv = Math.abs(RG.wrapAngle(Math.atan2(far.ty, far.tx) - Math.atan2(near.ty, near.tx)));
+      } else {
+        const s = T.s[(car.idx + look) % N];
+        tx = s.x - s.ty * latT; ty = s.y + s.tx * latT;
+        // slow down for corners ahead
+        const far = T.s[(car.idx + look + Math.floor(240 / T.step)) % N];
+        const near = T.s[(car.idx + 2) % N];
+        curv = Math.abs(RG.wrapAngle(Math.atan2(far.ty, far.tx) - Math.atan2(near.ty, near.tx)));
+      }
       const desired = Math.atan2(ty - car.y, tx - car.x);
       const diff = RG.wrapAngle(desired - car.angle);
       car.steer = RG.clamp(diff * 2.6, -1, 1);
-
-      // slow down for corners ahead
-      const far = T.s[(car.idx + look + Math.floor(240 / T.step)) % N];
-      const near = T.s[(car.idx + 2) % N];
-      const curv = Math.abs(RG.wrapAngle(Math.atan2(far.ty, far.tx) - Math.atan2(near.ty, near.tx)));
       let skill = ai.skill;
       const p = this.player;
       if (!this.demo && !car.isPlayer && !p.finished && this.state === 'racing') {
@@ -192,6 +222,7 @@
 
       let maxS = this.carTopSpeed(car);
       let acc = st.accel * (car.isPlayer ? 1 : 0.75 + 0.25 * car.skillNow);
+      if (car.onSc) maxS *= 0.92;
       if (car.offroad) maxS *= RG.clamp(th.offroad + st.offroad * 0.09, 0, 0.9);
       if (car.boost > 0) { car.boost -= dt; maxS *= 1.4; acc *= 2; }
       if (car.spin > 0) {
@@ -262,6 +293,20 @@
 
     trackPos(car) {
       const T = this.T, N = T.N, s = T.s;
+      // is the car on (or near) a shortcut?
+      let onSc = null, scJ = 0, nearSc = false;
+      for (const sc of T.shortcuts) {
+        const m = sc.width / 2 + 170, bb = sc.bbox;
+        if (car.x < bb.minX - m || car.x > bb.maxX + m || car.y < bb.minY - m || car.y > bb.maxY + m) continue;
+        let bj = 0, b2 = Infinity;
+        for (let k = 0; k < sc.N; k += 2) {
+          const d = (car.x - sc.s[k].x) ** 2 + (car.y - sc.s[k].y) ** 2;
+          if (d < b2) { b2 = d; bj = k; }
+        }
+        const d = Math.sqrt(b2);
+        if (d < sc.width / 2 + 160) nearSc = true;
+        if (d < sc.width / 2 + 6 && !onSc) { onSc = sc; scJ = bj; }
+      }
       let best = car.idx, bd = Infinity;
       for (let k = -24; k <= 24; k++) {
         const i = (car.idx + k + N) % N;
@@ -269,23 +314,30 @@
         const d = dx * dx + dy * dy;
         if (d < bd) { bd = d; best = i; }
       }
+      let p = s[best];
+      let lat = (car.x - p.x) * -p.ty + (car.y - p.y) * p.tx;
+      const onMain = Math.abs(lat) <= T.width / 2 + 4;
+      car.onSc = !!onSc && !onMain;
+      if (car.onSc) {
+        // on a shortcut: map how far along it we are onto the main road
+        const f = scJ / (onSc.N - 1);
+        best = Math.round(onSc.a + f * ((onSc.b - onSc.a + N) % N)) % N;
+      }
       const old = car.idx;
       car.idx = best;
       if (old > N * 0.75 && best < N * 0.25) car.lap++;
       else if (old < N * 0.25 && best > N * 0.75) car.lap--;
-      const p = s[best];
-      let lat = (car.x - p.x) * -p.ty + (car.y - p.y) * p.tx;
       // soft invisible wall so nobody gets lost far away
       const wall = T.width / 2 + 160;
-      if (Math.abs(lat) > wall) {
-        const over = Math.abs(lat) - wall, sg = Math.sign(lat);
+      if (!nearSc && Math.abs(lat) > wall) {
+        const over = Math.min(Math.abs(lat) - wall, 12), sg = Math.sign(lat);
         car.x -= -p.ty * over * sg; car.y -= p.tx * over * sg;
         const vn = car.vx * -p.ty + car.vy * p.tx;
         if (vn * sg > 0) { car.vx -= -p.ty * vn * 1.3; car.vy -= p.tx * vn * 1.3; }
         lat = wall * sg;
       }
       car.latDist = lat;
-      car.offroad = Math.abs(lat) > T.width / 2 + 4;
+      car.offroad = !onMain && !onSc;
       car.progress = car.lap * N + best;
     }
 
@@ -346,7 +398,7 @@
 
     wrongWay(dt) {
       const p = this.player;
-      if (this.state !== 'racing' || p.finished || p.spin > 0) { this.wrongT = 0; return; }
+      if (this.state !== 'racing' || p.finished || p.spin > 0 || p.onSc) { this.wrongT = 0; return; }
       const s = this.T.s[p.idx];
       const dot = p.vx * s.tx + p.vy * s.ty;
       const face = Math.cos(p.angle) * s.tx + Math.sin(p.angle) * s.ty;
@@ -467,6 +519,8 @@
       ctx.strokeStyle = th.curb;
       ctx.stroke(T.path);
       ctx.setLineDash([]);
+      this.drawShortcuts(ctx);
+      ctx.lineCap = 'butt';
       ctx.strokeStyle = th.road; ctx.lineWidth = T.width;
       ctx.stroke(T.path);
       ctx.setLineDash([40, 50]);
@@ -519,6 +573,33 @@
       ctx.restore();
 
       if (!this.demo) this.drawHud(ctx, w, h, layout);
+    }
+
+    // Shortcuts are narrow dirt roads, drawn under the main asphalt.
+    drawShortcuts(ctx) {
+      const T = this.T;
+      if (!T.shortcuts.length) return;
+      ctx.save();
+      ctx.setLineDash([]);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (const sc of T.shortcuts) {
+        ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = sc.width + 34; ctx.stroke(sc.path);
+        ctx.strokeStyle = '#8a6338'; ctx.lineWidth = sc.width + 14; ctx.stroke(sc.path);
+        ctx.strokeStyle = '#c99d63'; ctx.lineWidth = sc.width; ctx.stroke(sc.path);
+        ctx.setLineDash([22, 26]); ctx.strokeStyle = 'rgba(120,85,45,0.45)'; ctx.lineWidth = 7;
+        ctx.stroke(sc.path);
+        ctx.setLineDash([]);
+        // "SHORTCUT" painted on the ground just after the turn-off
+        const k = Math.min(sc.N - 1, Math.ceil((T.width / 2 + 90) / T.step));
+        const q = sc.s[k];
+        ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(Math.atan2(q.ty, q.tx) + Math.PI / 2);
+        ctx.font = 'bold 26px ' + RG.FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(90,60,30,0.8)'; ctx.strokeText('SHORTCUT', 0, 0);
+        ctx.fillStyle = '#fff6d8'; ctx.fillText('SHORTCUT', 0, 0);
+        ctx.beginPath(); ctx.moveTo(0, -48); ctx.lineTo(-18, -24); ctx.lineTo(18, -24); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
     }
 
     drawStartLine(ctx) {
@@ -651,6 +732,10 @@
       ctx.scale(sc, sc);
       ctx.translate(-b.minX, -b.minY);
       ctx.lineJoin = 'round';
+      for (const scut of T.shortcuts) {
+        ctx.strokeStyle = 'rgba(240,200,140,0.9)'; ctx.lineWidth = Math.max(scut.width * 0.5, 3 / sc);
+        ctx.stroke(scut.path);
+      }
       ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = Math.max(T.width * 0.5, 4 / sc);
       ctx.stroke(T.path);
       const s0 = T.s[0];

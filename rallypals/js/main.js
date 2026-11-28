@@ -42,7 +42,7 @@
   RG.game = game;
 
   function makeDemo() {
-    const ti = Math.floor(Math.random() * Math.min(save.unlocked, RG.TRACKS.length));
+    const ti = Math.floor(Math.random() * RG.TRACKS.length);
     game.demo = new RG.Race({ trackIndex: ti, charId: save.character, vehicleId: save.vehicle, demo: true, settings: {} });
   }
 
@@ -152,6 +152,10 @@
     g.translate(-(b.minX + b.maxX) / 2, -(b.minY + b.maxY) / 2);
     g.lineJoin = 'round';
     g.strokeStyle = th.roadEdge; g.lineWidth = T.width + 60; g.stroke(T.path);
+    for (const sc of T.shortcuts) {
+      g.strokeStyle = '#c99d63'; g.lineWidth = sc.width + 30; g.setLineDash([sc.width, sc.width * 0.6]); g.stroke(sc.path);
+    }
+    g.setLineDash([]);
     g.strokeStyle = th.road; g.lineWidth = T.width; g.stroke(T.path);
     const s0 = T.s[0];
     g.fillStyle = '#fff'; g.beginPath(); g.arc(s0.x, s0.y, T.width * 0.6, 0, Math.PI * 2); g.fill();
@@ -163,20 +167,19 @@
     const grid = document.getElementById('track-grid');
     grid.innerHTML = '';
     RG.TRACKS.forEach((t, i) => {
-      const locked = i >= save.unlocked;
       const card = document.createElement('div');
-      card.className = 'card' + (locked ? ' locked' : '');
+      card.className = 'card';
       const { c, g } = cardCanvas(230, 130);
       trackPreview(g, i, 230, 130);
       card.appendChild(c);
-      const best = save.best[i] != null ? 'Best ' + RG.formatTime(save.best[i]) : t.laps + ' laps';
+      const best = (save.best[t.id] != null ? 'Best ' + RG.formatTime(save.best[t.id]) : t.laps + ' laps') +
+        (t.shortcuts ? ' &middot; shortcuts!' : '');
       card.insertAdjacentHTML('beforeend',
         '<div class="name">' + (i + 1) + '. ' + t.name + '</div>' +
         '<span class="badge ' + t.difficulty + '">' + t.difficulty + '</span>' +
-        '<div class="stars">' + starsHtml(save.stars[i] || 0) + '</div>' +
-        '<div class="sub">' + best + '</div>' +
-        (locked ? '<div class="lock"><span>Locked</span></div>' : ''));
-      if (!locked) card.addEventListener('click', () => startRace(i));
+        '<div class="stars">' + starsHtml(save.stars[t.id] || 0) + '</div>' +
+        '<div class="sub">' + best + '</div>');
+      card.addEventListener('click', () => startRace(i));
       grid.appendChild(card);
     });
   }
@@ -214,13 +217,10 @@
 
   function finishRace(res) {
     const ti = res.trackIndex;
-    const prevStars = save.stars[ti] || 0;
-    save.stars[ti] = Math.max(prevStars, res.stars);
-    if (res.time != null && (save.best[ti] == null || res.time < save.best[ti])) save.best[ti] = res.time;
-    let unlockedNew = false;
-    if (res.place <= 3 && ti + 1 < RG.TRACKS.length && save.unlocked < ti + 2) {
-      save.unlocked = ti + 2; unlockedNew = true;
-    }
+    const id = RG.TRACKS[ti].id;
+    save.stars[id] = Math.max(save.stars[id] || 0, res.stars);
+    const newBest = res.time != null && (save.best[id] == null || res.time < save.best[id]);
+    if (newBest) save.best[id] = res.time;
     RG.save.write();
     RG.audio.stopEngine();
 
@@ -230,11 +230,11 @@
     document.getElementById('res-stars').innerHTML = starsHtml(res.stars);
     let msg;
     const last = ti + 1 >= RG.TRACKS.length;
-    if (unlockedNew) msg = 'New track unlocked: ' + RG.TRACKS[ti + 1].name + '!';
-    else if (res.place === 1 && last) msg = 'You are the Rally Pals champion!';
+    if (res.place === 1 && last) msg = 'You are the Rally Pals champion!';
     else if (res.place === 1) msg = 'Amazing driving!';
     else if (res.place <= 3) msg = 'Great race!';
-    else msg = 'Good try! Finish in the top 3 to unlock the next track.';
+    else msg = 'Good try! Race again to win a star.';
+    if (newBest && res.place <= 3) msg += ' New best time!';
     document.getElementById('res-msg').textContent = msg;
 
     const list = document.getElementById('res-list');
@@ -251,7 +251,7 @@
       list.appendChild(li);
     });
     const next = document.getElementById('btn-next');
-    next.hidden = !(ti + 1 < RG.TRACKS.length && ti + 1 < save.unlocked);
+    next.hidden = ti + 1 >= RG.TRACKS.length;
     show('results');
   }
 
@@ -305,7 +305,7 @@
       case 'quit': quitRace(); break;
       case 'next-track': startRace(game.trackIndex + 1); break;
       case 'reset':
-        if (window.confirm('Reset all stars and locked tracks?')) { RG.save.reset(); show('title'); }
+        if (window.confirm('Reset all stars and best times?')) { RG.save.reset(); show('title'); }
         break;
     }
   });
