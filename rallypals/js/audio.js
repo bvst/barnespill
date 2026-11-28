@@ -1,0 +1,120 @@
+// Synthesised sound effects (Web Audio) – no audio files needed.
+(function (RG) {
+  'use strict';
+
+  const A = {
+    ctx: null,
+    master: null,
+    enabled: true,
+    engine: null,
+
+    // Must be called from a user gesture (tap) – required by iOS.
+    unlock() {
+      try {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+          this.master = this.ctx.createGain();
+          this.master.gain.value = this.enabled ? 0.6 : 0;
+          this.master.connect(this.ctx.destination);
+          // play a silent buffer to fully unlock iOS
+          const b = this.ctx.createBuffer(1, 1, 22050);
+          const src = this.ctx.createBufferSource();
+          src.buffer = b; src.connect(this.master); src.start(0);
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+      } catch (e) { /* audio is optional */ }
+    },
+
+    setEnabled(on) {
+      this.enabled = on;
+      if (this.master) this.master.gain.value = on ? 0.6 : 0;
+    },
+
+    tone(freq, dur, type, vol, slideTo, delay) {
+      if (!this.ctx || !this.enabled) return;
+      const t = this.ctx.currentTime + (delay || 0);
+      const o = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      o.type = type || 'square';
+      o.frequency.setValueAtTime(freq, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.25, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + dur + 0.05);
+    },
+
+    noise(dur, vol, freq, delay) {
+      if (!this.ctx || !this.enabled) return;
+      const t = this.ctx.currentTime + (delay || 0);
+      const len = Math.floor(this.ctx.sampleRate * dur);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      const f = this.ctx.createBiquadFilter();
+      f.type = 'bandpass'; f.frequency.value = freq || 1200; f.Q.value = 0.8;
+      const g = this.ctx.createGain();
+      g.gain.value = vol || 0.3;
+      src.connect(f); f.connect(g); g.connect(this.master);
+      src.start(t);
+    },
+
+    beep(high) { this.tone(high ? 880 : 440, high ? 0.5 : 0.18, 'square', 0.2); },
+    boost() { this.tone(300, 0.45, 'sawtooth', 0.15, 1200); this.noise(0.35, 0.15, 2500); },
+    bump() { this.noise(0.12, 0.35, 400); },
+    spin() { this.tone(900, 0.6, 'triangle', 0.18, 150); },
+    click() { this.tone(660, 0.06, 'triangle', 0.15); },
+    lap() { this.tone(660, 0.12, 'square', 0.15); this.tone(990, 0.2, 'square', 0.15, null, 0.12); },
+    fanfare(good) {
+      const notes = good ? [523, 659, 784, 1047, 784, 1047] : [392, 440, 523, 659];
+      notes.forEach((f, i) => this.tone(f, 0.22, 'square', 0.16, null, i * 0.14));
+    },
+
+    startEngine() {
+      if (!this.ctx || this.engine) return;
+      try {
+        const o1 = this.ctx.createOscillator();
+        const o2 = this.ctx.createOscillator();
+        const f = this.ctx.createBiquadFilter();
+        const g = this.ctx.createGain();
+        o1.type = 'sawtooth'; o2.type = 'square';
+        o1.frequency.value = 55; o2.frequency.value = 27.5;
+        f.type = 'lowpass'; f.frequency.value = 500;
+        g.gain.value = 0.0;
+        o1.connect(f); o2.connect(f); f.connect(g); g.connect(this.master);
+        o1.start(); o2.start();
+        this.engine = { o1, o2, f, g };
+      } catch (e) { this.engine = null; }
+    },
+
+    // ratio: 0..1+ (speed / max speed)
+    setEngine(ratio, on) {
+      const e = this.engine;
+      if (!e) return;
+      const t = this.ctx.currentTime;
+      const r = Math.max(0, Math.min(1.4, ratio));
+      e.o1.frequency.setTargetAtTime(55 + r * 120, t, 0.05);
+      e.o2.frequency.setTargetAtTime(27.5 + r * 60, t, 0.05);
+      e.f.frequency.setTargetAtTime(400 + r * 1400, t, 0.05);
+      e.g.gain.setTargetAtTime(on ? 0.05 + r * 0.05 : 0, t, 0.08);
+    },
+
+    stopEngine() {
+      const e = this.engine;
+      if (!e) return;
+      this.engine = null;
+      try {
+        const t = this.ctx.currentTime;
+        e.g.gain.setTargetAtTime(0, t, 0.05);
+        e.o1.stop(t + 0.3); e.o2.stop(t + 0.3);
+      } catch (err) { /* ignore */ }
+    },
+  };
+
+  RG.audio = A;
+})(window.RG);
