@@ -56,6 +56,12 @@
       offroad: 0.4, grip: 1, dust: '#5a4426',
       decos: ['pine', 'pine', 'pine', 'mushroom', 'bush'],
     },
+    valley: {
+      ground: '#9fd36a', ground2: '#8fc45c', ground3: '#b6e284',
+      road: '#5f6672', roadEdge: '#ffffff', curb: '#f39c12', line: 'rgba(255,255,255,0.65)',
+      offroad: 0.42, grip: 1, dust: '#8a6a3a',
+      decos: ['tree', 'tree', 'bush', 'flower', 'pond', 'rock'],
+    },
     desert: {
       ground: '#e9c47e', ground2: '#ddb46a', ground3: '#f2d496',
       road: '#7a6c63', roadEdge: '#fff4dd', curb: '#e67e22', line: 'rgba(255,255,255,0.6)',
@@ -108,6 +114,20 @@
       boosts: [{ t: 0.05, lat: 0 }, { t: 0.5, lat: 0.2 }],
       oil: [{ t: 0.33, lat: 0.2 }, { t: 0.72, lat: -0.2 }],
       decoCount: 320,
+    },
+    {
+      // A long track with two secret dirt-road shortcuts.
+      id: 'valley', name: 'Shortcut Valley', difficulty: 'Medium', theme: 'valley',
+      laps: 2, width: 230,
+      ai: [0.68, 0.73, 0.78, 0.82], rubber: 0.3,
+      points: [[0, -1600], [1200, -1600], [2000, -1500], [2400, -1000], [3200, -900], [3500, -200], [3200, 500], [2400, 600], [2100, 1200], [2000, 1900], [1200, 2200], [400, 2300], [0, 3000], [-800, 3200], [-1500, 2900], [-1700, 2200], [-2300, 1700], [-2500, 800], [-2400, -400], [-1800, -1300], [-1000, -1600]],
+      shortcuts: [
+        { from: [2400, -1000], to: [2400, 600], via: [[2550, -450], [2550, 100]], width: 150 },
+        { from: [400, 2300], to: [-1700, 2200], via: [[-300, 2350], [-1000, 2330]], width: 150, oil: [0.5] },
+      ],
+      boosts: [{ t: 0.04, lat: 0 }, { t: 0.5, lat: 0.15 }, { t: 0.8, lat: -0.1 }],
+      oil: [{ t: 0.66, lat: 0.2 }],
+      decoCount: 420,
     },
     {
       id: 'desert', name: 'Desert Canyon', difficulty: 'Medium', theme: 'desert',

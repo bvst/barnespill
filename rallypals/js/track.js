@@ -1,4 +1,6 @@
 // Builds a drivable track from a list of control points.
+// A track can also have shortcuts: narrow dirt roads that leave the main road
+// and join it again further on.
 (function (RG) {
   'use strict';
   const STEP = 8; // distance between centre-line samples (world units)
@@ -22,40 +24,50 @@
     return mix(B1, B2, (tt - t1) / (t2 - t1));
   }
 
-  RG.buildTrack = function (def, index) {
-    const P = def.points;
+  // Smooth curve through control points -> evenly spaced samples with tangents.
+  function sampleCurve(P, closed) {
     const n = P.length;
     const dense = [];
-    for (let i = 0; i < n; i++) {
-      const p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+    const segs = closed ? n : n - 3;
+    for (let i = 0; i < segs; i++) {
+      const i1 = closed ? i : i + 1;
+      const p0 = P[(i1 - 1 + n) % n], p1 = P[i1], p2 = P[(i1 + 1) % n], p3 = P[(i1 + 2) % n];
       for (let j = 0; j < 30; j++) dense.push(cr(p0, p1, p2, p3, j / 30));
     }
-    // cumulative length
+    if (!closed) dense.push(P[n - 2]);
+    const m = dense.length;
+    const segCount = closed ? m : m - 1;
     const cum = [0];
-    for (let i = 1; i <= dense.length; i++) cum.push(cum[i - 1] + dist(dense[i - 1], dense[i % dense.length]));
-    const total = cum[dense.length];
-    const N = Math.round(total / STEP);
-    const step = total / N;
+    for (let i = 1; i <= segCount; i++) cum.push(cum[i - 1] + dist(dense[i - 1], dense[i % m]));
+    const total = cum[segCount];
+    const N = Math.max(2, Math.round(total / STEP));
+    const step = total / (closed ? N : N - 1);
     const s = [];
     let j = 0;
     for (let k = 0; k < N; k++) {
-      const d = k * step;
-      while (cum[j + 1] < d) j++;
-      const a = dense[j], b = dense[(j + 1) % dense.length];
+      const d = Math.min(k * step, total);
+      while (j < segCount - 1 && cum[j + 1] < d) j++;
+      const a = dense[j], b = dense[(j + 1) % m];
       const u = (d - cum[j]) / (cum[j + 1] - cum[j] || 1);
       s.push({ x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, tx: 0, ty: 0 });
     }
     for (let k = 0; k < N; k++) {
-      const a = s[(k - 1 + N) % N], b = s[(k + 1) % N];
+      const a = closed ? s[(k - 1 + N) % N] : s[Math.max(0, k - 1)];
+      const b = closed ? s[(k + 1) % N] : s[Math.min(N - 1, k + 1)];
       const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
       s[k].tx = (b.x - a.x) / l;
       s[k].ty = (b.y - a.y) / l;
     }
-
     const path = new Path2D();
     path.moveTo(s[0].x, s[0].y);
     for (let k = 1; k < N; k++) path.lineTo(s[k].x, s[k].y);
-    path.closePath();
+    if (closed) path.closePath();
+    return { s, N, step, length: total, path };
+  }
+
+  RG.buildTrack = function (def, index) {
+    const main = sampleCurve(def.points, true);
+    const s = main.s, N = main.N;
 
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     for (const p of s) {
@@ -66,9 +78,9 @@
     const W = def.width;
     const theme = RG.THEMES[def.theme];
     const T = {
-      def, index, s, N, step, length: total, width: W, path, theme,
+      def, index, s, N, step: main.step, length: main.length, width: W, path: main.path, theme,
       bounds: { minX, minY, maxX, maxY },
-      boosts: [], oil: [], decos: [],
+      boosts: [], oil: [], decos: [], shortcuts: [],
     };
 
     const at = (t, lat) => {
@@ -80,15 +92,51 @@
     for (const b of def.boosts) T.boosts.push(at(b.t, b.lat));
     for (const o of def.oil) T.oil.push(Object.assign(at(o.t, o.lat), { seed: Math.floor(o.t * 1000) }));
 
-    // nearest centre-line distance (coarse, used for placing decorations)
+    const nearestIdx = (x, y) => {
+      let best = 0, bd = Infinity;
+      for (let k = 0; k < N; k++) {
+        const d = (x - s[k].x) ** 2 + (y - s[k].y) ** 2;
+        if (d < bd) { bd = d; best = k; }
+      }
+      return best;
+    };
+
+    // shortcuts: leave the main road at `from`, rejoin at `to`
+    for (const sc of def.shortcuts || []) {
+      const a = nearestIdx(sc.from[0], sc.from[1]);
+      const b = nearestIdx(sc.to[0], sc.to[1]);
+      const sa = s[a], sb = s[b];
+      const ctrl = [[sa.x - sa.tx * 300, sa.y - sa.ty * 300], [sa.x, sa.y]]
+        .concat(sc.via, [[sb.x, sb.y], [sb.x + sb.tx * 300, sb.y + sb.ty * 300]]);
+      const c = sampleCurve(ctrl, false);
+      const bb = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+      for (const p of c.s) {
+        bb.minX = Math.min(bb.minX, p.x); bb.minY = Math.min(bb.minY, p.y);
+        bb.maxX = Math.max(bb.maxX, p.x); bb.maxY = Math.max(bb.maxY, p.y);
+      }
+      const obj = { a, b, s: c.s, N: c.N, length: c.length, path: c.path, width: sc.width, bbox: bb };
+      T.shortcuts.push(obj);
+      for (const f of sc.oil || []) {
+        const p = c.s[Math.floor(f * (c.N - 1))];
+        T.oil.push({ x: p.x, y: p.y, a: 0, seed: Math.floor(f * 1000) + 7 });
+      }
+    }
+
+    // nearest road distance (coarse, used for placing decorations)
     T.distToCenter = function (x, y) {
       let best = Infinity;
       for (let k = 0; k < N; k += 3) {
-        const dx = x - s[k].x, dy = y - s[k].y;
-        const d = dx * dx + dy * dy;
+        const d = (x - s[k].x) ** 2 + (y - s[k].y) ** 2;
         if (d < best) best = d;
       }
-      return Math.sqrt(best);
+      best = Math.sqrt(best);
+      for (const sc of T.shortcuts) {
+        for (let k = 0; k < sc.N; k += 3) {
+          const d = Math.hypot(x - sc.s[k].x, y - sc.s[k].y) - (W - sc.width) / 2;
+          if (d < best) best = d;
+        }
+      }
+      return best;
     };
 
     // decorations, deterministic per track

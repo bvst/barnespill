@@ -65,9 +65,8 @@ window.RG = window.RG || {};
   // ---------- Save data (localStorage, wrapped so it never throws) ----------
   const KEY = 'barnespill-rallypals-v1';
   const DEFAULTS = {
-    unlocked: 1,          // number of tracks unlocked
-    stars: {},            // trackIndex -> best stars (0..3)
-    best: {},             // trackIndex -> best time (seconds)
+    stars: {},            // track id -> best stars (0..3)
+    best: {},             // track id -> best time (seconds)
     character: 'fox',
     vehicle: 'kart',
     sound: true,
@@ -83,8 +82,16 @@ window.RG = window.RG || {};
         if (raw) d = JSON.parse(raw) || {};
       } catch (e) { d = {}; }
       this.data = Object.assign({}, DEFAULTS, d);
-      this.data.stars = Object.assign({}, d.stars || {});
-      this.data.best = Object.assign({}, d.best || {});
+      // older saves used track numbers instead of track ids
+      const OLD = ['meadow', 'river', 'forest', 'desert', 'snow', 'volcano'];
+      const fix = (o) => {
+        const r = {};
+        for (const k in o || {}) r[/^\d+$/.test(k) ? OLD[+k] : k] = o[k];
+        return r;
+      };
+      this.data.stars = fix(d.stars);
+      this.data.best = fix(d.best);
+      delete this.data.unlocked;
       return this.data;
     },
     write() {

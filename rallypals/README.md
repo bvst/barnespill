@@ -4,16 +4,17 @@ A racing game for kids that runs on **iPad, iPhone and Android** (and desktop br
 
 - Pick one of **8 racers** (Frida the fox, Bjørn the bear, Mia the cat, Fred the frog, Pingo the penguin, Rosa the bunny, Luna the unicorn, Robo the robot)
 - Pick one of **4 vehicles**, each handles differently: Go-Kart, Race Car, Monster Truck, Scooter
-- **6 tracks** that get harder step by step. Finish in the top 3 to unlock the next one:
+- **7 tracks** that get harder step by step. All tracks are open, so you can pick any of them:
 
 | # | Track | Difficulty | What's new |
 |---|-------|-----------|------------|
 | 1 | Sunny Meadow | Easy | Wide oval, slow opponents, **tutorial hints** that teach the controls |
 | 2 | Lazy River | Easy | Gentle S-curves, 3 laps |
 | 3 | Pine Forest | Medium | Sharper corners, narrower road, first **oil puddles** |
-| 4 | Desert Canyon | Medium | Hairpin turns, more oil |
-| 5 | Snowy Peaks | Hard | **Icy, slippery road**, twisty |
-| 6 | Volcano Rush | Expert | Narrowest and twistiest, fastest opponents |
+| 4 | Shortcut Valley | Medium | The **longest track**, with two secret **dirt-road shortcuts** (one has an oil puddle) |
+| 5 | Desert Canyon | Medium | Hairpin turns, more oil |
+| 6 | Snowy Peaks | Hard | **Icy, slippery road**, twisty |
+| 7 | Volcano Rush | Expert | Narrowest and twistiest, fastest opponents |
 
 ## Controls
 
@@ -34,7 +35,7 @@ The game is a Progressive Web App with no external dependencies: all graphics an
    - **Android (Chrome):** tap *Install* on the title screen, or menu → *Install app*
 4. From then on, launch it from the home screen icon, no internet needed.
 
-Progress (unlocked tracks, stars, best times) is saved on the device.
+Progress (stars and best times) is saved on the device.
 
 ## Development
 
