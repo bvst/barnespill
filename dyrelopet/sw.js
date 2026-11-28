@@ -1,5 +1,5 @@
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
-const CACHE = 'dyrelopet-v1';
+const CACHE = 'dyrelopet-v2';
 const FILES = [
   './',
   './index.html',
@@ -19,7 +19,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('dyrelopet-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

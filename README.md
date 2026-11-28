@@ -7,12 +7,14 @@ Hvert spill ligger i sin egen mappe og er en selvstendig webapp (PWA) med egen s
 | Spill | Mappe | Kort om spillet |
 |---|---|---|
 | 🏁 Dyreløpet | [`dyrelopet/`](dyrelopet/) | Løp som gepard, kanin, bjørn og pingvin. Bytt dyr underveis, samle ting og få ekstra fart. |
+| 🏎️ Rally Pals | [`rallypals/`](rallypals/) | Bilspill: velg sjåfør og kjøretøy, og kjør 8 baner som blir vanskeligere – med snarveier, tunnel under havet og hopp over vann. |
 
 `index.html` i rota er en forside med lenker til alle spillene.
 
 ## Legge til et nytt spill
 1. Lag en ny mappe, for eksempel `mittspill/`, med en egen `index.html`.
 2. For offline-bruk: legg en `sw.js` og en `manifest.webmanifest` i mappen, og bruk relative stier (`./`) slik at alt holder seg innenfor mappen.
+   Alle spillene deler samme nettside, så en service worker må **bare slette sine egne cacher** (gi cachene et eget prefiks, f.eks. `mittspill-v1`), ellers sletter den offline-dataene til de andre spillene.
 3. Legg spillet til i tabellen over og i `index.html` i rota.
 
 ## Publisering
