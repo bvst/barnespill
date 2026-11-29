@@ -2,7 +2,7 @@
 // Bump VERSION whenever any game file changes so devices pick up the update.
 // Several games share this website, so only this game's own caches are touched.
 const PREFIX = 'rallypals-app-';
-const VERSION = PREFIX + 'v3';
+const VERSION = PREFIX + 'v4';
 const FILES = [
   './',
   './index.html',

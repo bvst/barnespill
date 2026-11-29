@@ -546,24 +546,46 @@
         group.add(front);
       }
 
-      // start line, boost pads, oil
+      // start/finish line, boost pads, oil: painted on the road, always drawn on top of it
+      const onRoad = { polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 };
       const flatPlane = (x, y, a, w, l, mat, h) => {
         const m = new THREE.Mesh(new THREE.PlaneGeometry(l, w).rotateX(-Math.PI / 2), mat);
-        m.position.set(x, h || 2.2, y); m.rotation.y = -a;
+        m.position.set(x, h || ROAD_Y + 1.2, y); m.rotation.y = -a;
+        m.renderOrder = 1;
         group.add(m); return m;
       };
-      const s0 = T.s[0];
-      flatPlane(s0.x, s0.y, Math.atan2(s0.ty, s0.tx), W, 32, lambert({ map: checkerTex() }));
+      const s0 = T.s[0], a0 = Math.atan2(s0.ty, s0.tx);
+      flatPlane(s0.x, s0.y, a0, W + 30, 48, lambert(Object.assign({ map: checkerTex() }, onRoad)));
+      // big checkered arch over the finish line, easy to see from far away
+      const arch = new THREE.Group();
+      const post = lambert({ color: '#f4f4f4' });
+      for (const sd of [-1, 1]) {
+        const pm = new THREE.Mesh(G.box, post);
+        pm.scale.set(16, 190, 16); pm.position.set(0, 95, sd * (W / 2 + 36));
+        arch.add(pm);
+      }
+      const banner = new THREE.Mesh(G.box, lambert({ map: canvasTex(makeCanvas(512, 96, (g) => {
+        g.fillStyle = '#fff'; g.fillRect(0, 0, 512, 96);
+        for (let i = 0; i < 32; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#111' : '#fff'; g.fillRect(i * 16, j * 16, 16, 16); g.fillRect(i * 16, 64 + j * 16, 16, 16); }
+        g.fillStyle = '#e8423f'; g.fillRect(0, 32, 512, 32);
+        g.fillStyle = '#fff'; g.font = 'bold 28px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('FINISH', 256, 49);
+      })) }));
+      banner.scale.set(10, 48, W + 88); banner.position.set(0, 186, 0);
+      arch.add(banner);
+      arch.position.set(s0.x, ROAD_Y, s0.y); arch.rotation.y = -a0;
+      group.add(arch);
       this.boostTex = boostTex();
       for (const bo of T.boosts) {
         const f = F[bo.i];
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(72, 80).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: this.boostTex }));
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(90, 100).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial(Object.assign({ map: this.boostTex }, onRoad)));
         m.matrixAutoUpdate = false;
-        const p = V(bo.x, f.p.y + 0.9, bo.y);
+        m.renderOrder = 1;
+        const p = V(bo.x, f.p.y + 1.2, bo.y);
         m.matrix.makeBasis(f.b.clone().negate(), f.u, f.t.clone().negate()).setPosition(p.addScaledVector(f.u, 0.4));
         group.add(m);
       }
-      for (const o of T.oil) flatPlane(o.x, o.y, o.seed, 80, 80, lambert({ map: oilTex(), transparent: true, alphaTest: 0.2 }), 2.3);
+      for (const o of T.oil) flatPlane(o.x, o.y, o.seed, 80, 80, lambert(Object.assign({ map: oilTex(), transparent: true, alphaTest: 0.2 }, onRoad)));
 
       // decorations, hedges and the finish-line bushes
       buildDecorations(group, T.decos.concat(T.hedges.map((h) => ({ type: 'hedge', x: h.x, y: h.y, r: h.r, v: 1 }))));
