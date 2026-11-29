@@ -4,7 +4,9 @@ A racing game for kids that runs on **iPad, iPhone and Android** (and desktop br
 
 - Pick one of **8 racers** (Frida the fox, Bjørn the bear, Mia the cat, Fred the frog, Pingo the penguin, Rosa the bunny, Luna the unicorn, Robo the robot)
 - Pick one of **4 vehicles**, each handles differently: Go-Kart, Race Car, Monster Truck, Scooter
-- **8 tracks** that get harder step by step. All tracks are open, so you can pick any of them:
+- **3D view with the camera behind the car** (like a kart game). Settings → Camera also offers *From above* and *Classic (flat)*.
+- **9 tracks** that get harder step by step. All tracks are open, so you can pick any of them.
+- **Hidden shortcuts** on almost every track (18 in total): dirt roads hidden behind hedges you can drive straight through. Lots of **lobsters** live in the hedges and scurry away when a car comes (and more walk on the beach).
 
 | # | Track | Difficulty | What's new |
 |---|-------|-----------|------------|
@@ -12,10 +14,11 @@ A racing game for kids that runs on **iPad, iPhone and Android** (and desktop br
 | 2 | Lazy River | Easy | Gentle S-curves, 3 laps |
 | 3 | Pine Forest | Medium | Sharper corners, narrower road, first **oil puddles** |
 | 4 | Shortcut Valley | Medium | The **longest track**, with two secret **dirt-road shortcuts** (one has an oil puddle) |
-| 5 | Ocean Adventure | Medium | Beach track with a **glass tunnel under the sea** (fish!), a **ramp jump over water** and flowering bushes at the finish. Drive into the water and you get a *Splash!* and are put back on the road |
-| 6 | Desert Canyon | Medium | Hairpin turns, more oil |
-| 7 | Snowy Peaks | Hard | **Icy, slippery road**, twisty |
-| 8 | Volcano Rush | Expert | Narrowest and twistiest, fastest opponents |
+| 5 | Ocean Adventure | Medium | A **loop-the-loop** by the start, then a beach track with a **glass tunnel under the sea** (fish!), a **ramp jump over water** and flowering bushes at the finish. Drive into the water and you get a *Splash!* and are put back on the road |
+| 6 | Stunt Park | Medium | Two **loop-the-loops** (upside down!) and two **wall-ride** turns (sideways!) |
+| 7 | Desert Canyon | Medium | Hairpin turns, more oil |
+| 8 | Snowy Peaks | Hard | **Icy, slippery road**, twisty |
+| 9 | Volcano Rush | Expert | Narrowest and twistiest, fastest opponents |
 
 ## Controls
 
@@ -60,7 +63,9 @@ node tools/site-test.js              # whole site: front page + both games offli
 ### Files
 
 - `js/data.js` – characters, vehicles, themes and track definitions (edit here to add tracks)
-- `js/race.js` – physics, AI, laps, tutorial, rendering of a race
+- `js/race.js` – physics, AI, laps, tutorial, lobsters, flat (2D) drawing and the on-screen buttons
+- `js/render3d.js` – the 3D view (three.js): roads, loops, wall-rides, tunnel, cars, lobsters, camera
+- `js/vendor/three.min.js` – three.js r149 (MIT licence), stored locally so the game works offline
 - `js/art.js` – all drawings (characters, vehicles, trees…)
 - `js/track.js` – turns control points into a smooth track
 - `js/input.js` – multi-touch and keyboard controls

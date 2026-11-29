@@ -8,6 +8,9 @@
 
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
+  const canvas3d = document.getElementById('game3d');
+  let r3d = null;
+  try { if (RG.has3D) r3d = new RG.Renderer3D(canvas3d); } catch (e) { r3d = null; }
   const probe = document.getElementById('safe-probe');
   let W = 0, H = 0, DPR = 1, layout = null;
   RG.safe = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -25,6 +28,7 @@
       bottom: parseFloat(cs.paddingBottom) || 0, left: parseFloat(cs.paddingLeft) || 0,
     };
     layout = RG.input.computeLayout(W, H, RG.safe);
+    if (r3d) r3d.resize(W, H);
   }
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', () => setTimeout(resize, 200));
@@ -59,6 +63,9 @@
     if (name === 'settings') {
       document.getElementById('set-sound').checked = save.sound;
       document.getElementById('set-autogas').checked = save.autoGas;
+      const camSel = document.getElementById('set-camera');
+      camSel.value = save.camera || 'behind';
+      for (const o of camSel.options) if (o.value !== '2d') o.disabled = !r3d;
     }
   }
   function hideAll() {
@@ -314,6 +321,9 @@
   document.getElementById('set-sound').addEventListener('change', (e) => {
     save.sound = e.target.checked; RG.save.write(); RG.audio.setEnabled(save.sound); RG.audio.unlock(); RG.audio.click();
   });
+  document.getElementById('set-camera').addEventListener('change', (e) => {
+    save.camera = e.target.value; RG.save.write();
+  });
   document.getElementById('set-autogas').addEventListener('change', (e) => {
     save.autoGas = e.target.checked; RG.save.write();
   });
@@ -360,13 +370,23 @@
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    if (game.race) {
-      game.race.update(dt, RG.input.state());
-      game.race.render(ctx, W, H, layout);
+    if (!game.race && !game.demo) makeDemo();
+    const race = game.race || game.demo;
+    race.update(dt, game.race ? RG.input.state() : { steer: 0, gas: false, brake: false });
+    const use3D = r3d && save.camera !== '2d';
+    canvas3d.style.display = use3D ? 'block' : 'none';
+    if (use3D) {
+      try {
+        r3d.render(race, dt, save.camera, W, H);
+        ctx.clearRect(0, 0, W, H);
+        if (game.race) race.drawHud(ctx, W, H, layout);
+      } catch (e) {
+        // if 3D fails for any reason, fall back to the flat view
+        console.error(e);
+        r3d = null;
+      }
     } else {
-      if (!game.demo) makeDemo();
-      game.demo.update(dt, { steer: 0, gas: false, brake: false });
-      game.demo.render(ctx, W, H, layout);
+      race.render(ctx, W, H, layout);
     }
     requestAnimationFrame(frame);
   }

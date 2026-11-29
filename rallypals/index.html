@@ -16,6 +16,7 @@
   <title>Rally Pals</title>
 </head>
 <body>
+  <canvas id="game3d"></canvas>
   <canvas id="game"></canvas>
   <div id="safe-probe"></div>
 
@@ -75,6 +76,13 @@
       </header>
       <div class="panel">
         <label class="toggle"><input type="checkbox" id="set-sound"><span>Sound</span></label>
+        <label class="toggle select"><span>Camera</span>
+          <select id="set-camera">
+            <option value="behind">Behind the car</option>
+            <option value="above">From above</option>
+            <option value="2d">Classic (flat)</option>
+          </select>
+        </label>
         <label class="toggle"><input type="checkbox" id="set-autogas"><span>Auto-gas <small>(the car drives by itself, you only steer &ndash; great for little ones)</small></span></label>
         <div class="help">
           <h3>How to play</h3>
@@ -120,6 +128,8 @@
   <script src="js/audio.js"></script>
   <script src="js/input.js"></script>
   <script src="js/race.js"></script>
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/render3d.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
