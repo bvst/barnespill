@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Finn fem feil</title>
+<meta name="description" content="To bilder som er nesten like. Klarer du å finne de fem feilene?">
+<meta name="theme-color" content="#7c5cff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Finn feil">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Meny -->
+<div id="menu" class="screen">
+  <header class="menu-head">
+    <a class="round-btn" href="../" aria-label="Alle spill">🏠</a>
+    <h1>Finn fem feil <span>🔍</span></h1>
+    <button id="soundBtn" class="round-btn" aria-label="Lyd">🔊</button>
+  </header>
+  <p class="sub">Bildene er nesten like. Trykk der de er forskjellige!</p>
+  <div id="sceneList" class="scenes"></div>
+</div>
+
+<!-- Spill -->
+<div id="game" class="screen hidden">
+  <header class="bar">
+    <button id="backBtn" class="round-btn" aria-label="Tilbake">⬅️</button>
+    <div id="found" class="found" aria-live="polite"></div>
+    <button id="hintBtn" class="round-btn" aria-label="Hint">💡</button>
+  </header>
+  <div id="board" class="board">
+    <canvas id="picA" aria-label="Bilde 1"></canvas>
+    <canvas id="picB" aria-label="Bilde 2"></canvas>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+</div>
+
+<!-- Ferdig -->
+<div id="win" class="overlay hidden">
+  <div class="card">
+    <div class="trophy">🏆</div>
+    <h2>Du fant alle fem!</h2>
+    <p id="winText"></p>
+    <div class="row">
+      <button id="againBtn" class="big-btn">🔄 Nye feil</button>
+      <button id="nextBtn" class="big-btn green">Neste bilde ➡️</button>
+    </div>
+    <button id="menuBtn" class="link-btn">Velg bilde</button>
+  </div>
+</div>
+
+<canvas id="fx"></canvas>
+
+<script src="js/draw.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
