@@ -62,27 +62,21 @@
   }
 
   // ---------- meny ----------
-  const scenes = FF.SCENES;
+  const TOTAL = FF.TOTAL;
+  const curLevel = () => Math.min(TOTAL, Math.max(1, store.get('level', 1) | 0));
   function buildMenu() {
-    const done = store.get('done', {});
-    const list = $('sceneList'); list.innerHTML = '';
-    scenes.forEach((s, i) => {
-      const b = document.createElement('button');
-      b.className = 'scene';
-      const c = document.createElement('canvas');
-      renderTo(c, s, new Set(), 1.2);
-      b.appendChild(c);
-      const t = document.createElement('b'); t.textContent = s.emoji + ' ' + s.name; b.appendChild(t);
-      if (done[s.id]) { const d = document.createElement('span'); d.className = 'done'; d.textContent = '⭐'; d.setAttribute('aria-label', 'Ferdig'); b.appendChild(d); }
-      b.onclick = () => start(i);
-      list.appendChild(b);
-    });
+    const n = curLevel(), sc = FF.level(n);
+    renderTo($('preview'), sc, new Set(), 2);
+    $('levelText').textContent = n === 1 ? 'Bilde 1 av ' + TOTAL : 'Du er på bilde ' + n + ' av ' + TOTAL;
+    $('levelBar').style.width = ((n - 1) / TOTAL * 100) + '%';
   }
+  $('startBtn').onclick = () => start(curLevel());
+  $('preview').onclick = () => start(curLevel());
   function updateSoundBtn() { $('soundBtn').textContent = soundOn ? '🔊' : '🔇'; }
   $('soundBtn').onclick = () => { soundOn = !soundOn; store.set('sound', soundOn); updateSoundBtn(); if (soundOn) sfx.hint(); };
 
   // ---------- spill ----------
-  const st = { scene: null, idx: 0, diffs: [], found: new Set(), marks: [], misses: [], pausedUntil: 0, hint: null, lastFind: 0, px: 1, base: [null, null], over: false };
+  const st = { scene: null, level: 1, diffs: [], found: new Set(), marks: [], misses: [], pausedUntil: 0, hint: null, lastFind: 0, px: 1, base: [null, null], over: false };
   const cvs = [$('picA'), $('picB')];
 
   function pickDiffs(scene) {
@@ -95,14 +89,15 @@
     return out;
   }
 
-  function start(i, keepDiffs) {
-    st.idx = i; st.scene = scenes[i];
-    st.diffs = keepDiffs || pickDiffs(st.scene);
+  function start(n) {
+    st.level = n; st.scene = FF.level(n);
+    st.diffs = pickDiffs(st.scene);
     st.found = new Set(); st.marks = []; st.misses = []; st.hint = null; st.over = false;
     st.lastFind = performance.now();
     $('menu').classList.add('hidden'); $('win').classList.add('hidden'); $('game').classList.remove('hidden');
     $('toast').classList.add('hidden');
     document.body.style.background = st.scene.bg;
+    $('levelNo').textContent = n + '/' + TOTAL;
     const f = $('found'); f.innerHTML = '';
     for (let k = 0; k < NUM; k++) { const s = document.createElement('span'); s.textContent = '⭐'; f.appendChild(s); }
     layout();
@@ -166,10 +161,12 @@
     $('hintBtn').classList.remove('nudge');
     if (n >= NUM) {
       st.over = true;
-      const done = store.get('done', {}); done[st.scene.id] = true; store.set('done', done);
+      const last = st.level >= TOTAL;
+      if (st.level >= curLevel()) store.set('level', last ? 1 : st.level + 1);
       setTimeout(() => {
         sfx.win(); confetti();
-        $('winText').textContent = st.scene.emoji + ' ' + st.scene.name + ' – så flink du er!';
+        $('winTitle').textContent = last ? 'Du klarte alle ' + TOTAL + ' bildene!' : 'Du fant alle fem!';
+        $('winText').textContent = last ? 'Nå kan du begynne på nytt med nye feil 🎉' : 'Bilde ' + st.level + ' av ' + TOTAL + ' – så flink du er!';
         $('win').classList.remove('hidden');
       }, 900);
     }
@@ -191,8 +188,8 @@
   };
   $('backBtn').onclick = showMenu;
   $('menuBtn').onclick = showMenu;
-  $('againBtn').onclick = () => start(st.idx);
-  $('nextBtn').onclick = () => start((st.idx + 1) % scenes.length);
+  $('againBtn').onclick = () => start(st.level);
+  $('nextBtn').onclick = () => start(st.level >= TOTAL ? 1 : st.level + 1);
 
   function showMenu() {
     st.scene = null;
@@ -287,5 +284,5 @@
   }
 
   // for testing
-  window.FFTEST = { st, start, find, scenes, pickDiffs, drawScene };
+  window.FFTEST = { st, start, find, scenes: FF.SCENES, pickDiffs, drawScene, renderTo, store };
 })();

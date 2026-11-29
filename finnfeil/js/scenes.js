@@ -58,7 +58,7 @@
         D.dot(g, x + 34, y - 8, 1.5); D.dot(g, x + 40, y - 8, 1.5);
         D.dot(g, x + 30, y - 20, 2.5); D.dot(g, x + 40, y - 20, 2.5);
       } },
-      { id: 'pig', hit: [334, 250, 30], say: 'Grisen er lilla! 🐷', draw(g, alt) {
+      { id: 'pig', hit: [334, 250, 40], say: 'Grisen er lilla! 🐷', draw(g, alt) {
         const c = alt ? '#b9a3ff' : '#ffaec9', x = 330, y = 255;
         [-16, -4, 8, 18].forEach((dx) => D.rect(g, x + dx - 4, y + 8, 8, 14, c, 3, 2));
         g.beginPath(); g.arc(x - 32, y - 6, 5, 0, Math.PI * 1.6); g.lineWidth = 2.5; g.strokeStyle = INK; g.stroke();
@@ -126,7 +126,7 @@
         if (!alt) return;
         D.circle(g, 205, 168, 7, 'rgba(255,255,255,.55)', 1.5); D.circle(g, 213, 148, 5, 'rgba(255,255,255,.55)', 1.5); D.circle(g, 204, 132, 4, 'rgba(255,255,255,.55)', 1.5);
       } },
-      { id: 'weed', hit: [245, 238, 28], say: 'Tanget er kortere! 🌿', draw(g, alt) {
+      { id: 'weed', hit: [250, 241, 58], say: 'Tanget er kortere! 🌿', draw(g, alt) {
         const top = alt ? 245 : 190;
         g.beginPath(); g.moveTo(245, 290);
         for (let y = 290, i = 0; y > top; y -= 15, i++) g.quadraticCurveTo(245 + (i % 2 ? 12 : -12), y - 7, 245, y - 15);
@@ -135,7 +135,7 @@
         for (let y = 292, i = 0; y > 240; y -= 13, i++) g.quadraticCurveTo(262 + (i % 2 ? -9 : 9), y - 6, 262, y - 13);
         g.lineWidth = 11; g.strokeStyle = INK; g.stroke(); g.lineWidth = 6; g.strokeStyle = '#6fdc7a'; g.stroke();
       } },
-      { id: 'octo', hit: [335, 222, 38], say: 'Blekkspruten er grønn! 🐙', draw(g, alt) {
+      { id: 'octo', hit: [335, 234, 46], say: 'Blekkspruten er grønn! 🐙', draw(g, alt) {
         const c = alt ? '#7ed957' : '#ff7eb6', x = 335, y = 215;
         for (let i = 0; i < 5; i++) {
           const sx = x - 22 + i * 11;
@@ -170,7 +170,7 @@
         g.fillStyle = '#c3bfd4'; g.beginPath(); g.moveTo(0, 262); g.quadraticCurveTo(110, 240, 220, 258); g.quadraticCurveTo(320, 272, 400, 250); g.lineTo(400, 300); g.lineTo(0, 300); g.fill();
         D.ellipse(g, 40, 285, 16, 5, '#a29db6', 0, 1.5); D.ellipse(g, 370, 280, 12, 4, '#a29db6', 0, 1.5); D.ellipse(g, 260, 287, 10, 3.5, '#a29db6', 0, 1.5);
       } },
-      { id: 'ring', hit: [300, 80, 45], say: 'Planeten har ingen ring! 🪐', draw(g, alt) {
+      { id: 'ring', hit: [300, 80, 58], say: 'Planeten har ingen ring! 🪐', draw(g, alt) {
         const ring = (a0, a1) => { g.beginPath(); g.ellipse(300, 80, 54, 13, -0.3, a0, a1); g.lineWidth = 9; g.strokeStyle = INK; g.stroke(); g.lineWidth = 5; g.strokeStyle = '#ffe08a'; g.stroke(); };
         if (!alt) ring(Math.PI, Math.PI * 2);
         D.circle(g, 300, 80, 30, '#ffb347');
@@ -182,7 +182,7 @@
         D.circle(g, 60, 55, 18, alt ? '#4dabf7' : '#ff6b6b');
         D.circle(g, 54, 50, 4, 'rgba(0,0,0,.15)', 0); D.circle(g, 66, 62, 3, 'rgba(0,0,0,.15)', 0);
       } },
-      { id: 'comet', hit: [186, 36, 28], say: 'Kometen er borte! ☄️', draw(g, alt) {
+      { id: 'comet', hit: [180, 32, 36], say: 'Kometen er borte! ☄️', draw(g, alt) {
         if (alt) return;
         D.poly(g, [194, 37, 150, 14, 202, 50], '#ffd96b', 1.5); D.poly(g, [196, 40, 164, 24, 200, 46], '#fff6a8', 0);
         D.circle(g, 198, 44, 8, '#fff6a8', 2);
@@ -207,7 +207,7 @@
         ['#ffd23f', '#ff6fa8', '#7fd3ff', '#ffd23f', '#ff6fa8'].forEach((c, i) => D.circle(g, x - 24 + i * 12, y + 2, 2.8, c, 1.2));
       } },
       { id: 'star', hit: [368, 172, 20], say: 'Det kom en stjerne til! ⭐', draw(g, alt) { if (alt) D.star(g, 368, 174, 13, '#ffe14d', 0, 2); } },
-      { id: 'flag', hit: [264, 220, 24], say: 'Flagget er borte! 🚩', draw(g, alt) {
+      { id: 'flag', hit: [268, 230, 36], say: 'Flagget er borte! 🚩', draw(g, alt) {
         if (alt) return;
         D.line(g, [255, 262, 255, 200], 3);
         D.rect(g, 255, 202, 30, 20, '#4dabf7', 2, 2);
@@ -262,8 +262,8 @@
         D.line(g, [25, 160, 45, 230], 1.5); D.line(g, [55, 145, 45, 230], 1.5);
         D.ellipse(g, 25, 145, 14, 17, '#ffd23f'); D.ellipse(g, 55, 128, 14, 17, '#4dabf7');
       } },
-      { id: 'balloon', hit: [86, 148, 22], say: 'En ballong er borte! 🎈', draw(g, alt) { if (!alt) { D.line(g, [86, 162, 45, 230], 1.5); D.ellipse(g, 86, 146, 14, 17, '#7ed957'); } } },
-      { id: 'curtain', hit: [70, 85, 44], say: 'Gardinene er blå!', draw(g, alt) {
+      { id: 'balloon', hit: [86, 148, 22], say: 'Ballongen er rød! 🎈', draw(g, alt) { D.line(g, [86, 162, 45, 230], 1.5); D.ellipse(g, 86, 146, 14, 17, alt ? '#ff4d4d' : '#7ed957'); } },
+      { id: 'curtain', hit: [70, 85, 60], say: 'Gardinene er blå!', draw(g, alt) {
         const c = alt ? '#7ac8ff' : '#ff7aa8';
         D.shape(g, c, () => { g.moveTo(30, 40); g.lineTo(52, 40); g.quadraticCurveTo(40, 80, 50, 130); g.lineTo(30, 130); g.closePath(); });
         D.shape(g, c, () => { g.moveTo(110, 40); g.lineTo(88, 40); g.quadraticCurveTo(100, 80, 90, 130); g.lineTo(110, 130); g.closePath(); });
@@ -294,7 +294,7 @@
         g.beginPath(); g.arc(167, 160, 6, -Math.PI / 2, Math.PI / 2); g.lineWidth = 5; g.strokeStyle = INK; g.stroke(); g.lineWidth = 2.5; g.strokeStyle = '#4dabf7'; g.stroke();
         D.rect(g, 145, 148, 20, 22, '#4dabf7', 3);
       } },
-      { id: 'rug', hit: [190, 284, 26], say: 'Teppet har fått en annen farge!', draw(g, alt) {
+      { id: 'rug', hit: [190, 284, 50], say: 'Teppet har fått en annen farge!', draw(g, alt) {
         D.ellipse(g, 190, 284, 50, 11, alt ? '#9b6bff' : '#ff9f1c');
         D.ellipse(g, 190, 284, 34, 6, 'rgba(255,255,255,.35)', 0, 0);
       } },
@@ -355,7 +355,7 @@
         D.rect(g, 92, 262, 6, 10, '#fff2dc', 2, 1.5); D.shape(g, '#e84a4a', () => g.arc(95, 263, 8, Math.PI, 0), 1.5);
       } },
       { id: 'cloud', hit: [140, 45, 32], say: 'En sky er borte! ☁️', draw(g, alt) { if (!alt) D.cloud(g, 140, 48, 1); } },
-      { id: 'owl', hit: [346, 150, 24], say: 'Ugla sover! 🦉', draw(g, alt) {
+      { id: 'owl', hit: [346, 150, 38], say: 'Ugla sover! 🦉', draw(g, alt) {
         g.translate(346, 150); g.scale(1.45, 1.45); g.translate(-346, -150);
         D.ellipse(g, 346, 152, 10, 12, '#b07a45', 0, 2);
         D.poly(g, [337, 143, 338, 134, 343, 141], '#b07a45', 1.5); D.poly(g, [355, 143, 354, 134, 349, 141], '#b07a45', 1.5);

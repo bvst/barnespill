@@ -11,7 +11,7 @@ Hvert spill ligger i sin egen mappe og er en selvstendig webapp (PWA) med egen s
 | 🚂 Togbyggeren | [`togbyggeren/`](togbyggeren/) | Byggespill med oppdrag som lærer bort én ting av gangen: bygg tog, kjør passasjerer, legg skinner, stasjoner, sporveksler og broer, frakt stein, melk og planker så byen vokser – og så fri bygging. Viser også hvordan damplok, sporveksel og bom virker. |
 | 🐾 Dyrepasseren | [`dyrepasseren/`](dyrepasseren/) | Rolig stellespill uten tidspress: gi gepard, kanin, bjørn og pingvin mat, bad, lek og søvn, og pynt dem. Tale med enhetens norske stemme, så barn som ikke kan lese kan spille selv. |
 | 🧩 Labyrinten | [`labyrint/`](labyrint/) | Finn veien gjennom en labyrint ved å tegne med fingeren. Visk ut, angre og velg mellom 5 vanskelighetsgrader. |
-| 🔍 Finn fem feil | [`finnfeil/`](finnfeil/) | To bilder som er nesten like. Trykk der de er forskjellige og finn de fem feilene. 6 bilder, og nye feil hver gang. |
+| 🔍 Finn fem feil | [`finnfeil/`](finnfeil/) | To bilder som er nesten like. Trykk der de er forskjellige og finn de fem feilene. 100 bilder som blir litt vanskeligere etter hvert – bare trykk Start. |
 
 `index.html` i rota er en forside med lenker til alle spillene.
 

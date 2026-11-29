@@ -32,22 +32,20 @@ button, a.round-btn { font-family: inherit; color: inherit; border: 0; cursor: p
 .menu-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 h1 { margin: 0; font-size: clamp(28px, 6vw, 44px); color: var(--accent); text-align: center; text-shadow: 0 3px 0 #fff; }
 .sub { text-align: center; font-size: 18px; font-weight: 700; margin: 6px 0 14px; opacity: .8; }
-.scenes {
-  display: grid; gap: 16px; width: 100%; max-width: 1000px; margin: 0 auto;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
-}
-.scene {
-  background: var(--card); border-radius: 22px; padding: 10px; box-shadow: 0 6px 0 rgba(0,0,0,.12);
-  display: flex; flex-direction: column; gap: 8px; text-align: left; position: relative;
-}
-.scene canvas { width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; display: block; }
-.scene b { font-size: 22px; padding: 0 4px; }
-.scene .done { position: absolute; top: 2px; right: 2px; font-size: 30px; filter: drop-shadow(0 2px 0 rgba(0,0,0,.2)); }
+.start-box { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 0; }
+#preview { width: min(88vw, 50vh * 4 / 3, 560px); aspect-ratio: 4 / 3; border-radius: 22px; box-shadow: 0 6px 0 rgba(0,0,0,.15); background: #fff; cursor: pointer; }
+.big-btn.start { font-size: 32px; padding: 16px 56px; border-radius: 26px; }
+.level { font-weight: 800; font-size: 17px; text-align: center; opacity: .85; width: min(80vw, 360px); }
+.level-track { height: 12px; border-radius: 6px; background: rgba(255,255,255,.7); margin-top: 6px; overflow: hidden; box-shadow: 0 2px 0 rgba(0,0,0,.08); }
+#levelBar { height: 100%; background: var(--green); border-radius: 6px; }
+@media (max-height: 520px) { .sub { display: none; } .start-box { display: grid; grid-template-columns: auto auto; column-gap: 28px; row-gap: 10px; align-content: center; justify-content: center; } #preview { grid-row: span 2; width: min(55vw, 64vh * 4 / 3); } .start { align-self: end; } .level { align-self: start; width: min(36vw, 300px); } }
 
 /* Spill */
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: none; }
+.mid { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.level-no { font-weight: 900; font-size: 16px; background: rgba(255,255,255,.85); border-radius: 16px; padding: 6px 10px; box-shadow: 0 4px 0 rgba(0,0,0,.12); white-space: nowrap; }
 .found { display: flex; gap: 6px; background: rgba(255,255,255,.85); border-radius: 30px; padding: 6px 14px; box-shadow: 0 4px 0 rgba(0,0,0,.12); }
-.found span { font-size: 26px; line-height: 1; transition: transform .25s; filter: grayscale(1) opacity(.35); }
+.found span { font-size: clamp(18px, 5vw, 26px); line-height: 1; transition: transform .25s; filter: grayscale(1) opacity(.35); }
 .found span.on { filter: none; transform: scale(1.15); }
 .found span.pop { animation: pop .5s; }
 @keyframes pop { 40% { transform: scale(1.7) rotate(15deg); } }
