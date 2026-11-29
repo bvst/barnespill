@@ -53,6 +53,28 @@ const wait = (p, ms) => p.waitForTimeout(ms);
     check(spoken.length > 0 && spoken.every((x) => x.voice === 'Nora' && x.lang === 'nb-NO'), 'device voice is always the Norwegian one ' + JSON.stringify(spoken));
     await ctx.close();
   }
+  // Alle oppdragene er åpne fra start (i en egen, ny økt).
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 } });
+    const page = await ctx.newPage();
+    await page.goto('http://localhost:8143/index.html');
+    await wait(page, 400);
+    await page.mouse.click(590, 410);
+    await wait(page, 300);
+    const pt = await page.evaluate(() => {
+      const { W, H, safe } = TB.ui.V; const bh = Math.max(54, Math.min(84, Math.min(W, H) * 0.12)), top = safe.top + 10;
+      const x0 = safe.left + 16, x1 = W - safe.right - 16, y0 = top + bh + 14, y1 = H - safe.bottom - 16;
+      const cw = (x1 - x0 - 28) / 3, ch = (y1 - y0 - 28) / 3;
+      return { x: x0 + 2 * (cw + 14) + cw / 2, y: y0 + 2 * (ch + 14) + ch / 2 };
+    });
+    await page.mouse.click(pt.x, pt.y); await wait(page, 300);
+    check(await page.evaluate(() => TB.ui.scene === 'world' && TB.S.cur === 8), 'mission 9 is open from the start');
+    // et passasjeroppdrag uten å ha bygget toget: toget får en personvogn
+    await page.evaluate(() => TB.world.goMission(1));
+    check(await page.evaluate(() => TB.S.trains[0].wagons.some((w) => w.type === 'person')), 'mission 2 gets a passenger wagon');
+    await ctx.close();
+  }
+
   const sizes = [['ipad-land', 1180, 820], ['phone-land', 844, 390], ['ipad-port', 820, 1180], ['phone-port', 390, 844]].filter((x) => !process.env.ONLY || x[0] === process.env.ONLY);
   for (const [name, w, h] of sizes) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'allow' });
@@ -75,10 +97,7 @@ const wait = (p, ms) => p.waitForTimeout(ms);
       const cw = (x1 - x0 - 28) / 3, ch = (y1 - y0 - 28) / 3;
       return { x: x0 + (i % 3) * (cw + 14) + cw / 2, y: y0 + Math.floor(i / 3) * (ch + 14) + ch / 2 };
     }, i);
-    let pt = await card(1);
-    await page.mouse.click(pt.x, pt.y); await wait(page, 150);
-    check(await page.evaluate(() => TB.ui.scene) === 'missions', name + ': mission 2 is locked at first');
-    pt = await card(0);
+    let pt = await card(0);
     await page.mouse.click(pt.x, pt.y); await wait(page, 300);
     check(await page.evaluate(() => TB.ui.scene) === 'shop', name + ': mission 1 opens the workshop');
     if (name === 'phone-port') {

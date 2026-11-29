@@ -54,7 +54,9 @@ const isFree = () => !!mission().trains;
 function stats() { const id = mission().id; return S.stats[id] || (S.stats[id] = { people: {}, cargo: {}, won: false }); }
 // Togene som er med: i oppdragene bare det første toget, i fri lek alle.
 function act() { return isFree() ? S.trains.map((_, i) => i) : [0]; }
-function unlocked(i) { return i === 0 || !!S.done[i - 1] || !!S.done[i]; }
+// Alle oppdragene er åpne: barnet kan velge hvilket som helst, i hvilken rekkefølge det vil.
+// Det første som ikke er klart ennå, er markert som forslag.
+function suggested() { const i = MISSIONS.findIndex((_, k) => !S.done[k]); return i < 0 ? -1 : i; }
 let overlay = null;      // «Du klarte det!»
 let newPieces = new Set();
 function startMission(i, fresh) {
@@ -68,6 +70,10 @@ function startMission(i, fresh) {
     S.stats[m.id] = { people: {}, cargo: {}, won: false };
   }
   S.board = b;
+  // Hopper man rett til et passasjeroppdrag uten å ha bygget toget, får toget en personvogn.
+  if (m.goal && m.goal.kind === 'people' && !S.trains[0].wagons.some((w) => w.type === 'person')) {
+    S.trains[0].wagons.push({ type: 'person', color: '#2F7FE0', cargo: null, people: 0 });
+  }
   S.trains.forEach((t) => { t.pos = null; t.running = true; for (const w of t.wagons) { w.cargo = null; w.people = 0; } });
   rt.length = 0;
   act().forEach((i2) => { if (i2 === 0) placeStart(); else placeTrain(i2); });
@@ -1036,22 +1042,20 @@ const missions = {
     const gap = 14, cw = (x1 - x0 - (cols - 1) * gap) / cols, ch = (y1 - y0 - (rows - 1) * gap) / rows;
     MISSIONS.forEach((m, i) => {
       const x = x0 + (i % cols) * (cw + gap), y = y0 + Math.floor(i / cols) * (ch + gap);
-      const open = unlocked(i), done = !!S.done[i], here = i === S.cur;
-      const isNext = open && !done;
+      const done = !!S.done[i], here = i === S.cur;
+      const isNext = i === suggested();
       button(x, y, cw, ch, {
-        id: 'mis' + i, r: 22, active: isNext, bg: open ? '#FFFAF0' : '#E2D6C0', dim: !open,
+        id: 'mis' + i, r: 22, active: isNext, bg: '#FFFAF0',
         draw: (cx, cy) => {
           const z = Math.min(cw, ch);
           missionIcon(m, cx, cy + z * 0.04, z * 0.8, t);
           // nummer i hjørnet
           c.globalAlpha = 1;
-          c.fillStyle = open ? '#FF8A2A' : '#A89F92'; ell(c, x + z * 0.18, y + z * 0.18, z * 0.13, z * 0.13); c.fill();
+          c.fillStyle = '#FF8A2A'; ell(c, x + z * 0.18, y + z * 0.18, z * 0.13, z * 0.13); c.fill();
           text(String(i + 1), x + z * 0.18, y + z * 0.19, z * 0.16, '#fff');
           if (done) { c.fillStyle = '#FFD23F'; c.strokeStyle = '#E89B00'; c.lineWidth = 3; U.starPath(x + cw - z * 0.18, y + z * 0.18, z * 0.13); c.fill(); c.stroke(); }
-          if (!open) ART.iconLock(c, cx, cy, z * 0.4);
         },
         tap: () => {
-          if (!open) { A.sfx.nope(); A.say('m_locked'); return; }
           A.sfx.pop();
           if (here && S.board && !(m.goal && m.goal.kind === 'design')) { U.go('world'); A.say(m.say); return; }
           goMission(i);
