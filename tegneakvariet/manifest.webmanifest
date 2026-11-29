@@ -1,0 +1,17 @@
+{
+  "name": "Tegneakvariet",
+  "short_name": "Akvariet",
+  "description": "Tegn din egen fisk og se den svømme i akvariet!",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#2fa4e0",
+  "theme_color": "#2fa4e0",
+  "lang": "no",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
