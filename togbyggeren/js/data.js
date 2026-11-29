@@ -152,7 +152,6 @@ TB.PHRASES = {
   m_fri: 'Nå kan du alt! Bygg akkurat hva du vil. Nå kan du også bygge kryss og ha flere tog.',
   m_done: 'Hurra! Du klarte oppdraget! Vil du gå videre, eller leke litt mer her?',
   m_next_hint: 'Trykk på flagget når du vil gå videre til neste oppdrag.',
-  m_locked: 'Klar de andre oppdragene først!',
   m_menu: 'Velg et oppdrag.',
   new_piece: 'Se! Du har fått nye ting å bygge med.',
   reversed: 'Toget snur.',
