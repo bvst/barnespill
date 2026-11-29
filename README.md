@@ -6,7 +6,7 @@ Hvert spill ligger i sin egen mappe og er en selvstendig webapp (PWA) med egen s
 
 | Spill | Mappe | Kort om spillet |
 |---|---|---|
-| 🏁 Dyreløpet | [`dyrelopet/`](dyrelopet/) | Løp som gepard, kanin, bjørn og pingvin. Bytt dyr underveis, samle ting og få ekstra fart. |
+| 🏁 Dyreløpet | [`dyrelopet/`](dyrelopet/) | To baner: Dyrebanen (gepard, kanin, bjørn, pingvin) og Kattebanen (løve, tiger, gepard, leopard). Bytt dyr underveis, samle ting og få ekstra fart. |
 | 🏎️ Rally Pals | [`rallypals/`](rallypals/) | Bilspill: velg sjåfør og kjøretøy, og kjør 8 baner som blir vanskeligere – med snarveier, tunnel under havet og hopp over vann. |
 
 `index.html` i rota er en forside med lenker til alle spillene.
