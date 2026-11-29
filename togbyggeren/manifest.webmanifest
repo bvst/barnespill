@@ -1,0 +1,17 @@
+{
+  "name": "Togbyggeren",
+  "short_name": "Togbyggeren",
+  "description": "Bygg din egen jernbane, kjør togene og se hvordan ting virker!",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#F1DDB4",
+  "theme_color": "#FF8A2A",
+  "lang": "no",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -20,9 +20,29 @@ const S = {
 let uid = 0;
 
 // ================================================================== LYD
+// iPhone/iPad: Web Audio er stum når enheten står på lydløs. Ved å be om "avspilling"
+// (eller spille en stille lydfil i løkke på eldre iOS) høres lyden likevel, slik som i en video.
+const playbackSession = (() => {
+  let el = null;
+  document.addEventListener('visibilitychange', () => { if (el && document.hidden) el.pause(); });
+  return function () {
+    try {
+      if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; }
+      if (!/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) || !('ontouchend' in document)) return;
+      if (!el) {
+        el = document.createElement('audio');
+        el.setAttribute('x-webkit-airplay', 'deny');
+        el.loop = true; el.preload = 'auto';
+        el.src = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+      }
+      const p = el.play(); if (p && p.catch) p.catch(() => {});
+    } catch (e) { /* lyd er valgfritt */ }
+  };
+})();
 const AU = {
   ctx: null, master: null, music: null, nextNote: 0,
   unlock() {
+    playbackSession();
     try {
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;

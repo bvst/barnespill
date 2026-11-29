@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Labyrinten</title>
+<meta name="description" content="Finn veien gjennom labyrinten! Tegn med fingeren, visk ut og velg hvor vanskelig det skal være.">
+<meta name="theme-color" content="#7c4dff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Labyrinten">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="toolbar">
+    <button id="newBtn" class="tb" aria-label="Ny labyrint">🔄<span class="lbl">Ny</span></button>
+    <button id="solveBtn" class="tb" aria-label="Vis fasit">💡<span class="lbl">Fasit</span></button>
+    <!-- fargeknapper legges inn av game.js -->
+    <button id="eraserBtn" class="tb" aria-label="Viskelær">🧽<span class="lbl">Viskelær</span></button>
+    <button id="undoBtn" class="tb" aria-label="Angre">↩️<span class="lbl">Angre</span></button>
+    <button id="clearBtn" class="tb" aria-label="Visk ut alt">🗑️<span class="lbl">Visk ut alt</span></button>
+  </div>
+  <div id="board">
+    <canvas id="mazeCanvas"></canvas>
+    <canvas id="drawCanvas"></canvas>
+    <div id="eraserRing" class="hidden"></div>
+  </div>
+</div>
+
+<div id="levelDialog" class="overlay">
+  <div class="panel">
+    <a class="back-link" href="../" aria-label="Tilbake til alle spill">‹ Alle spill</a>
+    <button id="closeDialog" class="close hidden" aria-label="Lukk">✕</button>
+    <h1>Labyrinten</h1>
+    <p>Hvor vanskelig skal labyrinten være?</p>
+    <div id="levels"></div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

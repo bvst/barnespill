@@ -31,6 +31,11 @@
       this.hint = null;
       this.wrongT = 0;
       this.pattern = null;
+      // lobsters: hide in the hedges / walk on the beach, run when a car comes
+      this.lobsters = this.T.lobsterHomes.map((h, i) => ({
+        hx: h.x, hy: h.y, x: h.x, y: h.y, a: Math.random() * 6.28, state: 'home', t: Math.random() * 3,
+        beach: !!h.beach, claw: Math.random() * 6, id: i,
+      }));
 
       const others = RG.shuffle(RG.CHARACTERS.filter((c) => c.id !== opts.charId).slice());
       for (let i = 0; i < 4; i++) {
@@ -112,6 +117,7 @@
         this.checkLap(car);
       }
       this.computePlaces();
+      this.updateLobsters(dt);
       if (!this.demo) {
         this.wrongWay(dt);
         if (this.tut) this.tutorial(dt);
@@ -236,6 +242,7 @@
       let maxS = this.carTopSpeed(car);
       let acc = st.accel * (car.isPlayer ? 1 : 0.75 + 0.25 * car.skillNow);
       if (car.onSc) maxS *= 0.92;
+      if (car.inBush > 0) { car.inBush -= dt; maxS *= 0.72; }
       if (car.offroad) maxS *= RG.clamp(th.offroad + st.offroad * 0.09, 0, 0.9);
       if (car.boost > 0) { car.boost -= dt; maxS *= 1.4; acc *= 2; }
       if (car.spin > 0) {
@@ -267,6 +274,16 @@
 
       car.vx = ca * fwd - sa * lat;
       car.vy = sa * fwd + ca * lat;
+      // loops: keep an even, calm speed all the way round (and never too slow
+      // to get over the top). The 3D loop is longer than the road under it, so
+      // the car moves slower here in 2D to look like a steady speed in 3D.
+      const lp = this.T.special[car.idx] === 3 ? this.T.loopAt(car) : null;
+      if (lp) {
+        if (!car.inLoop) { car.inLoop = true; car.loopV = RG.clamp(Math.abs(fwd), 360, 520); }
+        const want = car.loopV / lp.ratio;
+        const add = want - fwd;
+        car.vx += ca * add; car.vy += sa * add; fwd = want;
+      } else car.inLoop = false;
       car.x += car.vx * dt;
       car.y += car.vy * dt;
       car.speed = fwd;
@@ -341,8 +358,8 @@
       car.idx = best;
       if (old > N * 0.75 && best < N * 0.25) car.lap++;
       else if (old < N * 0.25 && best > N * 0.75) car.lap--;
-      // glass tunnel walls under the sea
-      if (T.tunnel[best] && !(car.air > 0)) {
+      // walls in the tunnel, loops and wall-rides
+      if (T.special[best] && !(car.air > 0)) {
         const lim = T.width / 2 - 22;
         if (Math.abs(lat) > lim) {
           const sg = Math.sign(lat), over = Math.abs(lat) - lim;
@@ -377,6 +394,17 @@
           if (fwd > 20) { this.launch(car, j); return; }
         }
       }
+      // driving through a hedge: slower, leaves fly, lobsters run
+      for (const h of T.hedges) {
+        const dx = car.x - h.x, dy = car.y - h.y;
+        if (dx * dx + dy * dy < (h.r + 14) * (h.r + 14)) {
+          if (!(car.inBush > 0) && car.isPlayer) RG.audio.rustle();
+          car.inBush = 0.25;
+          if (Math.random() < 0.5) {
+            this.spawn(h.x + (Math.random() - 0.5) * 40, h.y + (Math.random() - 0.5) * 40, Math.random() < 0.5 ? '#3c9a43' : '#6ccf6c', 0.7, 5, (Math.random() - 0.5) * 160, (Math.random() - 0.5) * 160);
+          }
+        }
+      }
       // fell in the water?
       if (T.inJumpWater(car.x, car.y) || (car.offroad && T.sea.length && T.inSea(car.x, car.y))) {
         this.doSplash(car);
@@ -399,6 +427,43 @@
           car.spinDir = Math.random() < 0.5 ? -1 : 1;
           if (car.isPlayer) RG.audio.spin();
           for (let i = 0; i < 8; i++) this.spawn(car.x, car.y, '#2a2a3a', 0.6, 6, (Math.random() - 0.5) * 140, (Math.random() - 0.5) * 140);
+        }
+      }
+    }
+
+    updateLobsters(dt) {
+      for (const L of this.lobsters) {
+        L.claw += dt * (L.state === 'run' ? 14 : 4);
+        let near = null, nd = 170 * 170;
+        for (const c of this.cars) {
+          const d = (c.x - L.x) ** 2 + (c.y - L.y) ** 2;
+          if (d < nd) { nd = d; near = c; }
+        }
+        if (near && L.state !== 'run') {
+          L.state = 'run'; L.t = 1.4 + Math.random() * 1.4;
+          L.a = Math.atan2(L.y - near.y, L.x - near.x) + (Math.random() - 0.5) * 1.6;
+          if (near.isPlayer && Math.random() < 0.3) RG.audio.snip();
+        }
+        L.t -= dt;
+        if (L.state === 'run') {
+          L.x += Math.cos(L.a) * 170 * dt; L.y += Math.sin(L.a) * 170 * dt;
+          L.a += (Math.random() - 0.5) * 6 * dt;
+          if (L.t <= 0) L.state = 'back';
+        } else if (L.state === 'back') {
+          const dx = L.hx - L.x, dy = L.hy - L.y, d = Math.hypot(dx, dy);
+          L.a = Math.atan2(dy, dx);
+          if (d < 6) { L.state = 'home'; L.t = 1 + Math.random() * 3; }
+          else { L.x += dx / d * 60 * dt; L.y += dy / d * 60 * dt; }
+        } else {
+          // at home: little wander (peeking out of the bush / strolling on the beach)
+          if (L.t <= 0) { L.t = 1.5 + Math.random() * 3; L.a = Math.random() * 6.28; L.walk = 0.6 + Math.random(); }
+          if (L.walk > 0) {
+            L.walk -= dt;
+            const sp = L.beach ? 40 : 18;
+            L.x += Math.cos(L.a) * sp * dt; L.y += Math.sin(L.a) * sp * dt;
+            const dx = L.x - L.hx, dy = L.y - L.hy, lim = L.beach ? 120 : 26;
+            if (dx * dx + dy * dy > lim * lim) L.a = Math.atan2(-dy, -dx);
+          }
         }
       }
     }
@@ -430,7 +495,7 @@
       car.vx = car.vy = 0; car.speed = 0;
       if (car.isPlayer) {
         RG.audio.splash();
-        this.msg = { text: 'Splash!', t: 1.4 };
+        this.msg = { text: 'Plask!', t: 1.4 };
       }
     }
 
@@ -447,7 +512,7 @@
         car.maxLap = car.lap;
         if (car.isPlayer && !car.finished && car.lap > 1 && car.lap <= this.laps) {
           RG.audio.lap();
-          this.msg = { text: car.lap === this.laps ? 'Final lap!' : 'Lap ' + car.lap, t: 2 };
+          this.msg = { text: car.lap === this.laps ? 'Siste runde!' : 'Runde ' + car.lap, t: 2 };
         }
       }
       if (!car.finished && car.lap > this.laps) {
@@ -457,7 +522,7 @@
         if (car.isPlayer) {
           const place = this.finishOrder.length;
           RG.audio.fanfare(place <= 3);
-          this.msg = { text: 'FINISH!', t: 3.5, big: true };
+          this.msg = { text: 'MÅL!', t: 3.5, big: true };
           this.hint = null;
           this.confetti();
         }
@@ -487,26 +552,26 @@
     tutorial(dt) {
       const t = this.tut, p = this.player;
       const auto = this.opts.settings && this.opts.settings.autoGas;
-      if (this.state === 'countdown') { this.hint = { text: 'Get ready! Green GO drives. Red STOP brakes.', hl: null }; return; }
+      if (this.state === 'countdown') { this.hint = { text: 'Gjør deg klar! Grønn KJØR kjører. Rød STOPP bremser.', hl: null }; return; }
       if (p.finished) { this.hint = null; return; }
       if (t.stage === 0) {
         if (p.throttle > 0) t.gasTime += dt;
-        this.hint = auto ? { text: 'Your car drives by itself. You just steer!', hl: 'steer' }
-                         : { text: 'Hold the green GO button to drive!', hl: 'gas' };
+        this.hint = auto ? { text: 'Bilen kjører av seg selv. Du bare styrer!', hl: 'steer' }
+                         : { text: 'Hold inne den grønne KJØR-knappen!', hl: 'gas' };
         if (t.gasTime > 1 || (auto && this.time > 2.5)) t.stage = 1;
       } else if (t.stage === 1) {
         if (Math.abs(p.steer) > 0.5) t.steerTime += dt;
-        this.hint = { text: 'Use the arrow buttons to steer!', hl: 'steer' };
+        this.hint = { text: 'Trykk på pilene for å svinge!', hl: 'steer' };
         if (t.steerTime > 1.2) { t.stage = 2; t.t = 0; }
       } else if (t.stage === 2) {
         t.t += dt;
-        this.hint = { text: 'Super! Drive over the yellow arrows to zoom!', hl: null };
+        this.hint = { text: 'Supert! Kjør over de gule pilene, så går det fort!', hl: null };
         if (t.t > 4 || t.boosted) { t.stage = 3; t.t = 0; }
       } else {
         if (p.offroad && this.time - t.offShown > 9) { t.offShown = this.time; t.offT = 3; }
-        if (t.offT > 0) { t.offT -= dt; this.hint = { text: 'Stay on the road. Grass is slow!', hl: 'steer' }; return; }
+        if (t.offT > 0) { t.offT -= dt; this.hint = { text: 'Hold deg på veien. I gresset går det sakte!', hl: 'steer' }; return; }
         if (Math.abs(p.speed) < 25) t.stuckT += dt; else t.stuckT = 0;
-        if (t.stuckT > 2) { this.hint = { text: 'Stuck? Hold red STOP to back up.', hl: 'brake' }; return; }
+        if (t.stuckT > 2) { this.hint = { text: 'Står du fast? Hold inne røde STOPP for å rygge.', hl: 'brake' }; return; }
         this.hint = null;
       }
     }
@@ -613,6 +678,26 @@
       this.drawJumps(ctx);
       this.drawStartLine(ctx);
       this.drawItems(ctx);
+      // hedges hiding the shortcuts, and lobsters
+      for (const hd of T.hedges) {
+        const sp = RG.decoSprite('bush', 1);
+        const sz = sp.world * hd.r / 24;
+        ctx.drawImage(sp.canvas, hd.x - sz / 2, hd.y - sz / 2, sz, sz);
+      }
+      if (!this.lobsterCanvas) {
+        this.lobsterCanvas = [false, true].map((open) => {
+          const cv = document.createElement('canvas'); cv.width = 64; cv.height = 48;
+          const g = cv.getContext('2d'); g.translate(32, 28); g.scale(0.5, 0.5); RG.drawLobsterSide(g, open);
+          return cv;
+        });
+      }
+      for (const L of this.lobsters) {
+        if ((L.x - c.x) ** 2 + (L.y - c.y) ** 2 > R * R) continue;
+        ctx.save(); ctx.translate(L.x, L.y); ctx.rotate(c.heading + Math.PI / 2);
+        if (Math.cos(L.a - c.heading) < 0) ctx.scale(-1, 1);
+        ctx.drawImage(this.lobsterCanvas[Math.sin(L.claw) > 0 ? 1 : 0], -32, -30, 64, 48);
+        ctx.restore();
+      }
 
       // cars: shadows first, then bodies (flying cars are drawn later, on top)
       const ground = this.cars.filter((car) => !(car.air > 0));
@@ -793,8 +878,8 @@
         const q = sc.s[k];
         ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(Math.atan2(q.ty, q.tx) + Math.PI / 2);
         ctx.font = 'bold 26px ' + RG.FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(90,60,30,0.8)'; ctx.strokeText('SHORTCUT', 0, 0);
-        ctx.fillStyle = '#fff6d8'; ctx.fillText('SHORTCUT', 0, 0);
+        ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(90,60,30,0.8)'; ctx.strokeText('SNARVEI', 0, 0);
+        ctx.fillStyle = '#fff6d8'; ctx.fillText('SNARVEI', 0, 0);
         ctx.beginPath(); ctx.moveTo(0, -48); ctx.lineTo(-18, -24); ctx.lineTo(18, -24); ctx.closePath(); ctx.fill();
         ctx.restore();
       }
@@ -868,8 +953,8 @@
       this.outlined(ctx, RG.ordinal(p.place), x0, y0, 'bold ' + Math.round(40 * u) + 'px ' + F, p.place === 1 ? '#ffd23f' : '#fff');
       ctx.font = 'bold ' + Math.round(40 * u) + 'px ' + F;
       const pw = ctx.measureText(RG.ordinal(p.place)).width;
-      this.outlined(ctx, 'of ' + this.cars.length, x0 + pw + 6 * u, y0 + 6 * u, 'bold ' + Math.round(17 * u) + 'px ' + F, '#fff');
-      this.outlined(ctx, 'Lap ' + lapNow + '/' + this.laps, x0, y0 + 34 * u, 'bold ' + Math.round(20 * u) + 'px ' + F, '#fff');
+      this.outlined(ctx, 'av ' + this.cars.length, x0 + pw + 6 * u, y0 + 6 * u, 'bold ' + Math.round(17 * u) + 'px ' + F, '#fff');
+      this.outlined(ctx, 'Runde ' + lapNow + '/' + this.laps, x0, y0 + 34 * u, 'bold ' + Math.round(20 * u) + 'px ' + F, '#fff');
       this.outlined(ctx, RG.formatTime(p.finished ? p.finishTime : this.time), x0, y0 + 58 * u, 'bold ' + Math.round(16 * u) + 'px ' + F, '#fff');
 
       this.drawMinimap(ctx, w, h, u, safe);
@@ -884,7 +969,7 @@
           this.outlined(ctx, String(n), w / 2, h * 0.38, 'bold ' + Math.round(110 * u * sc) + 'px ' + F, ['#4fb83f', '#ffd23f', '#ff4d4d'][n - 1] || '#fff', 10);
         }
       } else if (this.goTimer > 0) {
-        this.outlined(ctx, 'GO!', w / 2, h * 0.38, 'bold ' + Math.round(120 * u) + 'px ' + F, '#4fb83f', 10);
+        this.outlined(ctx, 'KJØR!', w / 2, h * 0.38, 'bold ' + Math.round(120 * u) + 'px ' + F, '#4fb83f', 10);
       }
       if (this.msg) {
         const big = this.msg.big;
@@ -892,7 +977,7 @@
       }
       if (this.wrongT > 0.7) {
         const blink = Math.floor(performance.now() / 300) % 2;
-        if (blink) this.outlined(ctx, 'Wrong way! Turn around', w / 2, h * 0.45, 'bold ' + Math.round(34 * u) + 'px ' + F, '#ff4d4d', 7);
+        if (blink) this.outlined(ctx, 'Feil vei! Snu!', w / 2, h * 0.45, 'bold ' + Math.round(34 * u) + 'px ' + F, '#ff4d4d', 7);
       }
 
       // tutorial hint bubble
@@ -900,7 +985,7 @@
         ctx.font = 'bold ' + Math.round(21 * u) + 'px ' + F;
         const tw = Math.min(ctx.measureText(this.hint.text).width, w - 40);
         const bw = tw + 36 * u, bh = 50 * u;
-        const bx = w / 2 - bw / 2, by = Math.max(safe.top + 10, 10) + (w < 640 ? 100 * u : 12 * u);
+        const bx = w / 2 - bw / 2, by = Math.max(safe.top + 10, 10) + 92 * u;
         RG.fillRR(ctx, bx, by, bw, bh, bh / 2, 'rgba(255,255,255,0.94)', '#2b7de9', 4);
         ctx.fillStyle = '#1d2b4a';
         ctx.fillText(this.hint.text, w / 2, by + bh / 2, w - 50);
@@ -983,8 +1068,8 @@
       const auto = this.opts.settings && this.opts.settings.autoGas;
       btn(L.left, '#2b7de9', st.left, hl === 'steer', arrow(-1));
       btn(L.right, '#2b7de9', st.right, hl === 'steer', arrow(1));
-      btn(L.brake, '#e8423f', st.brake, hl === 'brake', none, 'STOP');
-      btn(L.gas, '#3bb34a', st.gas || (auto && !st.brake && this.state === 'racing'), hl === 'gas', none, 'GO');
+      btn(L.brake, '#e8423f', st.brake, hl === 'brake', none, 'STOPP');
+      btn(L.gas, '#3bb34a', st.gas || (auto && !st.brake && this.state === 'racing'), hl === 'gas', none, 'KJØR');
     }
   }
 
