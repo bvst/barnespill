@@ -11,6 +11,12 @@
     // Must be called from a user gesture (tap) – required by iOS.
     unlock() {
       try {
+        // iPhone/iPad: play game sound even when the device is in silent mode
+        // (otherwise Web Audio is muted by the silent switch / silent mode).
+        if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+          try { navigator.audioSession.type = 'playback'; } catch (e) { /* older iOS */ }
+        }
+        if (this.ctx && this.ctx.state === 'closed') { this.ctx = null; this.engine = null; }
         if (!this.ctx) {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return;
@@ -23,7 +29,9 @@
           const src = this.ctx.createBufferSource();
           src.buffer = b; src.connect(this.master); src.start(0);
         }
-        if (this.ctx.state === 'suspended') this.ctx.resume();
+        // Home Screen apps on iOS stop the sound when the app is left
+        // ('suspended' or 'interrupted'); start it again on the next tap.
+        if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
       } catch (e) { /* audio is optional */ }
     },
 
@@ -70,6 +78,8 @@
     spin() { this.tone(900, 0.6, 'triangle', 0.18, 150); },
     jump() { this.tone(220, 0.5, 'triangle', 0.18, 700); this.noise(0.3, 0.12, 1800); },
     splash() { this.noise(0.6, 0.45, 700); this.tone(500, 0.4, 'sine', 0.12, 120); },
+    rustle() { this.noise(0.35, 0.25, 3200); },
+    snip() { this.tone(1800, 0.05, 'square', 0.08); this.tone(1500, 0.05, 'square', 0.08, null, 0.08); },
     click() { this.tone(660, 0.06, 'triangle', 0.15); },
     lap() { this.tone(660, 0.12, 'square', 0.15); this.tone(990, 0.2, 'square', 0.15, null, 0.12); },
     fanfare(good) {
@@ -119,4 +129,14 @@
   };
 
   RG.audio = A;
+
+  // Re-enable sound on every tap, also during a race (taps on the game canvas
+  // don't hit any menu button). touchend is the gesture iOS trusts most.
+  const wake = () => { if (A.ctx && A.ctx.state !== 'running') A.unlock(); };
+  for (const ev of ['touchend', 'pointerdown', 'keydown', 'click']) {
+    document.addEventListener(ev, wake, { capture: true, passive: true });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && A.ctx && A.ctx.state !== 'running') A.ctx.resume().catch(() => {});
+  });
 })(window.RG);

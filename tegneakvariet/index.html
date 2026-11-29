@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Tegneakvariet</title>
+<meta name="description" content="Tegn din egen fisk, manet, krabbe eller sjøstjerne – og se den svømme i akvariet!">
+<meta name="theme-color" content="#2fa4e0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Akvariet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Akvariet -->
+<canvas id="tank"></canvas>
+<div id="tankUi">
+  <a id="btnHome" class="tbtn small" href="../" aria-label="Alle spill">🏠</a>
+  <div class="topRight">
+    <button id="btnNight" class="tbtn small" aria-label="Natt og dag">🌙</button>
+    <button id="btnSound" class="tbtn small" aria-label="Lyd">🔊</button>
+  </div>
+  <div id="bye" aria-hidden="true">🌊</div>
+  <button id="btnDecor" class="tbtn mid" aria-label="Pynt">🌿</button>
+  <button id="btnDraw" class="tbtn big pulse" aria-label="Tegn">🖍️</button>
+  <div id="tray" class="hidden"></div>
+</div>
+
+<!-- Tegnebordet -->
+<div id="drawScreen" class="hidden">
+  <div class="dtop">
+    <button id="btnBack" class="tbtn small" aria-label="Tilbake">✖️</button>
+    <div id="kinds"></div>
+  </div>
+  <div class="dleft" id="colors"></div>
+  <div id="paperWrap">
+    <div id="paper"><canvas id="guide"></canvas><canvas id="ink"></canvas></div>
+  </div>
+  <div class="dright">
+    <div class="tools" id="tools">
+      <button data-tool="pen" class="tool on" aria-label="Fargestift">🖍️</button>
+      <button data-tool="fill" class="tool" aria-label="Fyll">🪣</button>
+      <button data-tool="eraser" class="tool" aria-label="Viskelær">🧽</button>
+      <button data-tool="eye" class="tool" aria-label="Øyne">👀</button>
+    </div>
+    <div class="sizes" id="sizes">
+      <button data-size="0" class="size" aria-label="Tynn"><i></i></button>
+      <button data-size="1" class="size on" aria-label="Middels"><i></i></button>
+      <button data-size="2" class="size" aria-label="Tykk"><i></i></button>
+    </div>
+    <div class="actions">
+      <button id="btnUndo" class="tool" aria-label="Angre">↩️</button>
+      <button id="btnClear" class="tool" aria-label="Start på nytt">🗑️</button>
+      <button id="btnPhoto" class="tool" aria-label="Ta bilde av en tegning">📷</button>
+    </div>
+    <button id="btnDone" class="done" aria-label="Slipp ut i akvariet">✅</button>
+    <input id="photoInput" type="file" accept="image/*" capture="environment" hidden>
+  </div>
+</div>
+
+<script src="game.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+</script>
+</body>
+</html>

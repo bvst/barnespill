@@ -1,21 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="no">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Rally Pals">
+  <meta name="apple-mobile-web-app-title" content="Bilvenner">
   <meta name="theme-color" content="#2b7de9">
-  <meta name="description" content="A racing game for kids. Pick a racer and a vehicle and race on six tracks. Works offline.">
+  <meta name="description" content="Bilspill for barn. Velg sjåfør og kjøretøy og kjør om kapp på mange baner. Virker uten nett.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="stylesheet" href="css/style.css">
-  <title>Rally Pals</title>
+  <title>Bilvenner</title>
 </head>
 <body>
+  <canvas id="game3d"></canvas>
   <canvas id="game"></canvas>
   <div id="safe-probe"></div>
 
@@ -23,14 +24,14 @@
     <!-- Title -->
     <section id="screen-title" class="screen">
       <div class="title-wrap">
-        <h1 class="logo"><span class="l1">Rally</span> <span class="l2">Pals</span></h1>
+        <h1 class="logo"><span class="l1">Bil</span><span class="l2">venner</span></h1>
         <canvas id="title-art" width="640" height="220"></canvas>
-        <button class="btn btn-big btn-green" data-action="play">PLAY</button>
+        <button class="btn btn-big btn-green" data-action="play">SPILL</button>
         <div class="row">
-          <button class="btn btn-blue" data-action="settings">Settings</button>
-          <button class="btn btn-blue" id="install-btn" hidden>Install</button>
+          <button class="btn btn-blue" data-action="settings">Innstillinger</button>
+          <button class="btn btn-blue" id="install-btn" hidden>Installer</button>
         </div>
-        <a class="all-games" href="../">&lsaquo; All games</a>
+        <a class="all-games" href="../">&lsaquo; Alle spill</a>
         <p class="tip" id="install-tip"></p>
       </div>
     </section>
@@ -38,9 +39,9 @@
     <!-- Character select -->
     <section id="screen-chars" class="screen">
       <header class="bar">
-        <button class="btn btn-back" data-action="back" data-to="title">&lsaquo; Back</button>
-        <h2>Pick your racer</h2>
-        <button class="btn btn-green" data-action="to-vehicles">Next &rsaquo;</button>
+        <button class="btn btn-back" data-action="back" data-to="title">&lsaquo; Tilbake</button>
+        <h2>Velg sjåfør</h2>
+        <button class="btn btn-green" data-action="to-vehicles">Neste &rsaquo;</button>
       </header>
       <div class="grid" id="char-grid"></div>
     </section>
@@ -48,9 +49,9 @@
     <!-- Vehicle select -->
     <section id="screen-vehicles" class="screen">
       <header class="bar">
-        <button class="btn btn-back" data-action="back" data-to="chars">&lsaquo; Back</button>
-        <h2>Pick your ride</h2>
-        <button class="btn btn-green" data-action="to-tracks">Next &rsaquo;</button>
+        <button class="btn btn-back" data-action="back" data-to="chars">&lsaquo; Tilbake</button>
+        <h2>Velg kjøretøy</h2>
+        <button class="btn btn-green" data-action="to-tracks">Neste &rsaquo;</button>
       </header>
       <div class="grid grid-veh" id="veh-grid"></div>
     </section>
@@ -58,42 +59,49 @@
     <!-- Track select -->
     <section id="screen-tracks" class="screen">
       <header class="bar">
-        <button class="btn btn-back" data-action="back" data-to="vehicles">&lsaquo; Back</button>
-        <h2>Pick a track</h2>
+        <button class="btn btn-back" data-action="back" data-to="vehicles">&lsaquo; Tilbake</button>
+        <h2>Velg bane</h2>
         <span class="bar-spacer"></span>
       </header>
       <div class="grid grid-track" id="track-grid"></div>
-      <p class="tip">Pick any track you like. They get harder further down the list.</p>
+      <p class="tip">Velg den banen du vil. De blir vanskeligere lenger ned i lista.</p>
     </section>
 
     <!-- Settings -->
     <section id="screen-settings" class="screen">
       <header class="bar">
-        <button class="btn btn-back" data-action="back" data-to="title">&lsaquo; Back</button>
-        <h2>Settings</h2>
+        <button class="btn btn-back" data-action="back" data-to="title">&lsaquo; Tilbake</button>
+        <h2>Innstillinger</h2>
         <span class="bar-spacer"></span>
       </header>
       <div class="panel">
-        <label class="toggle"><input type="checkbox" id="set-sound"><span>Sound</span></label>
-        <label class="toggle"><input type="checkbox" id="set-autogas"><span>Auto-gas <small>(the car drives by itself, you only steer &ndash; great for little ones)</small></span></label>
+        <label class="toggle"><input type="checkbox" id="set-sound"><span>Lyd</span></label>
+        <label class="toggle select"><span>Kamera</span>
+          <select id="set-camera">
+            <option value="behind">Bak bilen</option>
+            <option value="above">Ovenfra</option>
+            <option value="2d">Klassisk (flat)</option>
+          </select>
+        </label>
+        <label class="toggle"><input type="checkbox" id="set-autogas"><span>Automatisk gass <small>(bilen kjører av seg selv, du bare styrer &ndash; fint for de minste)</small></span></label>
         <div class="help">
-          <h3>How to play</h3>
-          <p><b>Left side of the screen:</b> steer left and right.</p>
-          <p><b>Right side of the screen:</b> green GO to drive, red STOP to brake or back up.</p>
-          <p>Yellow arrows give a speed boost. Watch out for oil puddles!</p>
-          <p>Keyboard: arrow keys or WASD, P to pause.</p>
+          <h3>Slik spiller du</h3>
+          <p><b>Venstre side av skjermen:</b> sving til venstre og høyre.</p>
+          <p><b>Høyre side av skjermen:</b> grønn KJØR for å kjøre, rød STOPP for å bremse eller rygge.</p>
+          <p>Gule piler gir ekstra fart. Se opp for oljeflekker! Bak buskene finnes det hemmelige snarveier.</p>
+          <p>Tastatur: piltaster eller WASD, P for pause.</p>
         </div>
-        <button class="btn btn-red" data-action="reset">Reset progress</button>
+        <button class="btn btn-red" data-action="reset">Nullstill stjerner og rekorder</button>
       </div>
     </section>
 
     <!-- Pause -->
     <section id="screen-pause" class="screen overlay">
       <div class="panel center">
-        <h2>Paused</h2>
-        <button class="btn btn-big btn-green" data-action="resume">Keep racing</button>
-        <button class="btn btn-blue" data-action="restart">Start over</button>
-        <button class="btn btn-blue" data-action="quit">Choose track</button>
+        <h2>Pause</h2>
+        <button class="btn btn-big btn-green" data-action="resume">Kjør videre</button>
+        <button class="btn btn-blue" data-action="restart">Start på nytt</button>
+        <button class="btn btn-blue" data-action="quit">Velg bane</button>
       </div>
     </section>
 
@@ -105,9 +113,9 @@
         <div id="res-msg" class="res-msg"></div>
         <ol id="res-list" class="res-list"></ol>
         <div class="row">
-          <button class="btn btn-big btn-green" data-action="next-track" id="btn-next">Next track</button>
-          <button class="btn btn-blue" data-action="restart">Race again</button>
-          <button class="btn btn-blue" data-action="quit">Tracks</button>
+          <button class="btn btn-big btn-green" data-action="next-track" id="btn-next">Neste bane</button>
+          <button class="btn btn-blue" data-action="restart">Kjør igjen</button>
+          <button class="btn btn-blue" data-action="quit">Baner</button>
         </div>
       </div>
     </section>
@@ -120,6 +128,8 @@
   <script src="js/audio.js"></script>
   <script src="js/input.js"></script>
   <script src="js/race.js"></script>
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/render3d.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
