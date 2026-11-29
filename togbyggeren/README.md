@@ -54,13 +54,22 @@ Seks levende tegninger som forklarer steg for steg (pilene nederst), med en knap
 | Sagbruket: stokk → sag → planker → hus | Legg på en stokk |
 
 ## Lyd og tale
-Spillet bruker taleklipp fra `voice/` hvis de finnes, ellers enhetens egen norske talesyntese (iPad og iPhone har en norsk stemme). Tekstene står i `js/data.js` (`TB.PHRASES`) og i `tools/phrases.json`. Taleklippene er ikke laget ennå. Slik lager du dem med ElevenLabs:
+Spillet bruker taleklipp fra `voice/` hvis de finnes. Ellers leses teksten opp av **enhetens egen norske stemme** (for eksempel «Nora» på iPhone og iPad, og Googles norske stemme på Android). Spillet bruker bare stemmer for norsk (`nb`/`no`/`nn`), aldri dansk eller engelsk. Tekstene står i `js/data.js` (`TB.PHRASES`) og i `tools/phrases.json`.
+
+Har ikke enheten en norsk stemme, blir det stille. Den kan legges til slik:
+- **iPhone/iPad:** Innstillinger → Tilgjengelighet → Opplest innhold → Stemmer → Norsk.
+- **Android:** Innstillinger → Tekst-til-tale → Googles talemotor → Installer talespråk → Norsk.
+
+Lyden spilles også når iPhonen eller iPaden står på lydløs.
+
+### Taleklipp fra ElevenLabs (ikke laget ennå)
+Klippene **må lages med en norsk stemme**, aldri en engelsk stemme som blir bedt om å snakke norsk (se `CLAUDE.md` i rota). Skriptet bruker den norske stemmen Mia Starset med språket låst til norsk:
 
 ```sh
 ELEVENLABS_API_KEY=... node tools/make-voice.js   # lager bare klippene som mangler
 ```
 
-Legg deretter navnene til i `TB.VOICE_FILES` i `js/data.js` og i `FILES` i `sw.js`, og øk versjonen i `sw.js`. `node tools/test.js` sjekker at listene stemmer med filene.
+Lytt gjennom klippene. Legg deretter navnene til i `TB.VOICE_FILES` i `js/data.js` og i `FILES` i `sw.js`, og øk versjonen i `sw.js`. `node tools/test.js` sjekker at listene stemmer med filene.
 
 ## Offline og installasjon
 Det fungerer som de andre spillene: åpne adressen én gang med nett, og legg spillet til på Hjem-skjermen. Service workeren (`sw.js`) lagrer alle filene. **Øk versjonen i `CACHE`** i `sw.js` når du endrer filer. Jernbanen, togene og byen lagres på enheten. Spillet er laget for nettbrett, og for telefon på tvers. På en telefon som holdes på høykant ber spillet om å snu skjermen.

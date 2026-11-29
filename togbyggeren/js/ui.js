@@ -135,6 +135,8 @@ cv.addEventListener('pointerdown', (e) => {
   if (h) { if (h.down) h.down(x, y); if (h.hold) press.holdStart = performance.now(); return; }
   if (scene && scene.down) scene.down(x, y);
 });
+// Eldre iOS godtar bare slutten på et trykk som tillatelse til å starte lyd og tale.
+cv.addEventListener('touchend', () => A.init());
 cv.addEventListener('pointermove', (e) => {
   if (!press || press.id !== e.pointerId) return;
   const x = e.clientX, y = e.clientY;
