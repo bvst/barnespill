@@ -1,5 +1,6 @@
 'use strict';
-/* Dyrepasseren – lyd: lydeffekter lages med Web Audio, tale spilles fra voice/*.mp3. */
+/* Dyrepasseren – lyd: lydeffekter lages med Web Audio. Talen spilles fra voice/*.mp3 når klippet
+ * finnes, ellers leses teksten opp av enhetens innebygde norske stemme (iPhone, iPad, Android). */
 (function () {
 let ctx = null, master = null, voiceGain = null, noiseBuf = null;
 let muted = false;
@@ -8,7 +9,28 @@ let current = null;          // tale som spilles nå
 let queue = [];
 let lullaby = null;
 
+// iPhone/iPad: Web Audio er stum når enheten står på lydløs. Ved å be om "avspilling"
+// (eller spille en stille lydfil i løkke på eldre iOS) høres lyden likevel, slik som i en video.
+const playbackSession = (() => {
+  let el = null;
+  document.addEventListener('visibilitychange', () => { if (el && document.hidden) el.pause(); });
+  return function () {
+    try {
+      if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; }
+      if (!/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) || !('ontouchend' in document)) return;
+      if (!el) {
+        el = document.createElement('audio');
+        el.setAttribute('x-webkit-airplay', 'deny');
+        el.loop = true; el.preload = 'auto';
+        el.src = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+      }
+      const p = el.play(); if (p && p.catch) p.catch(() => {});
+    } catch (e) { /* lyd er valgfritt */ }
+  };
+})();
 function init() {
+  playbackSession();
+  unlockTTS();
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -96,18 +118,47 @@ function startLullaby() {
 function stopLullaby() { if (lullaby) { clearInterval(lullaby); lullaby = null; } }
 
 // ---------- Tale ----------
+// ---------- Enhetens egen norske stemme ----------
+// Bare norske stemmer brukes (nb/no/nn). Finnes ingen i lista, ber vi om norsk via "lang",
+// og lar enheten velge. Vi bruker aldri en stemme for et annet språk.
+const NO_LANG = /^(nb|no|nn)([-_]|$)/i;
+let ttsVoice = null, ttsUnlocked = false;
+function pickVoice() {
+  const ss = window.speechSynthesis;
+  if (!ss) return null;
+  const all = ss.getVoices().filter((v) => NO_LANG.test(v.lang));
+  // Foretrekk bokmål, så stemmer som ligger på enheten (virker uten nett), så "beste" kvalitet.
+  const score = (v) => (/^nb/i.test(v.lang) ? 4 : /^no/i.test(v.lang) ? 3 : 0) + (v.localService ? 2 : 0) +
+    (/premium|enhanced|forbedret|neural|wavenet/i.test(v.name) ? 1 : 0);
+  all.sort((a, b) => score(b) - score(a));
+  ttsVoice = all[0] || null;
+  return ttsVoice;
+}
+if (window.speechSynthesis) {
+  pickVoice();
+  try { window.speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) { /* eldre nettlesere */ }
+}
+// iOS vil at første opplesing skjer rett etter et trykk. Dette sier "ingenting" én gang.
+function unlockTTS() {
+  if (ttsUnlocked || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return;
+  ttsUnlocked = true;
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'nb-NO'; window.speechSynthesis.speak(u); } catch (e) { /* */ }
+}
 function speakTTS(text, pitch, onEnd) {
   const ss = window.speechSynthesis;
   if (!ss || typeof SpeechSynthesisUtterance === 'undefined') { onEnd(); return; }
   try {
     const u = new SpeechSynthesisUtterance(text);
-    const v = ss.getVoices().find((x) => /^(nb|no|nn)/i.test(x.lang));
-    if (!v) { onEnd(); return; }
-    u.voice = v; u.lang = v.lang; u.pitch = Math.min(2, Math.max(0.5, pitch * 1.2)); u.rate = 1;
+    const v = ttsVoice || pickVoice();
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'nb-NO';
+    u.pitch = Math.min(2, Math.max(0.5, 1 + (pitch - 1) * 2.5));
+    u.rate = 0.95;
     let done = false; const fin = () => { if (!done) { done = true; onEnd(); } };
     u.onend = fin; u.onerror = fin;
-    setTimeout(fin, 4000);
-    ss.cancel(); ss.speak(u);
+    setTimeout(fin, 2000 + text.length * 120);
+    ss.cancel();
+    if (ss.paused) ss.resume();
+    ss.speak(u);
   } catch (e) { onEnd(); }
 }
 
@@ -146,5 +197,5 @@ function sayAfter(keys, pitch) {
 }
 function speaking() { return !!current || queue.length > 0; }
 
-DP.audio = { init, sfx, say, sayAfter, stopVoice, speaking, setMuted, isMuted: () => muted, startLullaby, stopLullaby, hasVoice: (k) => !!buffers[k] };
+DP.audio = { init, sfx, say, sayAfter, stopVoice, speaking, setMuted, isMuted: () => muted, startLullaby, stopLullaby, hasVoice: (k) => !!buffers[k], ttsVoice: () => ttsVoice };
 })();

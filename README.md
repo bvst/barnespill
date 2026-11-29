@@ -9,7 +9,7 @@ Hvert spill ligger i sin egen mappe og er en selvstendig webapp (PWA) med egen s
 | 🏁 Dyreløpet | [`dyrelopet/`](dyrelopet/) | To baner: Dyrebanen (gepard, kanin, bjørn, pingvin) og Kattebanen (løve, tiger, gepard, leopard). Bytt dyr underveis, samle ting og få ekstra fart. |
 | 🏎️ Rally Pals | [`rallypals/`](rallypals/) | 3D-bilspill: velg sjåfør og kjøretøy, og kjør 9 baner som blir vanskeligere – med hemmelige snarveier bak busker (fulle av hummere!), loop, kjøring på veggen, tunnel under havet og hopp over vann. |
 | 🚂 Togbyggeren | [`togbyggeren/`](togbyggeren/) | Byggespill: bygg din egen jernbane med skinner, sporveksler, broer og tunneler, sett sammen egne tog, frakt tømmer, melk og stein så byen vokser, og se hvordan damplok, sporveksel og bom virker. |
-| 🐾 Dyrepasseren | [`dyrepasseren/`](dyrepasseren/) | Rolig stellespill uten tidspress: gi gepard, kanin, bjørn og pingvin mat, bad, lek og søvn, og pynt dem. Norsk tale, så barn som ikke kan lese kan spille selv. |
+| 🐾 Dyrepasseren | [`dyrepasseren/`](dyrepasseren/) | Rolig stellespill uten tidspress: gi gepard, kanin, bjørn og pingvin mat, bad, lek og søvn, og pynt dem. Tale med enhetens norske stemme, så barn som ikke kan lese kan spille selv. |
 
 `index.html` i rota er en forside med lenker til alle spillene.
 

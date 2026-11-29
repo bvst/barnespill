@@ -1,7 +1,7 @@
-// Service worker: lagrer hele spillet (også talen) på enheten slik at det virker uten nett.
+// Service worker: lagrer hele spillet (og eventuelle taleklipp i voice/) på enheten slik at det virker uten nett.
 // Øk versjonen i CACHE når du endrer filene, slik at enhetene henter den nye versjonen.
 // Flere spill deler samme nettside, så den sletter bare sine egne cacher (prefiks "dyrepasseren-").
-const CACHE = 'dyrepasseren-v1';
+const CACHE = 'dyrepasseren-v3';
 const FILES = [
   './',
   './index.html',
@@ -15,32 +15,6 @@ const FILES = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
-  './voice/hello.mp3',
-  './voice/hi_gepard.mp3',
-  './voice/hi_kanin.mp3',
-  './voice/hi_bjorn.mp3',
-  './voice/hi_pingvin.mp3',
-  './voice/wish_mat.mp3',
-  './voice/wish_bad.mp3',
-  './voice/wish_lek.mp3',
-  './voice/wish_sove.mp3',
-  './voice/wish_none.mp3',
-  './voice/want_gepard.mp3',
-  './voice/want_kanin.mp3',
-  './voice/want_bjorn.mp3',
-  './voice/want_pingvin.mp3',
-  './voice/food_go.mp3',
-  './voice/no_thanks.mp3',
-  './voice/yum.mp3',
-  './voice/full.mp3',
-  './voice/bath_go.mp3',
-  './voice/shower.mp3',
-  './voice/clean.mp3',
-  './voice/play_go.mp3',
-  './voice/caught.mp3',
-  './voice/fun.mp3',
-  './voice/sleep_go.mp3',
-  './voice/goodnight.mp3',
 ];
 
 self.addEventListener('install', (e) => {

@@ -783,6 +783,7 @@ function findHit(x, y) {
 }
 function down(x, y) {
   A.init();
+  if (scene === 'title') return;   // forsiden reagerer når fingeren slippes (se up)
   if (scene !== 'care') { const h = findHit(x, y); if (h) h.fn(); return; }
   const L = care.lay;
   // knapper i verktøylinja og toppen går først
@@ -819,6 +820,8 @@ function move(x, y) {
   else if (d.kind === 'sponge') scrub(x, y, dist);
 }
 function up(x, y) {
+  // iOS tillater bare opplesing etter at fingeren er sluppet, så første trykk (som starter talen) skjer her.
+  if (scene === 'title') { A.init(); const h = findHit(x, y); if (h) h.fn(); return; }
   const d = care && care.drag; if (!d) return;
   care.drag = null;
   if (d.kind === 'food') {
@@ -839,6 +842,8 @@ cv.addEventListener('pointermove', (e) => { if (e.pointerId !== pointerId) retur
 const endPtr = (e) => { if (e.pointerId !== pointerId) return; pointerId = null; const p = pos(e); up(p.x, p.y); };
 cv.addEventListener('pointerup', endPtr);
 cv.addEventListener('pointercancel', endPtr);
+// Eldre iOS godtar bare slutten på et trykk som tillatelse til å starte lyd.
+cv.addEventListener('touchend', () => A.init());
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 
