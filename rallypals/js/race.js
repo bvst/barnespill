@@ -31,6 +31,11 @@
       this.hint = null;
       this.wrongT = 0;
       this.pattern = null;
+      // lobsters: hide in the hedges / walk on the beach, run when a car comes
+      this.lobsters = this.T.lobsterHomes.map((h, i) => ({
+        hx: h.x, hy: h.y, x: h.x, y: h.y, a: Math.random() * 6.28, state: 'home', t: Math.random() * 3,
+        beach: !!h.beach, claw: Math.random() * 6, id: i,
+      }));
 
       const others = RG.shuffle(RG.CHARACTERS.filter((c) => c.id !== opts.charId).slice());
       for (let i = 0; i < 4; i++) {
@@ -112,6 +117,7 @@
         this.checkLap(car);
       }
       this.computePlaces();
+      this.updateLobsters(dt);
       if (!this.demo) {
         this.wrongWay(dt);
         if (this.tut) this.tutorial(dt);
@@ -236,6 +242,7 @@
       let maxS = this.carTopSpeed(car);
       let acc = st.accel * (car.isPlayer ? 1 : 0.75 + 0.25 * car.skillNow);
       if (car.onSc) maxS *= 0.92;
+      if (car.inBush > 0) { car.inBush -= dt; maxS *= 0.72; }
       if (car.offroad) maxS *= RG.clamp(th.offroad + st.offroad * 0.09, 0, 0.9);
       if (car.boost > 0) { car.boost -= dt; maxS *= 1.4; acc *= 2; }
       if (car.spin > 0) {
@@ -267,6 +274,11 @@
 
       car.vx = ca * fwd - sa * lat;
       car.vy = sa * fwd + ca * lat;
+      // loops: never too slow to get round (nobody falls down)
+      if (this.T.special[car.idx] === 3 && fwd < 330) {
+        const add = 330 - fwd;
+        car.vx += ca * add; car.vy += sa * add; fwd = 330;
+      }
       car.x += car.vx * dt;
       car.y += car.vy * dt;
       car.speed = fwd;
@@ -341,8 +353,8 @@
       car.idx = best;
       if (old > N * 0.75 && best < N * 0.25) car.lap++;
       else if (old < N * 0.25 && best > N * 0.75) car.lap--;
-      // glass tunnel walls under the sea
-      if (T.tunnel[best] && !(car.air > 0)) {
+      // walls in the tunnel, loops and wall-rides
+      if (T.special[best] && !(car.air > 0)) {
         const lim = T.width / 2 - 22;
         if (Math.abs(lat) > lim) {
           const sg = Math.sign(lat), over = Math.abs(lat) - lim;
@@ -377,6 +389,17 @@
           if (fwd > 20) { this.launch(car, j); return; }
         }
       }
+      // driving through a hedge: slower, leaves fly, lobsters run
+      for (const h of T.hedges) {
+        const dx = car.x - h.x, dy = car.y - h.y;
+        if (dx * dx + dy * dy < (h.r + 14) * (h.r + 14)) {
+          if (!(car.inBush > 0) && car.isPlayer) RG.audio.rustle();
+          car.inBush = 0.25;
+          if (Math.random() < 0.5) {
+            this.spawn(h.x + (Math.random() - 0.5) * 40, h.y + (Math.random() - 0.5) * 40, Math.random() < 0.5 ? '#3c9a43' : '#6ccf6c', 0.7, 5, (Math.random() - 0.5) * 160, (Math.random() - 0.5) * 160);
+          }
+        }
+      }
       // fell in the water?
       if (T.inJumpWater(car.x, car.y) || (car.offroad && T.sea.length && T.inSea(car.x, car.y))) {
         this.doSplash(car);
@@ -399,6 +422,43 @@
           car.spinDir = Math.random() < 0.5 ? -1 : 1;
           if (car.isPlayer) RG.audio.spin();
           for (let i = 0; i < 8; i++) this.spawn(car.x, car.y, '#2a2a3a', 0.6, 6, (Math.random() - 0.5) * 140, (Math.random() - 0.5) * 140);
+        }
+      }
+    }
+
+    updateLobsters(dt) {
+      for (const L of this.lobsters) {
+        L.claw += dt * (L.state === 'run' ? 14 : 4);
+        let near = null, nd = 170 * 170;
+        for (const c of this.cars) {
+          const d = (c.x - L.x) ** 2 + (c.y - L.y) ** 2;
+          if (d < nd) { nd = d; near = c; }
+        }
+        if (near && L.state !== 'run') {
+          L.state = 'run'; L.t = 1.4 + Math.random() * 1.4;
+          L.a = Math.atan2(L.y - near.y, L.x - near.x) + (Math.random() - 0.5) * 1.6;
+          if (near.isPlayer && Math.random() < 0.3) RG.audio.snip();
+        }
+        L.t -= dt;
+        if (L.state === 'run') {
+          L.x += Math.cos(L.a) * 170 * dt; L.y += Math.sin(L.a) * 170 * dt;
+          L.a += (Math.random() - 0.5) * 6 * dt;
+          if (L.t <= 0) L.state = 'back';
+        } else if (L.state === 'back') {
+          const dx = L.hx - L.x, dy = L.hy - L.y, d = Math.hypot(dx, dy);
+          L.a = Math.atan2(dy, dx);
+          if (d < 6) { L.state = 'home'; L.t = 1 + Math.random() * 3; }
+          else { L.x += dx / d * 60 * dt; L.y += dy / d * 60 * dt; }
+        } else {
+          // at home: little wander (peeking out of the bush / strolling on the beach)
+          if (L.t <= 0) { L.t = 1.5 + Math.random() * 3; L.a = Math.random() * 6.28; L.walk = 0.6 + Math.random(); }
+          if (L.walk > 0) {
+            L.walk -= dt;
+            const sp = L.beach ? 40 : 18;
+            L.x += Math.cos(L.a) * sp * dt; L.y += Math.sin(L.a) * sp * dt;
+            const dx = L.x - L.hx, dy = L.y - L.hy, lim = L.beach ? 120 : 26;
+            if (dx * dx + dy * dy > lim * lim) L.a = Math.atan2(-dy, -dx);
+          }
         }
       }
     }
@@ -613,6 +673,26 @@
       this.drawJumps(ctx);
       this.drawStartLine(ctx);
       this.drawItems(ctx);
+      // hedges hiding the shortcuts, and lobsters
+      for (const hd of T.hedges) {
+        const sp = RG.decoSprite('bush', 1);
+        const sz = sp.world * hd.r / 24;
+        ctx.drawImage(sp.canvas, hd.x - sz / 2, hd.y - sz / 2, sz, sz);
+      }
+      if (!this.lobsterCanvas) {
+        this.lobsterCanvas = [false, true].map((open) => {
+          const cv = document.createElement('canvas'); cv.width = 64; cv.height = 48;
+          const g = cv.getContext('2d'); g.translate(32, 28); g.scale(0.5, 0.5); RG.drawLobsterSide(g, open);
+          return cv;
+        });
+      }
+      for (const L of this.lobsters) {
+        if ((L.x - c.x) ** 2 + (L.y - c.y) ** 2 > R * R) continue;
+        ctx.save(); ctx.translate(L.x, L.y); ctx.rotate(c.heading + Math.PI / 2);
+        if (Math.cos(L.a - c.heading) < 0) ctx.scale(-1, 1);
+        ctx.drawImage(this.lobsterCanvas[Math.sin(L.claw) > 0 ? 1 : 0], -32, -30, 64, 48);
+        ctx.restore();
+      }
 
       // cars: shadows first, then bodies (flying cars are drawn later, on top)
       const ground = this.cars.filter((car) => !(car.air > 0));
@@ -900,7 +980,7 @@
         ctx.font = 'bold ' + Math.round(21 * u) + 'px ' + F;
         const tw = Math.min(ctx.measureText(this.hint.text).width, w - 40);
         const bw = tw + 36 * u, bh = 50 * u;
-        const bx = w / 2 - bw / 2, by = Math.max(safe.top + 10, 10) + (w < 640 ? 100 * u : 12 * u);
+        const bx = w / 2 - bw / 2, by = Math.max(safe.top + 10, 10) + 92 * u;
         RG.fillRR(ctx, bx, by, bw, bh, bh / 2, 'rgba(255,255,255,0.94)', '#2b7de9', 4);
         ctx.fillStyle = '#1d2b4a';
         ctx.fillText(this.hint.text, w / 2, by + bh / 2, w - 50);

@@ -1,0 +1,89 @@
+'use strict';
+/* Dyrepasseren – data: dyr, mat, behov, pynt og taletekster. */
+window.DP = window.DP || {};
+
+DP.ANIMALS = [
+  { id: 'gepard', name: 'Gepard', food: 'kjott', habitat: 'savanne', pitch: 1.0 },
+  { id: 'kanin', name: 'Kanin', food: 'gulrot', habitat: 'eng', pitch: 1.1 },
+  { id: 'bjorn', name: 'Bjørn', food: 'honning', habitat: 'skog', pitch: 0.88 },
+  { id: 'pingvin', name: 'Pingvin', food: 'fisk', habitat: 'is', pitch: 1.05 }
+];
+
+DP.FOODS = {
+  kjott: { emoji: '🍖' },
+  gulrot: { emoji: '🥕' },
+  honning: { emoji: '🍯' },
+  fisk: { emoji: '🐟' }
+};
+
+// Behovene. "min" er hvor mange minutter det tar fra helt fornøyd til at dyret ønsker det igjen.
+DP.NEEDS = [
+  { id: 'mat', icon: '🍽️', label: 'Mat', min: 5 },
+  { id: 'bad', icon: '🛁', label: 'Bad', min: 7 },
+  { id: 'lek', icon: '⚽', label: 'Lek', min: 4 },
+  { id: 'sove', icon: '🌙', label: 'Sove', min: 8 }
+];
+
+// Pynt. "stars" er hvor mange stjerner man må ha samlet for å få den.
+DP.ITEMS = [
+  { id: 'sloyfe', emoji: '🎀', slot: 'head', stars: 0 },
+  { id: 'blomst', emoji: '🌸', slot: 'head', stars: 0 },
+  { id: 'briller', emoji: '🕶️', slot: 'eyes', stars: 1 },
+  { id: 'hatt', emoji: '🎩', slot: 'head', stars: 2 },
+  { id: 'skjerf', emoji: '🧣', slot: 'neck', stars: 3 },
+  { id: 'krone', emoji: '👑', slot: 'head', stars: 4 },
+  { id: 'caps', emoji: '🧢', slot: 'head', stars: 6 },
+  { id: 'medalje', emoji: '🏅', slot: 'neck', stars: 8 }
+];
+
+// Taletekster. Lydfilene ligger i voice/<nøkkel>.mp3 (lages med tools/make-voice.js).
+// Mangler en fil, prøver spillet enhetens egen norske talesyntese i stedet.
+DP.PHRASES = {
+  hello: 'Hei! Hvem vil du passe på i dag?',
+  hi_gepard: 'Hei! Jeg er Gepard!',
+  hi_kanin: 'Hei! Jeg er Kanin!',
+  hi_bjorn: 'Hei! Jeg er Bjørn!',
+  hi_pingvin: 'Hei! Jeg er Pingvin!',
+  wish_mat: 'Jeg er så sulten!',
+  wish_bad: 'Jeg er skitten!',
+  wish_lek: 'Jeg vil leke!',
+  wish_sove: 'Jeg er trøtt.',
+  wish_none: 'Jeg har det kjempefint!',
+  want_gepard: 'Jeg vil ha kjøtt!',
+  want_kanin: 'Jeg vil ha gulrot!',
+  want_bjorn: 'Jeg vil ha honning!',
+  want_pingvin: 'Jeg vil ha fisk!',
+  food_go: 'Gi meg mat! Dra maten til meg.',
+  no_thanks: 'Nei takk!',
+  yum: 'Nam nam! Så godt!',
+  full: 'Nå er jeg mett!',
+  bath_go: 'Vask bort skitten med svampen!',
+  shower: 'Nå kan du dusje meg!',
+  clean: 'Nå er jeg helt ren!',
+  play_go: 'Kast ballen til meg!',
+  caught: 'Fanget!',
+  fun: 'Så gøy!',
+  sleep_go: 'Slå av lyset, så jeg kan sove.',
+  not_tired: 'Jeg er ikke trøtt nå!',
+  goodnight: 'God natt!',
+  goodmorning: 'God morgen!',
+  happy: 'Tusen takk! Jeg er så glad!',
+  star: 'Du fikk en stjerne!',
+  new_item: 'Hurra! Du har fått ny pynt!',
+  dress_go: 'Hva skal jeg ha på meg?',
+  locked: 'Samle flere stjerner for å få denne!',
+  tickle: 'Hihi! Det kiler!',
+  pretty: 'Så fin jeg ble!'
+};
+
+// Taleklipp som finnes som filer i voice/. Står det ingen her, brukes enhetens egen norske stemme.
+// De første ElevenLabs-klippene ble laget med en engelsk stemme og hørtes danske ut, så de er tatt bort.
+// Nye klipp MÅ lages med en norsk stemme (se tools/make-voice.js og README).
+DP.VOICE_FILES = [];
+
+DP.HABITATS = {
+  savanne: { sky: ['#FFC37A', '#FFF1D2'], sun: '#FFF4B0', far: '#E9B27C', ground: '#D6A45E', top: '#B9B84A', deco: 'savanne' },
+  eng: { sky: ['#6EC3F2', '#DDF3FF'], sun: '#FFF7B0', far: '#9FD0B0', ground: '#77BE66', top: '#5BC14A', deco: 'eng' },
+  skog: { sky: ['#86C9CF', '#E8F6EA'], sun: '#FFF7C8', far: '#6F9F7E', ground: '#4F8E45', top: '#4C9C3A', deco: 'skog' },
+  is: { sky: ['#93B9EC', '#F0F7FF'], sun: '#FFFFFF', far: '#C4D6EE', ground: '#E8F1FB', top: '#FFFFFF', deco: 'is' }
+};

@@ -47,12 +47,22 @@
 
 <!-- Meny -->
 <div id="menu" class="overlay">
-  <div class="card">
+  <div class="card menu-card">
+    <a id="backLink" class="back-link" href="../" aria-label="Tilbake til alle spill">‹ Alle spill</a>
     <h1>Dyreløpet <span>🏁</span></h1>
-    <p class="sub">Løp, hopp og bytt dyr underveis!</p>
-    <canvas id="parade" class="parade"></canvas>
-    <button id="startBtn" class="big-btn">▶ Start</button>
-    <p id="menuBest" class="best"></p>
+    <p class="sub">Velg bane – og bytt dyr underveis!</p>
+    <div class="tracks">
+      <button id="track-dyr" class="track">
+        <canvas id="parade-dyr" class="parade"></canvas>
+        <b>▶ Dyrebanen 🏁</b>
+        <span id="best-dyr" class="track-best"></span>
+      </button>
+      <button id="track-katt" class="track katt">
+        <canvas id="parade-katt" class="parade"></canvas>
+        <b>▶ Kattebanen 🦁</b>
+        <span id="best-katt" class="track-best"></span>
+      </button>
+    </div>
     <div class="howto">
       <div>👆 <b>Trykk på skjermen</b> for å hoppe</div>
       <div>⭐ <b>Trykk på den runde knappen</b> for dyrets superkraft</div>
