@@ -27,6 +27,16 @@ Har ikke enheten en norsk stemme, blir det stille. Den kan legges til slik:
 - **iPhone/iPad:** Innstillinger → Tilgjengelighet → Opplest innhold → Stemmer → Norsk.
 - **Android:** Innstillinger → Tekst-til-tale → Googles talemotor → Installer talespråk → Norsk.
 
+### Taleklipp fra Piper (venter på gjennomlytting)
+Klippene kan lages gratis og uten nett med Piper og den norske stemmen «talesyntese» (`no_NO-talesyntese-medium`). Talen er gjort rolig for barn på 4–6 år:
+
+```sh
+pip install piper-tts        # og ffmpeg
+node tools/make-voice-piper.js --all          # LENGTH=1.4 som standard (rolig); LENGTH=1.25 er litt raskere
+```
+
+Stemmemodellen (63 MB) lastes ned til `~/.cache/piper` første gang og legges ikke i repoet. Lytt gjennom klippene, og legg dem deretter inn som beskrevet under.
+
 ### Taleklipp fra ElevenLabs (planlagt)
 De første ElevenLabs-klippene ble laget med en engelsk stemme og hørtes danske ut. De er derfor tatt bort. Nye klipp **må lages med en norsk stemme** (se `CLAUDE.md` i rota):
 
@@ -45,6 +55,7 @@ Det fungerer på samme måte som de andre spillene: åpne adressen én gang med 
 - `js/audio.js`: lydeffekter (Web Audio), vuggevise og avspilling av tale
 - `js/game.js`: forside, dyreparken, stell og trykk/dra
 - `tools/test.js`: spiller gjennom alt på tre skjermstørrelser og sjekker offline (`node tools/test.js [mappe-for-skjermbilder]`)
+- `tools/make-voice-piper.js`: lager taleklippene med Piper (norsk stemme, rolig tempo)
 - `tools/make-icons.js`: lager app-ikonene
 
 Kjør lokalt: `python3 -m http.server` i rota av repoet, og åpne http://localhost:8000/dyrepasseren/.
