@@ -85,6 +85,16 @@ Har ikke enheten en norsk stemme, blir det stille. Den kan legges til slik:
 
 Lyden spilles også når iPhonen eller iPaden står på lydløs.
 
+### Taleklipp fra Piper (venter på gjennomlytting)
+Klippene kan lages gratis og uten nett med Piper og den norske stemmen «talesyntese» (`no_NO-talesyntese-medium`). Talen er gjort rolig for barn på 4–6 år:
+
+```sh
+pip install piper-tts        # og ffmpeg
+node tools/make-voice-piper.js --all          # LENGTH=1.4 som standard (rolig); LENGTH=1.25 er litt raskere
+```
+
+Stemmemodellen (63 MB) lastes ned til `~/.cache/piper` første gang og legges ikke i repoet. Lytt gjennom klippene, og legg dem deretter inn som beskrevet under.
+
 ### Taleklipp fra ElevenLabs (ikke laget ennå)
 Klippene **må lages med en norsk stemme**, aldri en engelsk stemme som blir bedt om å snakke norsk (se `CLAUDE.md` i rota). Skriptet bruker den norske stemmen Mia Starset med språket låst til norsk:
 
@@ -107,6 +117,7 @@ Det fungerer som de andre spillene: åpne adressen én gang med nett, og legg sp
 - `js/shop.js`: verkstedet
 - `js/explain.js`: «Hvordan virker det?»
 - `tools/test.js`: spiller gjennom alle oppdragene med ekte trykk og dra, og sjekker offline på fire skjermstørrelser (`node tools/test.js [mappe-for-skjermbilder]`)
+- `tools/make-voice-piper.js`: lager taleklippene med Piper (norsk stemme, rolig tempo)
 - `tools/make-icons.js`: lager app-ikonene
 
 Kjør lokalt: `python3 -m http.server` i rota av repoet, og åpne http://localhost:8000/togbyggeren/.
