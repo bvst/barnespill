@@ -78,6 +78,8 @@
     spin() { this.tone(900, 0.6, 'triangle', 0.18, 150); },
     jump() { this.tone(220, 0.5, 'triangle', 0.18, 700); this.noise(0.3, 0.12, 1800); },
     splash() { this.noise(0.6, 0.45, 700); this.tone(500, 0.4, 'sine', 0.12, 120); },
+    rustle() { this.noise(0.35, 0.25, 3200); },
+    snip() { this.tone(1800, 0.05, 'square', 0.08); this.tone(1500, 0.05, 'square', 0.08, null, 0.08); },
     click() { this.tone(660, 0.06, 'triangle', 0.15); },
     lap() { this.tone(660, 0.12, 'square', 0.15); this.tone(990, 0.2, 'square', 0.15, null, 0.12); },
     fanfare(good) {
