@@ -8,6 +8,7 @@ Hvert spill ligger i sin egen mappe og er en selvstendig webapp (PWA) med egen s
 |---|---|---|
 | 🏁 Dyreløpet | [`dyrelopet/`](dyrelopet/) | Løp som gepard, kanin, bjørn og pingvin. Bytt dyr underveis, samle ting og få ekstra fart. |
 | 🏎️ Rally Pals | [`rallypals/`](rallypals/) | Bilspill: velg sjåfør og kjøretøy, og kjør 8 baner som blir vanskeligere – med snarveier, tunnel under havet og hopp over vann. |
+| 🧩 Labyrinten | [`labyrint/`](labyrint/) | Finn veien gjennom en labyrint ved å tegne med fingeren. Visk ut, angre og velg mellom 5 vanskelighetsgrader. |
 
 `index.html` i rota er en forside med lenker til alle spillene.
 
