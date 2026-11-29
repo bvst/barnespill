@@ -1,7 +1,8 @@
 {
   "name": "Rally Pals",
   "short_name": "Rally Pals",
-  "description": "A racing game for kids. Works offline.",
+  "description": "Bilspill for barn. Virker uten nett.",
+  "lang": "no",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",

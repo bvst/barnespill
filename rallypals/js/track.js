@@ -202,7 +202,17 @@
       const n = Math.round(D / main.step);
       const le = (ls + n) % N;
       for (let k = 0; k <= n; k++) T.special[(ls + k) % N] = 3;
-      T.loops.push({ ls, le, n, R, D });
+      // shape of the loop in 3D (see render3d.js): forward g, up h, sideways q
+      const K = 1.9 * R, Q = (W + 30) / 1.56;
+      let Lc = 0, prev = null;
+      for (let i = 0; i <= 400; i++) {
+        const w = i / 400, a = Math.PI * 2 * w;
+        const pt = [D * w + K * Math.sin(a), R * (1 - Math.cos(a)), -Q * Math.sin(a)];
+        if (prev) Lc += Math.hypot(pt[0] - prev[0], pt[1] - prev[1], pt[2] - prev[2]);
+        prev = pt;
+      }
+      const o = s[ls];
+      T.loops.push({ ls, le, n, R, D, K, Q, Lc, ox: o.x, oy: o.y, dx: o.tx, dy: o.ty });
     }
     T.banks = [];
     for (const b of def.banks || []) {
@@ -219,6 +229,19 @@
       // the outside edge of the turn goes up, so the road faces the centre of the turn
       T.banks.push({ bs, be, n, angle: (b.angle || 75) * Math.PI / 180, sign: turn >= 0 ? -1 : 1 });
     }
+    // Loops: the 3D road is longer (Lc) than the 2D road under it (D). For a
+    // 2D position x (0..1 along the loop) this is how many 3D units one 2D
+    // unit is; the race slows the car by this much so it doesn't race round.
+    T.loopAt = function (car) {
+      for (const l of T.loops) {
+        if (((car.idx - l.ls + N) % N) > l.n) continue;
+        const x = RG.clamp(((car.x - l.ox) * l.dx + (car.y - l.oy) * l.dy) / l.D, 0, 1);
+        const ratio = l.Lc / l.D + (1 - l.Lc / l.D) * Math.cos(2 * Math.PI * x);
+        return { l, x, ratio };
+      }
+      return null;
+    };
+
     // bank angle at a sample (0 outside wall-rides), eased in and out
     T.bankAt = function (k) {
       for (const b of T.banks) {
@@ -321,7 +344,8 @@
         if (Math.hypot(q.x - m.x, q.y - m.y) > W / 2 + 46) break;
         k0++;
       }
-      const rows = [k0, k0 + 5];
+      // a short open stretch of sandy path first, so you can see where it goes
+      const rows = [k0 + 7, k0 + 12];
       for (const k of rows) {
         const q = sc.s[Math.min(sc.N - 1, k)];
         for (const f of [-0.36, 0, 0.36]) {
@@ -329,7 +353,8 @@
           T.hedges.push({ x: q.x - q.ty * lat, y: q.y + q.tx * lat, r: 34, sc: si });
         }
       }
-      const q = sc.s[Math.min(sc.N - 1, k0 + 3)];
+      sc.k0 = k0;
+      const q = sc.s[Math.min(sc.N - 1, k0 + 10)];
       for (let i = 0; i < 9; i++) {
         const lat = (lr() - 0.5) * sc.width * 0.9, fw = (lr() - 0.5) * 50;
         T.lobsterHomes.push({ x: q.x - q.ty * lat + q.tx * fw, y: q.y + q.tx * lat + q.ty * fw });

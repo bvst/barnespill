@@ -48,12 +48,8 @@ window.RG = window.RG || {};
     return 'rgb(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ')';
   };
 
-  RG.ordinal = function (n) {
-    if (n === 1) return '1st';
-    if (n === 2) return '2nd';
-    if (n === 3) return '3rd';
-    return n + 'th';
-  };
+  // Norwegian ordinals: 1., 2., 3. ...
+  RG.ordinal = function (n) { return n + '.'; };
 
   RG.formatTime = function (t) {
     if (t == null || !isFinite(t)) return '--:--.-';

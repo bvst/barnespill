@@ -274,11 +274,16 @@
 
       car.vx = ca * fwd - sa * lat;
       car.vy = sa * fwd + ca * lat;
-      // loops: never too slow to get round (nobody falls down)
-      if (this.T.special[car.idx] === 3 && fwd < 330) {
-        const add = 330 - fwd;
-        car.vx += ca * add; car.vy += sa * add; fwd = 330;
-      }
+      // loops: keep an even, calm speed all the way round (and never too slow
+      // to get over the top). The 3D loop is longer than the road under it, so
+      // the car moves slower here in 2D to look like a steady speed in 3D.
+      const lp = this.T.special[car.idx] === 3 ? this.T.loopAt(car) : null;
+      if (lp) {
+        if (!car.inLoop) { car.inLoop = true; car.loopV = RG.clamp(Math.abs(fwd), 360, 520); }
+        const want = car.loopV / lp.ratio;
+        const add = want - fwd;
+        car.vx += ca * add; car.vy += sa * add; fwd = want;
+      } else car.inLoop = false;
       car.x += car.vx * dt;
       car.y += car.vy * dt;
       car.speed = fwd;
@@ -490,7 +495,7 @@
       car.vx = car.vy = 0; car.speed = 0;
       if (car.isPlayer) {
         RG.audio.splash();
-        this.msg = { text: 'Splash!', t: 1.4 };
+        this.msg = { text: 'Plask!', t: 1.4 };
       }
     }
 
@@ -507,7 +512,7 @@
         car.maxLap = car.lap;
         if (car.isPlayer && !car.finished && car.lap > 1 && car.lap <= this.laps) {
           RG.audio.lap();
-          this.msg = { text: car.lap === this.laps ? 'Final lap!' : 'Lap ' + car.lap, t: 2 };
+          this.msg = { text: car.lap === this.laps ? 'Siste runde!' : 'Runde ' + car.lap, t: 2 };
         }
       }
       if (!car.finished && car.lap > this.laps) {
@@ -517,7 +522,7 @@
         if (car.isPlayer) {
           const place = this.finishOrder.length;
           RG.audio.fanfare(place <= 3);
-          this.msg = { text: 'FINISH!', t: 3.5, big: true };
+          this.msg = { text: 'MÅL!', t: 3.5, big: true };
           this.hint = null;
           this.confetti();
         }
@@ -547,26 +552,26 @@
     tutorial(dt) {
       const t = this.tut, p = this.player;
       const auto = this.opts.settings && this.opts.settings.autoGas;
-      if (this.state === 'countdown') { this.hint = { text: 'Get ready! Green GO drives. Red STOP brakes.', hl: null }; return; }
+      if (this.state === 'countdown') { this.hint = { text: 'Gjør deg klar! Grønn KJØR kjører. Rød STOPP bremser.', hl: null }; return; }
       if (p.finished) { this.hint = null; return; }
       if (t.stage === 0) {
         if (p.throttle > 0) t.gasTime += dt;
-        this.hint = auto ? { text: 'Your car drives by itself. You just steer!', hl: 'steer' }
-                         : { text: 'Hold the green GO button to drive!', hl: 'gas' };
+        this.hint = auto ? { text: 'Bilen kjører av seg selv. Du bare styrer!', hl: 'steer' }
+                         : { text: 'Hold inne den grønne KJØR-knappen!', hl: 'gas' };
         if (t.gasTime > 1 || (auto && this.time > 2.5)) t.stage = 1;
       } else if (t.stage === 1) {
         if (Math.abs(p.steer) > 0.5) t.steerTime += dt;
-        this.hint = { text: 'Use the arrow buttons to steer!', hl: 'steer' };
+        this.hint = { text: 'Trykk på pilene for å svinge!', hl: 'steer' };
         if (t.steerTime > 1.2) { t.stage = 2; t.t = 0; }
       } else if (t.stage === 2) {
         t.t += dt;
-        this.hint = { text: 'Super! Drive over the yellow arrows to zoom!', hl: null };
+        this.hint = { text: 'Supert! Kjør over de gule pilene, så går det fort!', hl: null };
         if (t.t > 4 || t.boosted) { t.stage = 3; t.t = 0; }
       } else {
         if (p.offroad && this.time - t.offShown > 9) { t.offShown = this.time; t.offT = 3; }
-        if (t.offT > 0) { t.offT -= dt; this.hint = { text: 'Stay on the road. Grass is slow!', hl: 'steer' }; return; }
+        if (t.offT > 0) { t.offT -= dt; this.hint = { text: 'Hold deg på veien. I gresset går det sakte!', hl: 'steer' }; return; }
         if (Math.abs(p.speed) < 25) t.stuckT += dt; else t.stuckT = 0;
-        if (t.stuckT > 2) { this.hint = { text: 'Stuck? Hold red STOP to back up.', hl: 'brake' }; return; }
+        if (t.stuckT > 2) { this.hint = { text: 'Står du fast? Hold inne røde STOPP for å rygge.', hl: 'brake' }; return; }
         this.hint = null;
       }
     }
@@ -873,8 +878,8 @@
         const q = sc.s[k];
         ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(Math.atan2(q.ty, q.tx) + Math.PI / 2);
         ctx.font = 'bold 26px ' + RG.FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(90,60,30,0.8)'; ctx.strokeText('SHORTCUT', 0, 0);
-        ctx.fillStyle = '#fff6d8'; ctx.fillText('SHORTCUT', 0, 0);
+        ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(90,60,30,0.8)'; ctx.strokeText('SNARVEI', 0, 0);
+        ctx.fillStyle = '#fff6d8'; ctx.fillText('SNARVEI', 0, 0);
         ctx.beginPath(); ctx.moveTo(0, -48); ctx.lineTo(-18, -24); ctx.lineTo(18, -24); ctx.closePath(); ctx.fill();
         ctx.restore();
       }
@@ -948,8 +953,8 @@
       this.outlined(ctx, RG.ordinal(p.place), x0, y0, 'bold ' + Math.round(40 * u) + 'px ' + F, p.place === 1 ? '#ffd23f' : '#fff');
       ctx.font = 'bold ' + Math.round(40 * u) + 'px ' + F;
       const pw = ctx.measureText(RG.ordinal(p.place)).width;
-      this.outlined(ctx, 'of ' + this.cars.length, x0 + pw + 6 * u, y0 + 6 * u, 'bold ' + Math.round(17 * u) + 'px ' + F, '#fff');
-      this.outlined(ctx, 'Lap ' + lapNow + '/' + this.laps, x0, y0 + 34 * u, 'bold ' + Math.round(20 * u) + 'px ' + F, '#fff');
+      this.outlined(ctx, 'av ' + this.cars.length, x0 + pw + 6 * u, y0 + 6 * u, 'bold ' + Math.round(17 * u) + 'px ' + F, '#fff');
+      this.outlined(ctx, 'Runde ' + lapNow + '/' + this.laps, x0, y0 + 34 * u, 'bold ' + Math.round(20 * u) + 'px ' + F, '#fff');
       this.outlined(ctx, RG.formatTime(p.finished ? p.finishTime : this.time), x0, y0 + 58 * u, 'bold ' + Math.round(16 * u) + 'px ' + F, '#fff');
 
       this.drawMinimap(ctx, w, h, u, safe);
@@ -964,7 +969,7 @@
           this.outlined(ctx, String(n), w / 2, h * 0.38, 'bold ' + Math.round(110 * u * sc) + 'px ' + F, ['#4fb83f', '#ffd23f', '#ff4d4d'][n - 1] || '#fff', 10);
         }
       } else if (this.goTimer > 0) {
-        this.outlined(ctx, 'GO!', w / 2, h * 0.38, 'bold ' + Math.round(120 * u) + 'px ' + F, '#4fb83f', 10);
+        this.outlined(ctx, 'KJØR!', w / 2, h * 0.38, 'bold ' + Math.round(120 * u) + 'px ' + F, '#4fb83f', 10);
       }
       if (this.msg) {
         const big = this.msg.big;
@@ -972,7 +977,7 @@
       }
       if (this.wrongT > 0.7) {
         const blink = Math.floor(performance.now() / 300) % 2;
-        if (blink) this.outlined(ctx, 'Wrong way! Turn around', w / 2, h * 0.45, 'bold ' + Math.round(34 * u) + 'px ' + F, '#ff4d4d', 7);
+        if (blink) this.outlined(ctx, 'Feil vei! Snu!', w / 2, h * 0.45, 'bold ' + Math.round(34 * u) + 'px ' + F, '#ff4d4d', 7);
       }
 
       // tutorial hint bubble
@@ -1063,8 +1068,8 @@
       const auto = this.opts.settings && this.opts.settings.autoGas;
       btn(L.left, '#2b7de9', st.left, hl === 'steer', arrow(-1));
       btn(L.right, '#2b7de9', st.right, hl === 'steer', arrow(1));
-      btn(L.brake, '#e8423f', st.brake, hl === 'brake', none, 'STOP');
-      btn(L.gas, '#3bb34a', st.gas || (auto && !st.brake && this.state === 'racing'), hl === 'gas', none, 'GO');
+      btn(L.brake, '#e8423f', st.brake, hl === 'brake', none, 'STOPP');
+      btn(L.gas, '#3bb34a', st.gas || (auto && !st.brake && this.state === 'racing'), hl === 'gas', none, 'KJØR');
     }
   }
 
