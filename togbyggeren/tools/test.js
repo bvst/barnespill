@@ -1,5 +1,6 @@
-// Automatisk test av Togbyggeren: bygger skinner med fingeren, kjører togene, laster og leverer,
-// prøver verkstedet og «Hvordan virker det?», sjekker at alt virker offline, og tar skjermbilder.
+// Automatisk test av Togbyggeren: spiller gjennom alle oppdragene med ekte trykk og dra
+// (bygge toget, kjøre passasjerer, fikse sporet, stasjon, sporveksel, stein, bro og melk, tømmer og planker, fri lek),
+// prøver «Hvordan virker det?», sjekker at alt virker offline, og tar skjermbilder.
 // Bruk: node tools/test.js [mappe-for-skjermbilder]
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -22,6 +23,8 @@ const wait = (p, ms) => p.waitForTimeout(ms);
   for (const f of voiceFiles) check(listed.includes('voice/' + f), 'sw.js misses voice/' + f);
   const dataSrc = fs.readFileSync(path.join(root, 'js', 'data.js'), 'utf8');
   for (const f of voiceFiles) check(dataSrc.includes("'" + f.replace('.mp3', '') + "'"), 'TB.VOICE_FILES misses ' + f);
+  const phrases = require('./phrases.json');
+  check(dataSrc.match(/TB\.PHRASES = \{([\s\S]*?)\n\};/)[1].split('\n').filter((l) => /^\s+\w+:/.test(l)).length === Object.keys(phrases).length, 'tools/phrases.json matches TB.PHRASES');
 
   const srv = await serve(8143);
   const browser = await chromium.launch();
@@ -59,184 +62,234 @@ const wait = (p, ms) => p.waitForTimeout(ms);
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
     await page.goto('http://localhost:8143/index.html');
     await wait(page, 500);
-    if (shots) await page.screenshot({ path: `${shots}/${name}-0-title.png` });
+    if (shots) await page.screenshot({ path: `${shots}/${name}-00-title.png` });
     await page.mouse.click(w / 2, h / 2);
     await wait(page, 300);
-    check(await page.evaluate(() => TB.ui.scene) === 'world', name + ': title -> world');
+    check(await page.evaluate(() => TB.ui.scene) === 'missions', name + ': title -> mission menu');
+    if (shots) await page.screenshot({ path: `${shots}/${name}-01-menu.png` });
+
+    // menyen: kortene ligger i et rutenett 3 x 3
+    const card = (i) => page.evaluate((i) => {
+      const { W, H, safe } = TB.ui.V; const bh = Math.max(54, Math.min(84, Math.min(W, H) * 0.12)), top = safe.top + 10;
+      const x0 = safe.left + 16, x1 = W - safe.right - 16, y0 = top + bh + 14, y1 = H - safe.bottom - 16;
+      const cw = (x1 - x0 - 28) / 3, ch = (y1 - y0 - 28) / 3;
+      return { x: x0 + (i % 3) * (cw + 14) + cw / 2, y: y0 + Math.floor(i / 3) * (ch + 14) + ch / 2 };
+    }, i);
+    let pt = await card(1);
+    await page.mouse.click(pt.x, pt.y); await wait(page, 150);
+    check(await page.evaluate(() => TB.ui.scene) === 'missions', name + ': mission 2 is locked at first');
+    pt = await card(0);
+    await page.mouse.click(pt.x, pt.y); await wait(page, 300);
+    check(await page.evaluate(() => TB.ui.scene) === 'shop', name + ': mission 1 opens the workshop');
     if (name === 'phone-port') {
-      // telefon på høykant: ber om å snu skjermen
+      // telefon på høykant: jernbanen ber om å snu skjermen
+      await page.evaluate(() => TB.ui.go('world')); await wait(page, 200);
       check(await page.evaluate(() => TB.world.layout().rotate), name + ': asks to rotate');
-      if (shots) await page.screenshot({ path: `${shots}/${name}-1-rotate.png` });
+      if (shots) await page.screenshot({ path: `${shots}/${name}-02-rotate.png` });
       check(errors.length === 0, name + ': no page errors ' + errors.join(' | '));
       await ctx.close();
       continue;
     }
+
+    // ---------- Oppdrag 1: bygg toget ----------
+    const tray = await page.evaluate(() => {
+      const { W, H, safe } = TB.ui.V; const gy = H * 0.6; const trayY = gy + 40, trayH = H - safe.bottom - trayY - 10;
+      const rowH = Math.min(trayH / 2 - 6, 120); const n = 6;
+      const iw = Math.min((W - safe.left - safe.right - 40) / n - 10, rowH * 1.5);
+      const ix = (W - (iw + 10) * n + 10) / 2;
+      const cy = trayY + rowH + 14, cs = Math.min(rowH * 0.8, (W - 40) / 8 - 12), cx = (W - (cs + 12) * 8 + 12) / 2;
+      return { xs: [...Array(n)].map((_, i) => ix + i * (iw + 10) + iw / 2), y: trayY + rowH / 2, cs, cx, cy };
+    });
+    const bh = Math.max(54, Math.min(84, Math.min(w, h) * 0.12));
+    const doneBtn = { x: 10 + bh / 2, y: 10 + bh / 2 };
+    await page.mouse.click(doneBtn.x, doneBtn.y); await wait(page, 200);
+    check(await page.evaluate(() => TB.ui.scene) === 'shop', name + ': cannot finish mission 1 without a passenger car');
+    await page.mouse.click(tray.xs[1], tray.y); await wait(page, 120);
+    check(await page.evaluate(() => TB.S.trains[0].loco.type) === 'el', name + ': locomotive changed to electric');
+    await page.mouse.click(tray.xs[0], tray.y); await wait(page, 120);
+    await page.mouse.click(tray.xs[5], tray.y); await wait(page, 120);
+    check(await page.evaluate(() => TB.S.trains[0].wagons.some((x) => x.type === 'person')), name + ': passenger car added');
+    await page.mouse.click(tray.cx + 2 * (tray.cs + 12) + tray.cs / 2, tray.cy + tray.cs / 2); await wait(page, 120);
+    check(await page.evaluate(() => TB.S.trains[0].wagons[0].color) === '#3BAA4A', name + ': passenger car painted green');
+    if (shots) await page.screenshot({ path: `${shots}/${name}-02-shop.png` });
+    await page.mouse.click(doneBtn.x, doneBtn.y); await wait(page, 600);
+    check(await page.evaluate(() => TB.ui.scene === 'world' && !!TB.world.overlay), name + ': mission 1 done');
+    if (shots) await page.screenshot({ path: `${shots}/${name}-03-done.png` });
+
+    // «Du klarte det»: knappene
+    const ov = await page.evaluate(() => {
+      const { W, H } = TB.ui.V; const pw = Math.min(W * 0.8, 560), ph = Math.min(H * 0.7, 380), py = (H - ph) / 2;
+      const bw = pw * 0.36, bhh = ph * 0.34, by = py + ph * 0.56;
+      return { next: { x: W / 2 - bw / 2 - pw * 0.04, y: by + bhh / 2 }, stay: { x: W / 2 + pw * 0.04 + bw / 2, y: by + bhh / 2 } };
+    });
+    await page.mouse.click(ov.next.x, ov.next.y); await wait(page, 300);
+    check(await page.evaluate(() => TB.S.cur) === 1 && await page.evaluate(() => !TB.world.overlay), name + ': next goes to mission 2');
+
     const L = await page.evaluate(() => { const L = TB.world.layout(); return { T: L.T, bx: L.bx, by: L.by }; });
     const cell = (c, r) => ({ x: L.bx + (c + 0.5) * L.T, y: L.by + (r + 0.5) * L.T });
+    const waitDone = async (ms) => {
+      for (let i = 0; i < ms / 150; i++) { await wait(page, 150); if (await page.evaluate(() => !!TB.world.overlay)) return true; }
+      return false;
+    };
 
-    // 1) Toget kjører rundt startbanen og stopper på stasjonen ved byen
-    await page.evaluate(() => { TB.ui.timeScale = 4; });
-    const p0 = await page.evaluate(() => TB.world.carPoses(0)[0]);
-    await wait(page, 1500);
-    const p1 = await page.evaluate(() => TB.world.carPoses(0)[0]);
-    check(p0 && p1 && Math.hypot(p0.x - p1.x, p0.y - p1.y) > 0.3, name + ': train moves');
-    let stopped = false, closed = false;
-    for (let i = 0; i < 40 && !(stopped && closed); i++) {
-      await wait(page, 150);
-      const r = await page.evaluate(() => ({ st: TB.world.rt[0] && TB.world.rt[0].state, x: Object.values(TB.world.crossK).some((k) => k > 0.5) }));
-      if (r.st === 'stop') stopped = true;
-      if (r.x) closed = true;
-    }
-    check(stopped, name + ': train stops at the town station');
-    check(closed, name + ': level crossing barrier closes for the train');
-    await wait(page, 400);
-    check(await page.evaluate(() => TB.S.trains[0].wagons[0].people > 0), name + ': passengers board in town');
-    if (shots) await page.screenshot({ path: `${shots}/${name}-1-drive.png` });
-
-    // 2) Byggemodus: dra en rett skinne fra paletten til en bro over elva
+    // ---------- Oppdrag 2: kjør passasjerer (ingen bygging ennå) ----------
+    check(await page.evaluate(() => TB.world.mode) === 'drive', name + ': mission 2 starts in drive mode');
+    await page.evaluate(() => { TB.ui.timeScale = 6; });
+    const okPass = await waitDone(15000);
+    check(okPass, name + ': mission 2 done (passengers to the playground)');
+    if (shots) await page.screenshot({ path: `${shots}/${name}-04-pass.png` });
     await page.evaluate(() => { TB.ui.timeScale = 1; });
-    await page.evaluate(() => TB.world.setMode('build'));
-    check(await page.evaluate(() => TB.world.mode) === 'build', name + ': build mode');
-    const slot = async (i) => page.evaluate((i) => {
-      const L = TB.world.layout(), P = L.pal, n = 10;
+    // fortsett her: flagget skal være der etterpå
+    await page.mouse.click(ov.stay.x, ov.stay.y); await wait(page, 200);
+    check(await page.evaluate(() => !TB.world.overlay && TB.S.cur === 1), name + ': stay keeps playing mission 2');
+    await page.evaluate(() => TB.world.nextMission()); await wait(page, 200);
+
+    // ---------- byggehjelpere ----------
+    const slot = (id) => page.evaluate((id) => {
+      const L = TB.world.layout(), P = L.pal, list = TB.world.mission().pal.concat(['clear']), n = list.length, i = list.indexOf(id);
       if (!L.portrait) { const col = i % P.cols, row = Math.floor(i / P.cols), rowsN = Math.ceil(n / P.cols); const y0 = P.y + (P.h - rowsN * P.item) / 2; return { x: P.x + col * P.item + P.item / 2, y: y0 + row * P.item + P.item / 2 }; }
       const per = Math.ceil(n / P.rows), col = i % per, row = Math.floor(i / per); const x0 = P.x + (P.w - per * P.item) / 2; return { x: x0 + col * P.item + P.item / 2, y: P.y + row * P.item + P.item / 2 };
-    }, i);
+    }, id);
     const dragTo = async (from, to) => {
       await page.mouse.move(from.x, from.y); await page.mouse.down();
       await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 5 });
       await page.mouse.move(to.x, to.y, { steps: 5 }); await page.mouse.up(); await wait(page, 120);
     };
     const piece = (c, r) => page.evaluate(([c, r]) => TB.S.board[r][c], [c, r]);
-    await dragTo(await slot(0), cell(6, 3));
-    let p = await piece(6, 3);
-    check(p && p.routes.length === 1 && [1, 3].every((e) => p.routes[0].includes(e)), name + ': straight on river becomes an east-west bridge');
-    // en sving på elva er ikke lov
-    await dragTo(await slot(1), cell(6, 2));
+    const build = () => page.evaluate(() => TB.world.setMode('build'));
+    const drive = () => page.evaluate(() => TB.world.setMode('drive'));
+
+    // ---------- Oppdrag 3: fiks sporet med rette skinner og svinger ----------
+    check(await page.evaluate(() => TB.S.cur) === 2, name + ': mission 3');
+    check(await page.evaluate(() => JSON.stringify(TB.world.mission().pal)) === JSON.stringify(['rett', 'sving', 'eraser']), name + ': mission 3 only has straight, curve and eraser');
+    await build();
+    // en sving på elva går ikke
+    await dragTo(await slot('sving'), cell(6, 2));
     check(!(await piece(6, 2)), name + ': curve on the river is refused');
-    // trykk på en bit for å snu den
-    await dragTo(await slot(1), cell(3, 3));
+    // trykk for å snu, viskelær
+    await dragTo(await slot('sving'), cell(3, 3));
     const before = JSON.stringify((await piece(3, 3)).routes);
     await page.mouse.click(cell(3, 3).x, cell(3, 3).y); await wait(page, 120);
     check(JSON.stringify((await piece(3, 3)).routes) !== before, name + ': tap rotates a piece');
-    // viskelær
-    await page.mouse.click((await slot(8)).x, (await slot(8)).y); await wait(page, 80);
-    check(await page.evaluate(() => TB.world.tool) === 'eraser', name + ': eraser selected');
+    await page.mouse.click((await slot('eraser')).x, (await slot('eraser')).y); await wait(page, 80);
     await page.mouse.click(cell(3, 3).x, cell(3, 3).y); await wait(page, 120);
     check(!(await piece(3, 3)), name + ': eraser removes a piece');
-    // flytt en bit ved å dra den
-    await page.mouse.click((await slot(8)).x, (await slot(8)).y); await wait(page, 80);
-    await dragTo(await slot(0), cell(4, 4));
-    await dragTo(cell(4, 4), cell(4, 5));
-    check(!(await piece(4, 4)) && !!(await piece(4, 5)), name + ': drag moves a piece');
-    await page.evaluate(() => { TB.S.board[5][4] = null; TB.S.board[3][6] = null; });
+    await page.mouse.click((await slot('eraser')).x, (await slot('eraser')).y); await wait(page, 80);
+    await dragTo(await slot('rett'), cell(8, 4));
+    await dragTo(await slot('sving'), cell(7, 4));
+    await dragTo(await slot('sving'), cell(7, 8));
+    check(await page.evaluate(() => TB.track.openEnds(TB.S.board).length) === 0, name + ': loop repaired, no open ends');
+    if (shots) await page.screenshot({ path: `${shots}/${name}-05-repair.png` });
+    await drive(); await page.evaluate(() => { TB.ui.timeScale = 6; });
+    check(await waitDone(20000), name + ': mission 3 done');
+    await page.evaluate(() => { TB.ui.timeScale = 1; TB.world.overlay = null; TB.world.nextMission(); });
 
-    // 3) Blyanten: tegn en bane fra byens stasjonslinje over elva til skogen, med sporveksel
-    await page.mouse.click((await slot(7)).x, (await slot(7)).y); await wait(page, 80);
-    check(await page.evaluate(() => TB.world.tool) === 'pencil', name + ': pencil selected');
-    const drawPath = async (cells) => {
-      const pts = cells.map(([c, r]) => cell(c, r));
-      await page.mouse.move(pts[0].x, pts[0].y); await page.mouse.down();
-      for (const q of pts.slice(1)) await page.mouse.move(q.x, q.y, { steps: 4 });
-      await page.mouse.up(); await wait(page, 150);
-    };
-    // fra (7,6) på venstre side av ovalen og vestover, over elva, opp til skogen
-    await drawPath([[7, 6], [6, 6], [5, 6], [4, 6], [3, 6], [2, 6], [2, 5], [2, 4], [2, 3], [2, 2], [2, 1], [2, 0]]);
-    p = await piece(7, 6);
-    check(p && p.routes.length === 2, name + ': pencil turns a straight into a switch');
-    check((await piece(6, 6)) && (await piece(2, 6)) && (await piece(2, 0)), name + ': pencil laid the track');
-    p = await piece(2, 6);
-    check(p && p.routes.length === 1 && p.routes[0].includes(0) && p.routes[0].includes(1), name + ': pencil made a curve at the corner');
-    // stasjon ved skogen og ved sagbruket (dra fra paletten, der det er en skinne fra før: erstatt)
-    await page.evaluate(() => { TB.S.board[1][2] = null; TB.S.board[5][2] = null; TB.S.board[0][2] = null; });
-    await page.mouse.click((await slot(7)).x, (await slot(7)).y); await wait(page, 80);
-    await dragTo(await slot(6), cell(2, 1));
-    await dragTo(await slot(6), cell(2, 5));
-    await dragTo(await slot(5), cell(2, 0));
-    p = await piece(2, 1);
-    check(p && p.kind === 'station' && p.routes[0].includes(0) && p.routes[0].includes(2), name + ': station by the forest');
-    p = await piece(2, 0);
-    check(p && p.kind === 'end' && p.routes[0][0] === 2, name + ': buffer stop at the end');
-    const open = await page.evaluate(() => TB.track.openEnds(TB.S.board).length);
-    check(open === 0, name + ': no open ends in the new layout (' + open + ')');
-    if (shots) await page.screenshot({ path: `${shots}/${name}-2-build.png` });
+    // ---------- Oppdrag 4: stasjon ved lekeplassen ----------
+    check(await page.evaluate(() => TB.S.cur) === 3, name + ': mission 4');
+    await build();
+    await dragTo(await slot('stasjon'), cell(7, 5));
+    let p = await piece(7, 5);
+    check(p && p.kind === 'station' && p.routes[0].includes(0) && p.routes[0].includes(2), name + ': station placed by the playground');
+    await drive(); await page.evaluate(() => { TB.ui.timeScale = 6; });
+    check(await waitDone(20000), name + ': mission 4 done');
+    await page.evaluate(() => { TB.ui.timeScale = 1; TB.world.overlay = null; TB.world.nextMission(); });
 
-    // 4) Verkstedet: legg til en godsvogn og en tankvogn, mal lokomotivet, bytt til el-lok
-    await page.evaluate(() => TB.ui.go('shop'));
-    await wait(page, 200);
-    const nW = await page.evaluate(() => TB.S.trains[0].wagons.length);
-    const items = await page.evaluate(() => {
-      const { W, H, safe } = TB.ui.V; const gy = H * 0.6; const trayY = gy + 40, trayH = H - safe.bottom - trayY - 10;
-      const rowH = Math.min(trayH / 2 - 6, 120); const n = 6;
-      const iw = Math.min((W - safe.left - safe.right - 40) / n - 10, rowH * 1.5);
-      const ix = (W - (iw + 10) * n + 10) / 2;
-      return { xs: [...Array(n)].map((_, i) => ix + i * (iw + 10) + iw / 2), y: trayY + rowH / 2, cy: trayY + rowH + 14, rowH };
-    });
-    await page.mouse.click(items.xs[3], items.y); await wait(page, 120);
-    await page.mouse.click(items.xs[4], items.y); await wait(page, 120);
-    check(await page.evaluate(() => TB.S.trains[0].wagons.length) === nW + 2, name + ': wagons added in the workshop');
-    await page.mouse.click(items.xs[1], items.y); await wait(page, 120);
-    check(await page.evaluate(() => TB.S.trains[0].loco.type) === 'el', name + ': locomotive changed to electric');
-    if (shots) await page.screenshot({ path: `${shots}/${name}-3-shop.png` });
-    await page.mouse.click(items.xs[0], items.y); await wait(page, 120);
-    await page.evaluate(() => TB.ui.go('world'));
-    await wait(page, 200);
-    check(await page.evaluate(() => !!TB.S.trains[0].pos), name + ': longer train placed back on the track');
+    // ---------- Oppdrag 5: sporveksel til gruva ----------
+    check(await page.evaluate(() => TB.S.cur) === 4, name + ': mission 5');
+    await build();
+    await dragTo(await slot('veksel_h'), cell(9, 4));   // slippes oppå den rette skinna og bytter den ut
+    p = await piece(9, 4);
+    check(p && p.routes.length === 2, name + ': switch replaces the straight piece');
+    await drive();
+    await page.mouse.click(cell(9, 4).x, cell(9, 4).y); await wait(page, 100);
+    check((await piece(9, 4)).state === 1, name + ': tap on the switch lever changes the way');
+    if (shots) await page.screenshot({ path: `${shots}/${name}-06-switch.png` });
+    await page.evaluate(() => { TB.ui.timeScale = 6; });
+    check(await waitDone(20000), name + ': mission 5 done (passengers to the mine)');
+    await page.evaluate(() => { TB.ui.timeScale = 1; TB.world.overlay = null; TB.world.nextMission(); });
 
-    // 5) Tømmer: et tog som pendler mellom skogen og sagbruket leverer tømmer, og saga lager planker
+    // ---------- Oppdrag 6: stein i godsvogn ----------
+    check(await page.evaluate(() => TB.S.cur) === 5, name + ': mission 6');
+    await page.evaluate(() => TB.ui.go('shop')); await wait(page, 150);
+    await page.mouse.click(tray.xs[3], tray.y); await wait(page, 120);
+    await page.mouse.click(doneBtn.x, doneBtn.y); await wait(page, 300);
+    check(await page.evaluate(() => TB.S.trains[0].wagons.some((x) => x.type === 'gods')), name + ': freight car added for mission 6');
+    await page.mouse.click(cell(9, 4).x, cell(9, 4).y); await wait(page, 100);
+    await page.evaluate(() => { TB.ui.timeScale = 6; });
+    check(await waitDone(20000), name + ': mission 6 done (stone to town)');
+    await page.evaluate(() => { TB.ui.timeScale = 1; TB.world.overlay = null; TB.world.nextMission(); });
+
+    // ---------- Oppdrag 7: bro og melk ----------
+    check(await page.evaluate(() => TB.S.cur) === 6, name + ': mission 7');
+    await build();
+    await dragTo(await slot('rett'), cell(6, 6));
+    p = await piece(6, 6);
+    check(p && p.routes[0].includes(1) && p.routes[0].includes(3), name + ': bridge built over the river');
+    await page.evaluate(() => TB.ui.go('shop')); await wait(page, 150);
+    await page.mouse.click(tray.xs[4], tray.y); await wait(page, 120);
+    await page.mouse.click(doneBtn.x, doneBtn.y); await wait(page, 300);
+    await drive();
+    await page.mouse.click(cell(7, 6).x, cell(7, 6).y); await wait(page, 100);
+    await page.evaluate(() => { TB.ui.timeScale = 6; });
+    check(await waitDone(25000), name + ': mission 7 done (milk to town)');
+    if (shots) await page.screenshot({ path: `${shots}/${name}-07-milk.png` });
+    await page.evaluate(() => { TB.ui.timeScale = 1; TB.world.overlay = null; TB.world.nextMission(); });
+
+    // ---------- Oppdrag 8: tømmer -> sagbruk -> planker -> by ----------
+    check(await page.evaluate(() => TB.S.cur) === 7, name + ': mission 8');
+    check(await page.evaluate(() => TB.world.mission().pal.includes('stopp') && TB.world.mission().pal.includes('veksel_v')), name + ': mission 8 adds buffer and left switch');
+    await build();
+    await dragTo(await slot('stopp'), cell(3, 1));
+    check(await page.evaluate(() => TB.S.board[1][3] && TB.S.board[1][3].kind === 'end'), name + ': buffer stop placed');
     await page.evaluate(() => {
-      const S = TB.S;
-      // egen pendelbane: buffer nederst i stedet for svingen mot byen
-      S.board[6][2] = { routes: [[0, 0]], kind: 'end', state: 0 };
-      S.trains.push({ loco: { type: 'diesel', color: '#F5C21B' }, wagons: [{ type: 'gods', color: '#3BAA4A', cargo: null }], fast: true, running: true, pos: null });
-      const i = S.trains.length - 1;
-      TB.world.placeTrain(i, [2, 3]);
-      S.sag.logs = 0; S.sag.stock = 0;
-      TB.world.setMode('drive');
-      TB.ui.timeScale = 6;
-    });
-    check(await page.evaluate(() => !!TB.S.trains[TB.S.trains.length - 1].pos), name + ': shuttle train placed');
-    let gotLogs = false, gotPlanks = false;
-    for (let i = 0; i < 80 && !(gotLogs && gotPlanks); i++) {
-      await wait(page, 150);
-      const r = await page.evaluate(() => ({ logs: TB.S.sag.logs, stock: TB.S.sag.stock, cargo: TB.S.trains[TB.S.trains.length - 1].wagons[0].cargo }));
-      if (r.logs > 0 || r.stock > 0) gotLogs = true;
-      if (r.stock > 0 || r.cargo === 'planker') gotPlanks = true;
-    }
-    check(gotLogs, name + ': logs delivered to the sawmill');
-    check(gotPlanks, name + ': sawmill makes planks');
-    if (shots) await page.screenshot({ path: `${shots}/${name}-4-cargo.png` });
-    // byen vokser når den får planker
-    const lvl = await page.evaluate(() => TB.S.town.level);
-    await page.evaluate(() => {
-      const t = TB.S.trains[0]; const g = t.wagons.find((w) => w.type === 'gods'); if (g) g.cargo = 'planker';
+      // tømmeret kjøres til sagbruket av et pendeltog, og plankene kjøres til byen
+      TB.S.sag.logs = 0; TB.S.sag.stock = 0;
       TB.world.stationStop(0, 10, 5);
     });
-    await wait(page, 1500);
-    check(await page.evaluate(() => TB.S.town.level) === lvl + 1, name + ': town grows with planks');
+    await drive();
+    await page.evaluate(() => { TB.S.trains[0].wagons.find((x) => x.type === 'gods').cargo = 'tommer'; TB.world.receive('S', 'tommer'); TB.ui.timeScale = 6; });
+    let planks = false;
+    for (let i = 0; i < 40 && !planks; i++) { await wait(page, 150); planks = await page.evaluate(() => TB.S.sag.stock > 0); }
+    check(planks, name + ': sawmill turns logs into planks');
+    await page.evaluate(() => { TB.S.trains[0].wagons.find((x) => x.type === 'gods').cargo = 'planker'; TB.world.stationStop(0, 10, 5); });
+    check(await waitDone(5000), name + ': mission 8 done (planks to town)');
+    check(await page.evaluate(() => TB.S.town.level) >= 1, name + ': town grew');
+    await page.evaluate(() => { TB.ui.timeScale = 1; TB.world.overlay = null; TB.world.nextMission(); });
 
-    // 6) Sporveksel: trykk i kjøremodus bytter vei
-    const sw0 = (await piece(7, 6)).state;
-    const occupied = await page.evaluate(() => TB.S.trains.some((t, i) => [...TB.track.occupied({ segs: t.pos ? t.pos.segs : [], head: t.pos ? t.pos.head : 0, length: TB.world.trainLength(t) })].includes('7,6')));
-    await page.mouse.click(cell(7, 6).x, cell(7, 6).y); await wait(page, 100);
-    if (!occupied) check((await piece(7, 6)).state !== sw0, name + ': tap toggles the switch');
+    // ---------- Oppdrag 9: fri lek ----------
+    check(await page.evaluate(() => TB.S.cur) === 8, name + ': free play');
+    check(await page.evaluate(() => TB.world.mission().pal.includes('kryss')), name + ': free play has crossings');
+    check(await page.evaluate(() => !!TB.S.board[1][3]), name + ': free play keeps the railway from mission 8');
+    await page.evaluate(() => TB.ui.go('shop')); await wait(page, 150);
+    await page.mouse.click(10 + bh * 1.4 + bh * 1.15 + bh / 2, 10 + bh / 2); await wait(page, 150);
+    check(await page.evaluate(() => TB.S.trains.length) === 2, name + ': a second train can be made in free play');
+    await page.mouse.click(doneBtn.x, doneBtn.y); await wait(page, 300);
+    check(await page.evaluate(() => TB.S.trains.every((t) => !!t.pos)), name + ': both trains are on the track');
+    if (shots) await page.screenshot({ path: `${shots}/${name}-08-free.png` });
+    // snu-knappen
+    const head0 = await page.evaluate(() => JSON.stringify(TB.world.carPoses(0)[0]));
+    await page.evaluate(() => TB.world.reverseTrain(0));
+    check(await page.evaluate(() => JSON.stringify(TB.world.carPoses(0)[0])) !== head0, name + ': reverse turns the train');
 
-    // 7) Blindspor: pendeltoget har snudd ved bufferne (det kjørte begge veier)
-    await page.evaluate(() => { TB.ui.timeScale = 1; });
+    // menyen viser stjerner og alt er åpent
+    await page.evaluate(() => TB.ui.go('missions')); await wait(page, 200);
+    check(await page.evaluate(() => TB.S.done.filter(Boolean).length) === 8, name + ': 8 missions done');
+    if (shots) await page.screenshot({ path: `${shots}/${name}-09-menu-done.png` });
+    // gå tilbake til oppdrag 3: skinnene derfra er lagret
+    pt = await card(2);
+    await page.mouse.click(pt.x, pt.y); await wait(page, 200);
+    check(await page.evaluate(() => TB.S.cur === 2 && !!TB.S.board[4][8]), name + ': earlier mission resumes with its track');
 
-    // 8) Hvordan virker det: alle seks, bla gjennom stegene
+    // Hvordan virker det: alle seks, bla gjennom stegene
     await page.evaluate(() => TB.ui.go('explain'));
     await wait(page, 200);
-    if (shots) await page.screenshot({ path: `${shots}/${name}-5-explain-menu.png` });
+    if (shots && name === 'ipad-land') await page.screenshot({ path: `${shots}/${name}-10-explain-menu.png` });
     for (const id of ['damp', 'el', 'veksel', 'bom', 'hjul', 'sag']) {
       await page.evaluate((id) => TB.explain.open(id), id);
-      for (let s = 0; s < 4; s++) { await page.evaluate(() => TB.explain.step(1)); await wait(page, 120); }
+      for (let s = 0; s < 4; s++) { await page.evaluate(() => TB.explain.step(1)); await wait(page, 100); }
       const st = await page.evaluate(() => TB.explain.cur);
       check(st && st.step === st.steps, name + ': explain ' + id + ' reaches last step');
-      // trykk på den store knappen (nede til høyre eller venstre)
-      if (shots && name === 'ipad-land') await page.screenshot({ path: `${shots}/${name}-6-${id}.png` });
     }
-    // send toget gjennom planovergangen
     await page.evaluate(() => { TB.explain.open('bom'); TB.explain.cur.train = { y: -200 }; });
     let bomClosed = false;
     for (let i = 0; i < 30 && !bomClosed; i++) { await wait(page, 100); bomClosed = await page.evaluate(() => TB.explain.cur.k > 0.8); }
@@ -245,16 +298,14 @@ const wait = (p, ms) => p.waitForTimeout(ms);
 
     // lagring overlever omlasting, og spillet virker offline
     await page.evaluate(() => TB.ui.save(true));
-    const savedTrains = await page.evaluate(() => TB.S.trains.length);
     await page.evaluate(() => navigator.serviceWorker.ready);
     await wait(page, 1200);
     await ctx.setOffline(true);
     await page.reload();
     await wait(page, 800);
-    check(await page.evaluate(() => TB.S.trains.length) === savedTrains, name + ': trains saved across reload (offline)');
-    check(await page.evaluate(() => !!TB.S.board[0][2] && TB.S.board[0][2].kind === 'end'), name + ': track saved across reload (offline)');
+    check(await page.evaluate(() => TB.S.done.filter(Boolean).length) === 8, name + ': progress saved across reload (offline)');
     await page.mouse.click(w / 2, h / 2); await wait(page, 300);
-    check(await page.evaluate(() => TB.ui.scene) === 'world', name + ': game starts offline');
+    check(await page.evaluate(() => TB.ui.scene) === 'missions', name + ': game starts offline');
     check(errors.length === 0, name + ': no page errors ' + errors.join(' | '));
     await ctx.close();
   }

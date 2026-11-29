@@ -5,14 +5,14 @@ window.TB = window.TB || {};
 // Kartet er 14 x 9 ruter.
 //  .  gress        ~  elv (bare rette broer)    ^  fjell (tunnel)
 //  =  vei (skinner rett over veien blir planovergang)   w  veibro over elva (kan ikke bygges på)
-//  Bokstaver er bygninger: F skogen, G gården, M gruva, S sagbruket, T byen.
+//  Bokstaver er bygninger: F skogen, G gården, M gruva, S sagbruket, T byen, P lekeplassen.
 TB.MAP = [
   'FF....~...^^^^',
   'FF..GG~...^^^^',
   '....GG~...^^^^',
   '......~...MM..',
   '......~.......',
-  'SS....~....TTT',
+  'SS....~.PP.TTT',
   'SS....~....TTT',
   '======w====TTT',
   '......~.......'
@@ -38,7 +38,8 @@ TB.BUILDINGS = {
   G: { id: 'gard', name: 'Gården', gives: 'melk', say: 'info_gard' },
   M: { id: 'gruve', name: 'Gruva', gives: 'stein', say: 'info_gruve' },
   S: { id: 'sag', name: 'Sagbruket', takes: ['tommer'], gives: 'planker', makes: true, say: 'info_sag' },
-  T: { id: 'by', name: 'Byen', takes: ['planker', 'stein', 'melk'], people: true, say: 'info_by' }
+  T: { id: 'by', name: 'Byen', takes: ['planker', 'stein', 'melk'], people: true, say: 'info_by' },
+  P: { id: 'lek', name: 'Lekeplassen', say: 'info_lek' }
 };
 
 // Last og hvilken vogn den må fraktes i.
@@ -59,6 +60,20 @@ TB.WAGONS = [
   { id: 'tank', say: 'wagon_tank' },
   { id: 'person', say: 'wagon_person' }
 ];
+// Oppdragene: hvert oppdrag lærer bort én ny ting. «pal» er det man kan bygge med,
+// «board» er sporet man starter med, «goal» er hva som skal til for å klare det.
+TB.MISSIONS = [
+  { id: 'tog', say: 'm_tog', board: 'full', pal: [], goal: { kind: 'design' } },
+  { id: 'pass', say: 'm_pass', board: 'full', pal: [], goal: { kind: 'people', at: 'P', n: 6 } },
+  { id: 'skinner', say: 'm_skinner', board: 'broken', pal: ['rett', 'sving', 'eraser'], goal: { kind: 'people', at: 'P', n: 4 } },
+  { id: 'stasjon', say: 'm_stasjon', board: 'nostation', pal: ['rett', 'sving', 'stasjon', 'eraser'], goal: { kind: 'people', at: 'P', n: 4 } },
+  { id: 'veksel', say: 'm_veksel', board: 'spur', pal: ['rett', 'sving', 'stasjon', 'veksel_h', 'eraser'], goal: { kind: 'people', at: 'M', n: 4 } },
+  { id: 'stein', say: 'm_stein', board: 'spurdone', pal: ['rett', 'sving', 'stasjon', 'veksel_h', 'eraser'], goal: { kind: 'cargo', cargo: 'stein', n: 1 } },
+  { id: 'bro', say: 'm_bro', board: 'farm', pal: ['rett', 'sving', 'stasjon', 'veksel_h', 'eraser'], goal: { kind: 'cargo', cargo: 'melk', n: 1 } },
+  { id: 'tommer', say: 'm_tommer', board: 'farmdone', pal: ['rett', 'sving', 'stasjon', 'veksel_h', 'veksel_v', 'stopp', 'eraser'], goal: { kind: 'cargo', cargo: 'planker', n: 1 } },
+  { id: 'fri', say: 'm_fri', board: 'free', pal: ['rett', 'sving', 'stasjon', 'veksel_h', 'veksel_v', 'stopp', 'kryss', 'eraser'], goal: null, trains: 3 }
+];
+
 TB.COLORS = ['#E8443A', '#2F7FE0', '#3BAA4A', '#F5C21B', '#3A3A44', '#FF8A2A', '#8E5BD8', '#F2F2EE'];
 TB.MAX_WAGONS = 5;
 TB.MAX_TRAINS = 3;
@@ -69,7 +84,7 @@ TB.TOWN_STEPS = ['hus', 'hus', 'butikk', 'hus', 'taarn', 'hus', 'kirke', 'hus', 
 // Taletekster. Lydfilene ligger i voice/<nøkkel>.mp3 (lages med tools/make-voice.js).
 TB.PHRASES = {
   hello: 'Hei! Velkommen til Togbyggeren! Bygg en jernbane, og kjør toget ditt.',
-  mode_build: 'Nå kan du bygge. Dra skinnene ut på bakken.',
+  mode_build: 'Nå kan du bygge. Dra skinnene ut på bakken. Trykk på en skinne for å snu den.',
   mode_drive: 'Tut tut! Nå kjører toget.',
   gap: 'Oi! Skinnene henger ikke sammen her.',
   bump: 'Stopp! Her slutter sporet. Toget må rygge.',
@@ -124,6 +139,25 @@ TB.PHRASES = {
   sag_1: 'Toget kommer med tømmer til sagbruket.',
   sag_2: 'Den store runde saga skjærer stokken i tynne planker.',
   sag_3: 'Plankene kjøres til byen, og der bygger de nye hus. Legg på en stokk!',
+  info_lek: 'Dette er lekeplassen. Hit vil passasjerene fra byen reise.',
+  m_tog: 'Oppdrag: Bygg ditt eget tog! Velg et lokomotiv, koble på en personvogn, og mal toget i fine farger. Trykk på den grønne haken når du er ferdig.',
+  m_tog_need: 'Toget trenger en personvogn til passasjerene.',
+  m_pass: 'Oppdrag: Kjør passasjerene fra byen til lekeplassen. Toget stopper ved stasjonene. Trykk på den grønne pila for å kjøre.',
+  m_skinner: 'Oppdrag: Sporet er ødelagt! Trykk på hammeren, og bygg det ferdig med rette skinner og svinger. Trykk på en skinne for å snu den.',
+  m_stasjon: 'Oppdrag: Lekeplassen trenger en stasjon. Toget stopper bare ved en stasjon. Sett stasjonen rett ved siden av lekeplassen.',
+  m_veksel: 'Oppdrag: Kjør passasjerer til gruva. Bytt ut den rette skinna med en sporveksel. Når toget kjører, trykker du på den gule spaken for å velge vei.',
+  m_stein: 'Oppdrag: Hent stein i gruva, og kjør den til byen. Stein må fraktes i en godsvogn. Koble på en godsvogn i verkstedet.',
+  m_bro: 'Oppdrag: Bygg en bro over elva til gården, og hent melk til byen. Melk må fraktes i en tankvogn.',
+  m_tommer: 'Oppdrag: Byen trenger planker. Bygg spor til skogen og sagbruket. Hent tømmer i skogen, kjør det til sagbruket, og kjør plankene til byen.',
+  m_fri: 'Nå kan du alt! Bygg akkurat hva du vil. Nå kan du også bygge kryss og ha flere tog.',
+  m_done: 'Hurra! Du klarte oppdraget! Vil du gå videre, eller leke litt mer her?',
+  m_next_hint: 'Trykk på flagget når du vil gå videre til neste oppdrag.',
+  m_locked: 'Klar de andre oppdragene først!',
+  m_menu: 'Velg et oppdrag.',
+  new_piece: 'Se! Du har fått nye ting å bygge med.',
+  reversed: 'Toget snur.',
+  reset_hold: 'Hold fingeren på knappen for å starte oppdraget på nytt.',
+  reset_done: 'Nå starter vi oppdraget på nytt.',
   clear_hold: 'Hold fingeren på knappen for å fjerne alle skinnene.',
   cleared: 'Nå er alt tomt. Bygg noe nytt!'
 };

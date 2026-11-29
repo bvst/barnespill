@@ -66,14 +66,17 @@ function deleteTrain() {
 
 const shop = {
   enter() {
-    S = TB.S; cur = Math.min(cur, S.trains.length - 1); sel = 0; anim = 0.8; changed = new Set();
-    A.say('workshop');
+    S = TB.S; sel = 0; anim = 0.8; changed = new Set();
+    cur = TB.world.mission().trains ? Math.min(cur, S.trains.length - 1) : 0;
+    const m = TB.world.mission();
+    if (m.goal && m.goal.kind === 'design' && !TB.world.stats().designed) A.say(m.say); else A.say('workshop');
   },
   leave() {
     // tog som er endret må settes på sporet på nytt (de kan ha blitt lengre)
     for (const i of changed) {
       const tr = S.trains[i];
       if (!tr) continue;
+      if (i === 0 && !TB.world.mission().trains) { TB.world.placeStart(); continue; }
       const head = tr.pos ? tr.pos.segs[tr.pos.segs.length - 1] : null;
       tr.pos = null;
       TB.world.placeTrain(i, head ? [head.c, head.r] : null);
@@ -91,18 +94,18 @@ const shop = {
     c.fillStyle = 'rgba(0,0,0,.08)'; for (let x = 0; x < W; x += 90) c.fillRect(x, H * 0.62, 3, H * 0.38);
     const top = safe.top + 10, bh = clamp(Math.min(W, H) * 0.12, 54, 84);
     // knapper øverst: tilbake, togene, nytt tog, ferdig
-    button(safe.left + 10, top, bh, bh, { id: 'back', bg: '#3FBF5F', draw: (x, y, z) => ART.iconCheck(c, x, y, z * 0.6, '#fff'), tap: () => { A.sfx.whistle(); U.go('world'); } });
+    button(safe.left + 10, top, bh, bh, { id: 'back', bg: '#3FBF5F', draw: (x, y, z) => ART.iconCheck(c, x, y, z * 0.6, '#fff'), tap: () => { if (!TB.world.checkDesign()) { A.sfx.nope(); return; } A.sfx.whistle(); U.go('world'); } });
     let tx = safe.left + 10 + bh * 1.4;
-    S.trains.forEach((tr, i) => {
+    (TB.world.mission().trains ? S.trains : S.trains.slice(0, 1)).forEach((tr, i) => {
       button(tx, top, bh, bh, { id: 'tab' + i, active: i === cur, bg: i === cur ? '#FFF1C9' : null,
         draw: (x, y, z) => { c.save(); c.translate(x, y); c.scale(z / 80, z / 80); ART.drawCarTop(c, Object.assign({ loco: true }, tr.loco), 70); c.restore(); },
         tap: () => { cur = i; sel = 0; A.sfx.tap(); anim = 0.6; } });
       tx += bh * 1.15;
     });
-    if (S.trains.length < TB.MAX_TRAINS) {
+    if (S.trains.length < TB.MAX_TRAINS && TB.world.mission().trains) {
       button(tx, top, bh, bh, { id: 'newtrain', draw: (x, y, z) => { c.fillStyle = '#3FBF5F'; c.fillRect(x - z * 0.25, y - z * 0.07, z * 0.5, z * 0.14); c.fillRect(x - z * 0.07, y - z * 0.25, z * 0.14, z * 0.5); }, tap: newTrain });
     }
-    if (S.trains.length > 1) {
+    if (S.trains.length > 1 && TB.world.mission().trains) {
       button(W - safe.right - 10 - bh, top, bh, bh, { id: 'deltrain', draw: (x, y, z) => ART.iconTrash(c, x, y, z * 0.55, '#C0392B'), hold: holdDel, tap: () => { A.sfx.tap(); A.say('clear_hold'); } });
       if (holdDel.progress > 0) { c.strokeStyle = '#E8443A'; c.lineWidth = 5; c.beginPath(); c.arc(W - safe.right - 10 - bh / 2, top + bh / 2, bh * 0.45, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, holdDel.progress)); c.stroke(); }
     }

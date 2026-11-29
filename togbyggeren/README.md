@@ -2,18 +2,36 @@
 
 Del av [Barnespill](../README.md).
 
-Et byggespill for barn fra omtrent 5 år som liker å bygge med Lego og togbaner av tre, og som vil forstå hvordan ting virker. Det er ingen tegninger og ingen tid. Barnet bygger sin egen jernbane fritt, setter sammen sine egne tog og ser hvordan alt henger sammen. Alt er tegnet med kode, og alle beskjeder blir lest opp på norsk, så barnet trenger ikke å kunne lese.
+Et byggespill for barn fra omtrent 5 år som liker å bygge med Lego og togbaner av tre, og som vil forstå hvordan ting virker. Det er ingen tid. Barnet lærer én ting av gangen gjennom oppdrag, og ender opp med å bygge sin egen jernbane fritt, sette sammen sine egne tog og se hvordan alt henger sammen. Alt er tegnet med kode, og alle beskjeder blir lest opp på norsk, så barnet trenger ikke å kunne lese.
+
+## Oppdragene – lær én ting av gangen
+Spillet starter med en rekke oppdrag. Hvert oppdrag lærer bort én ny ting. Når et oppdrag er klart, kommer en stjerne og to knapper: **gå videre** (flagget) eller **leke mer her** (pilene). Velger man å leke mer, står et gult flagg til høyre hele tiden, så man kan gå videre når man vil. Det neste oppdraget åpner seg når det forrige er klart. Fra menyen kan man gå tilbake til tidligere oppdrag, og skinnene man bygde der er lagret.
+
+| # | Oppdrag | Det nye man lærer | Man bygger med |
+|---|---|---|---|
+| 1 | Bygg toget | Verkstedet: velg lokomotiv, koble på en personvogn, og mal toget | – |
+| 2 | Passasjerer til lekeplassen | Kjøre: start og stopp, fart, stasjoner | – |
+| 3 | Fiks sporet | Rette skinner og svinger, trykk for å snu, viskelær | rett, sving |
+| 4 | Stasjon ved lekeplassen | Toget stopper bare ved en stasjon inntil en bygning | + stasjon |
+| 5 | Passasjerer til gruva | Sporveksel: slipp den oppå den rette skinna, og trykk på spaken for å velge vei | + sporveksel |
+| 6 | Stein til byen | Last og godsvogn (kobles på i verkstedet) | |
+| 7 | Melk fra gården | Bro over elva, og melk i tankvogn | |
+| 8 | Planker til byen | Hele kjeden: tømmer fra skogen → sagbruket → planker til byen | + buffer, sporveksel til venstre |
+| 9 | Fri lek | Bygg hva du vil, med kryss og opptil tre tog. Man fortsetter på jernbanen fra oppdrag 8. | + kryss |
+
+Øverst på brettet står oppdraget: hva som skal fraktes, hvor det skal, og en stjerne for hver levering. Trykk på det for å høre oppdraget igjen.
 
 ## Slik spiller man
-Spillet starter med en liten rundbane ved byen, så toget kjører med en gang. Den store knappen til høyre bytter mellom **bygge** (hammer) og **kjøre** (grønn pil).
+Den store knappen til høyre bytter mellom **bygge** (hammer) og **kjøre** (grønn pil). Hammeren kommer i oppdrag 3.
 
 ### Bygge 🔨
+Skinnebitene ligger til venstre, og man bygger med én bit om gangen, som med ekte togbaner av tre.
+
 | Verktøy | Hva det gjør |
 |---|---|
-| Rett skinne, sving, sporveksel (høyre og venstre), kryss, buffer, stasjon | Dra biten ut på bakken, eller trykk på den og så på bakken. Biten snur seg selv slik at den passer best med skinnene rundt. |
-| ✏️ Blyant | Tegn sporet med fingeren. Spillet legger rette skinner og svinger selv, og lager sporveksel eller kryss der sporet møter et annet spor. |
+| Rett skinne, sving, sporveksel (høyre og venstre), kryss, buffer, stasjon | Dra biten ut på bakken, eller trykk på den og så på bakken. Biten snur seg selv slik at den passer best med skinnene rundt. Slipper man en bit oppå en annen, byttes den ut. Nye biter har en gul stjerne. |
 | 🧽 Viskelær | Fjern skinner. |
-| 🗑️ Søppelbøtte | Hold inne for å fjerne alle skinnene. |
+| 🗑️ Søppelbøtte | Hold inne: i et oppdrag starter oppdraget på nytt, i fri lek fjernes alle skinnene. |
 
 - **Trykk** på en skinne for å snu den. **Dra** en skinne for å flytte den, eller dra den av brettet for å fjerne den. Dra et tog for å flytte det.
 - **Røde prikker** viser åpne ender, altså steder der skinnene ikke henger sammen med noe.
@@ -21,7 +39,7 @@ Spillet starter med en liten rundbane ved byen, så toget kjører med en gang. D
 
 ### Kjøre ▶️
 - Trykk på **spaken på sporvekselen** (den gule) for å bytte vei. Når et tog kjører inn i en sporveksel bakfra, dytter det tungene over, akkurat som en ekte sporveksel.
-- Trykk på et tog for å tute og stoppe eller starte det. Knappene til venstre styrer hvert tog: tut, start/stopp og fart (snegle/hare).
+- Trykk på et tog for å tute og stoppe eller starte det. Knappene til venstre styrer toget: tut, start/stopp, fart (snegle/hare) og **snu** (pilene i ring).
 - Når toget kommer til enden av sporet, rygger det. Henger ikke skinnene sammen, kommer det et rødt merke der det er feil.
 - Bommen går ned av seg selv når toget kommer, og bilene venter. Står det et tog på sporet foran, venter toget til sporet er ledig.
 
@@ -35,11 +53,12 @@ Bygg en **stasjon** inntil en bygning. Toget stopper der, laster av det bygninge
 | 🐄 Gården | melk (tankvogn) | |
 | ⛏️ Gruva | stein (godsvogn) | |
 | 🏘️ Byen | passasjerer (personvogn) | planker, stein og melk. For hver levering av planker eller stein kommer det en ny bygning. |
+| 🛝 Lekeplassen | | passasjerer fra byen |
 
 Hvis toget mangler riktig vogn, sier spillet det («Melk må fraktes i en tankvogn»). Trykk på en bygning for å høre hva den gjør.
 
 ### Verkstedet 🚂
-Velg damplokomotiv, elektrisk lokomotiv eller diesellokomotiv. Koble på opptil fem vogner (godsvogn, tankvogn, personvogn), og mal hver del i en farge. Man kan ha opptil tre tog. Hold inne søppelbøtta for å fjerne et tog.
+Velg damplokomotiv, elektrisk lokomotiv eller diesellokomotiv. Koble på opptil fem vogner (godsvogn, tankvogn, personvogn), og mal hver del i en farge. I fri lek kan man ha opptil tre tog. Hold inne søppelbøtta for å fjerne et tog.
 
 ### Hvordan virker det? 🔍
 Seks levende tegninger som forklarer steg for steg (pilene nederst), med en knapp man kan prøve selv:
@@ -80,10 +99,10 @@ Det fungerer som de andre spillene: åpne adressen én gang med nett, og legg sp
 - `js/art.js`: tegning av landskap, treskinner, bygninger, tog (ovenfra og fra siden) og ikoner
 - `js/audio.js`: lydeffekter (Web Audio) og tale
 - `js/ui.js`: lerret, trykk og dra, knapper, partikler, lagring og scener
-- `js/world.js`: forsiden og jernbanen (bygge, kjøre, laste og levere, biler og bommer)
+- `js/world.js`: forsiden, oppdragene og jernbanen (bygge, kjøre, laste og levere, biler og bommer)
 - `js/shop.js`: verkstedet
 - `js/explain.js`: «Hvordan virker det?»
-- `tools/test.js`: bygger, kjører, frakter og sjekker offline på fire skjermstørrelser (`node tools/test.js [mappe-for-skjermbilder]`)
+- `tools/test.js`: spiller gjennom alle oppdragene med ekte trykk og dra, og sjekker offline på fire skjermstørrelser (`node tools/test.js [mappe-for-skjermbilder]`)
 - `tools/make-icons.js`: lager app-ikonene
 
 Kjør lokalt: `python3 -m http.server` i rota av repoet, og åpne http://localhost:8000/togbyggeren/.
