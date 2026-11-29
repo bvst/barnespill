@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Byggeplassen</title>
+<meta name="description" content="Et rolig byggespill for barn: grav, støp, løft og mal – og bygg din egen gate!">
+<meta name="theme-color" content="#F4B400">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Byggeplassen">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- Øverst: steg og hint -->
+<div id="top" class="hidden">
+  <div id="stages">
+    <span data-s="grav" title="Grave">⛏️</span>
+    <span data-s="betong" title="Betong">🪣</span>
+    <span data-s="kran" title="Kran">🏗️</span>
+    <span data-s="male" title="Male">🎨</span>
+    <span data-s="vindu" title="Vinduer">🪟</span>
+  </div>
+  <div id="hint"></div>
+  <button id="pauseBtn" class="round-btn" aria-label="Pause">⏸</button>
+</div>
+
+<!-- Malingsbøtter -->
+<div id="palette" class="hidden">
+  <button class="paint" data-c="#E0483E" style="--c:#E0483E" aria-label="Rød"></button>
+  <button class="paint" data-c="#F5C531" style="--c:#F5C531" aria-label="Gul"></button>
+  <button class="paint" data-c="#3E80DA" style="--c:#3E80DA" aria-label="Blå"></button>
+  <button class="paint" data-c="#4DAE5A" style="--c:#4DAE5A" aria-label="Grønn"></button>
+  <button class="paint" data-c="#EE86B8" style="--c:#EE86B8" aria-label="Rosa"></button>
+  <button class="paint" data-c="#9A6BD6" style="--c:#9A6BD6" aria-label="Lilla"></button>
+  <button class="paint" data-c="#F3EFE6" style="--c:#F3EFE6" aria-label="Hvit"></button>
+  <button id="paintOk" class="ok hidden" aria-label="Ferdig">✓</button>
+</div>
+
+<!-- Meny -->
+<div id="menu" class="overlay">
+  <div class="card">
+    <h1>Byggeplassen <span>🏗️</span></h1>
+    <p class="sub">Grav, støp, løft og mal – helt i ditt eget tempo.</p>
+    <button id="startBtn" class="big-btn">▶ Bygg!</button>
+    <p id="menuStreet" class="best"></p>
+    <div class="howto">
+      <div>👆 <b>Trykk på skjermen</b> når maskinene er klare</div>
+      <div>🎨 <b>Velg farge</b> og sett inn vinduer selv</div>
+      <div>🏘️ Husene du bygger blir stående – <b>bygg en hel gate!</b></div>
+    </div>
+    <p id="rotateHint" class="rotate">🔄 Snu skjermen på tvers for best plass</p>
+  </div>
+</div>
+
+<!-- Velg bygg -->
+<div id="choose" class="overlay hidden">
+  <div class="card wide">
+    <h2>Hva vil du bygge?</h2>
+    <div class="choices">
+      <button class="choice" data-t="hus"><canvas width="220" height="200"></canvas><b>Hus</b></button>
+      <button class="choice" data-t="hoyhus"><canvas width="220" height="200"></canvas><b>Høyhus</b></button>
+      <button class="choice" data-t="lave"><canvas width="220" height="200"></canvas><b>Låve</b></button>
+    </div>
+  </div>
+</div>
+
+<!-- Ferdig -->
+<div id="done" class="banner hidden">
+  <div class="banner-text">Hurra! 🎉</div>
+  <button id="moreBtn" class="big-btn">🏗️ Bygg mer</button>
+</div>
+
+<!-- Pause -->
+<div id="pause" class="overlay hidden">
+  <div class="card">
+    <h2>Pause</h2>
+    <button id="resumeBtn" class="big-btn">▶ Fortsett</button>
+    <div class="row">
+      <button id="muteBtn" class="mid-btn">🔊 Lyd på</button>
+      <button id="voiceBtn" class="mid-btn">🗣️ Stemme på</button>
+    </div>
+    <div class="row">
+      <button id="restartBtn" class="mid-btn">🔁 Start bygget på nytt</button>
+      <button id="resetBtn" class="mid-btn">🗑️ Ny gate</button>
+    </div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

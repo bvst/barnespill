@@ -8,6 +8,7 @@ Hvert spill ligger i sin egen mappe og er en selvstendig webapp (PWA) med egen s
 |---|---|---|
 | 🏁 Dyreløpet | [`dyrelopet/`](dyrelopet/) | Løp som gepard, kanin, bjørn og pingvin. Bytt dyr underveis, samle ting og få ekstra fart. |
 | 🏎️ Rally Pals | [`rallypals/`](rallypals/) | Bilspill: velg sjåfør og kjøretøy, og kjør 8 baner som blir vanskeligere – med snarveier, tunnel under havet og hopp over vann. |
+| 🏗️ Byggeplassen | [`byggeplassen/`](byggeplassen/) | Rolig byggespill: grav hull, støp grunnmur, løft vegger med kran, mal og sett inn vinduer. Husene blir stående og blir til en gate. |
 
 `index.html` i rota er en forside med lenker til alle spillene.
 
