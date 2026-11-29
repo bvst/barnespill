@@ -11,6 +11,9 @@ Hvert spill ligger i sin egen mappe og er en selvstendig webapp (PWA) med egen s
 
 `index.html` i rota er en forside med lenker til alle spillene.
 
+## App med «spill sammen» over Bluetooth
+Mappen [`app/`](app/) pakker spillene som en app for iOS (TestFlight) og Android, slik at to enheter kan spille sammen over Bluetooth uten internett. Se [`app/README.md`](app/README.md).
+
 ## Legge til et nytt spill
 1. Lag en ny mappe, for eksempel `mittspill/`, med en egen `index.html`.
 2. For offline-bruk: legg en `sw.js` og en `manifest.webmanifest` i mappen, og bruk relative stier (`./`) slik at alt holder seg innenfor mappen.
