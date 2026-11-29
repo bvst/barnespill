@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Togbyggeren</title>
+<meta name="description" content="Bygg din egen jernbane, kjør togene og se hvordan ting virker!">
+<meta name="theme-color" content="#FF8A2A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Togbyggeren">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="title">
+<canvas id="game"></canvas>
+<div id="safe"></div>
+<a id="back" href="../" aria-label="Alle spill">Alle spill</a>
+<script src="js/data.js"></script>
+<script src="js/track.js"></script>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/world.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/explain.js"></script>
+<script>
+  TB.ui.start('title');
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+</script>
+</body>
+</html>
