@@ -5,7 +5,7 @@ Del av [Barnespill](../README.md).
 Et rolig byggespill for små barn. Maskinene jobber sakte, så barnet rekker å se hva som skjer og hva det selv har satt i gang. Barnet trykker på skjermen, og så gjør maskinen én ting.
 
 ## Slik bygger du
-1. **Velg bygg:** hus, høyhus eller låve.
+1. **Velg bygg:** hus, høyhus, låve, butikk (med markise, varer i vinduet og skilt) eller fyrtårn (med stripete tårn og et lys som sveiper rundt når det er ferdig).
 2. **⛏️ Grave:** gravemaskinen graver hullet til grunnmuren skuffe for skuffe og tømmer jorda i lastebilen. Når lastebilen er full, trykker barnet på den, og den kjører bort jorda.
 3. **🪣 Betong:** betongbilen rygger inn («pip, pip»), og hvert trykk heller betong i hullet til grunnmuren er full. Så tørker den i sola.
 4. **🏗️ Kran:** en lastebil kommer med én del om gangen, for eksempel en etasje, taket eller pipa. Hvert trykk får kranen til å løfte delen og sette den på plass. Delen svinger litt i tauet.

@@ -100,6 +100,27 @@ const TYPES = {
       { k: 'gambrel', w: 250, h: 100, by: 110, slots: [{ k: 'hay', x: 0, y: 26, w: 38, h: 38 }] },
       { k: 'vane', w: 30, h: 48, by: 208, dx: 0 }
     ]
+  },
+  butikk: {
+    name: 'Butikk', roof: '#4E5560', defColor: '#4DAE5A',
+    pieces: [
+      { k: 'wall', w: 230, h: 92, by: 0, slots: [{ k: 'door', x: -72, y: 0, w: 36, h: 62 }, { k: 'shop', x: 28, y: 12, w: 108, h: 52 }] },
+      { k: 'awning', w: 236, h: 22, by: 68 },
+      { k: 'wall', w: 230, h: 62, by: 92, slots: [W_(-70, 18, 32, 30), W_(0, 18, 32, 30), W_(70, 18, 32, 30)] },
+      { k: 'flat', w: 242, h: 12, by: 154 },
+      { k: 'sign', w: 132, h: 34, by: 166 }
+    ]
+  },
+  fyrtarn: {
+    name: 'Fyrtårn', roof: '#3A3F4A', defColor: '#E0483E',
+    pieces: [
+      { k: 'tower', w: 150, w2: 130, h: 72, by: 0, slots: [{ k: 'door', x: 0, y: 0, w: 32, h: 52 }] },
+      { k: 'tower', w: 130, w2: 112, h: 68, by: 72, slots: [W_(0, 22, 22, 28)] },
+      { k: 'tower', w: 112, w2: 96, h: 64, by: 140, slots: [W_(0, 20, 20, 26)] },
+      { k: 'gallery', w: 132, h: 14, by: 204 },
+      { k: 'lamp', w: 66, h: 46, by: 218, slots: [{ k: 'lamp', x: 0, y: 6, w: 44, h: 34 }] },
+      { k: 'dome', w: 78, h: 30, by: 264 }
+    ]
   }
 };
 for (const id in TYPES) {
@@ -492,8 +513,15 @@ function* flatCycle(k) {
 const PIECE_NAMES = {
   hus: ['første etasje', 'andre etasje', 'taket', 'pipa'],
   hoyhus: ['første etasje', 'andre etasje', 'tredje etasje', 'fjerde etasje', 'taket', 'antennen'],
-  lave: ['veggen', 'taket', 'værhanen']
+  lave: ['veggen', 'taket', 'værhanen'],
+  butikk: ['butikken', 'markisen', 'andre etasje', 'taket', 'skiltet'],
+  fyrtarn: ['den nederste delen', 'den midterste delen', 'den øverste delen', 'balkongen', 'lyktehuset', 'kuppelen']
 };
+const ARRIVE = {
+  hus: 'Her kommer familien som skal bo her!', hoyhus: 'Her kommer familien som skal bo her!', lave: 'Her kommer bondefamilien!',
+  butikk: 'Her kommer de første kundene!', fyrtarn: 'Her kommer fyrvokteren!'
+};
+const DONE_WORD = { hus: 'Huset', hoyhus: 'Høyhuset', lave: 'Låven', butikk: 'Butikken', fyrtarn: 'Fyrtårnet' };
 function* liftPiece(i) {
   const cr = S.m.crane, f = S.m.flat, P = plotX(S.plot), b = S.b, T = TYPES[b.type], p = T.pieces[i];
   const bedX = f.x + 25;
@@ -612,8 +640,8 @@ function* finale() {
     for (const fl of b.flowers) { spawn(tween(fl, { s: 1 }, 0.5, ease.back)); Snd.pop(); yield* wait(0.18); }
   })());
   const door = T.door, doorX = P + door.x;
-  S.critters = CRITTERS.map((cd, i) => ({ kind: cd.kind, s: cd.s, x: P - 640 - i * 70, a: 1, walk: 0 }));
-  hint('Her kommer familien! 🐻🐰🐱', 'Her kommer familien som skal bo her!');
+  S.critters = (b.type === 'fyrtarn' ? CRITTERS.slice(0, 1) : CRITTERS).map((cd, i) => ({ kind: cd.kind, s: cd.s, x: P - 640 - i * 70, a: 1, walk: 0 }));
+  hint(ARRIVE[b.type].replace(' som skal bo her', '') + (b.type === 'fyrtarn' ? ' 🐻' : ' 🐻🐰🐱'), ARRIVE[b.type]);
   yield* tween(b, { doorOpen: 1 }, 0.6);
   yield* par(...S.critters.map((cr, i) => (function* () {
     yield* wait(i * 0.9);
@@ -626,7 +654,7 @@ function* finale() {
   store.set('street', S.street);
   Snd.jingle();
   for (let k = 0; k < 80; k++) addPart('confetti', P + rand(-260, 260), rand(-40, 120), rand(-60, 60), rand(20, 120));
-  const word = T.id === 'lave' ? 'Låven' : T.id === 'hoyhus' ? 'Høyhuset' : 'Huset';
+  const word = DONE_WORD[T.id];
   hint(`${word} er ferdig! 🎉`, `Hurra! ${word} er ferdig!`);
   $('done').querySelector('.banner-text').textContent = `${word} er ferdig! 🎉`;
   show('done', true);
@@ -822,6 +850,7 @@ function wallPath(p, x0, base) {
   else c.rect(x0 - w / 2, base - h, w, h);
   c.closePath();
 }
+const FRONT_KINDS = new Set(['flat', 'awning', 'sign', 'gallery', 'lamp', 'dome']);
 function drawPiece(p, x0, base, col, T, pass) {
   // pass: 'wall' = bare veggflater (de som males), 'rest' = tak, pipe osv.
   const w = p.w, h = p.h;
@@ -833,6 +862,16 @@ function drawPiece(p, x0, base, col, T, pass) {
     c.fillStyle = 'rgba(255,255,255,.75)'; c.fillRect(x0 - w / 2, base - h, 6, h); c.fillRect(x0 + w / 2 - 6, base - h, 6, h);
     c.fillStyle = 'rgba(0,0,0,.14)'; c.fillRect(x0 - w / 2, base - 4, w, 4);
     c.fillStyle = 'rgba(0,0,0,.08)'; c.fillRect(x0 - w / 2, base - h, w, 3);
+  } else if (p.k === 'tower') {
+    if (pass !== 'wall') return;
+    const w2 = p.w2;
+    const path = () => { c.beginPath(); c.moveTo(x0 - w / 2, base); c.lineTo(x0 - w2 / 2, base - h); c.lineTo(x0 + w2 / 2, base - h); c.lineTo(x0 + w / 2, base); c.closePath(); };
+    path(); c.fillStyle = col; c.fill();
+    c.save(); path(); c.clip();
+    c.fillStyle = 'rgba(255,255,255,.88)'; c.fillRect(x0 - w / 2, base - h * 0.68, w, h * 0.36);   // hvit stripe
+    c.fillStyle = 'rgba(0,0,0,.1)'; c.fillRect(x0 + w2 / 2 - 22, base - h, 30, h);                // skygge
+    c.fillStyle = 'rgba(0,0,0,.14)'; c.fillRect(x0 - w / 2, base - 4, w, 4);
+    c.restore();
   } else if (p.k === 'gable' || p.k === 'gambrel') {
     if (pass === 'wall') {
       c.fillStyle = col; wallPath(p, x0, base); c.fill();
@@ -848,10 +887,39 @@ function drawPiece(p, x0, base, col, T, pass) {
       c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 4; c.stroke();
       c.lineCap = 'butt';
     }
-  } else if (pass === (p.k === 'flat' ? 'rest' : 'back')) {
+  } else if (pass === (FRONT_KINDS.has(p.k) ? 'rest' : 'back')) {
     if (p.k === 'flat') {
       c.fillStyle = T.roof; rr(c, x0 - w / 2, base - h, w, h, 3); c.fill();
       c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(x0 - w / 2, base - h, w, 3);
+    } else if (p.k === 'awning') {
+      // stripete markise med buede kanter
+      const n = 8, sw = w / n;
+      for (let i = 0; i < n; i++) {
+        c.fillStyle = i % 2 ? '#FFFFFF' : '#E0483E';
+        c.beginPath(); c.moveTo(x0 - w / 2 + i * sw, base - h); c.lineTo(x0 - w / 2 + (i + 1) * sw, base - h);
+        c.lineTo(x0 - w / 2 + (i + 1) * sw, base - 6); c.arc(x0 - w / 2 + (i + 0.5) * sw, base - 6, sw / 2, 0, Math.PI); c.closePath(); c.fill();
+      }
+      c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(x0 - w / 2, base - h, w, 4);
+    } else if (p.k === 'sign') {
+      c.fillStyle = '#5A5E68'; c.fillRect(x0 - 40, base - 8, 6, 8); c.fillRect(x0 + 34, base - 8, 6, 8);
+      rr(c, x0 - w / 2, base - h, w, h - 6, 8); c.fillStyle = '#FFF6DA'; c.fill();
+      c.strokeStyle = '#E0483E'; c.lineWidth = 3; c.stroke();
+      c.fillStyle = '#E0483E'; c.font = 'bold 19px ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('BUTIKK', x0, base - h / 2 - 2);
+    } else if (p.k === 'gallery') {
+      c.fillStyle = T.roof; rr(c, x0 - w / 2, base - 6, w, 6, 2); c.fill();
+      c.strokeStyle = T.roof; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(x0 - w / 2, base - h); c.lineTo(x0 + w / 2, base - h);
+      for (let x = x0 - w / 2; x <= x0 + w / 2 + 0.1; x += 11) { c.moveTo(x, base - h); c.lineTo(x, base - 6); }
+      c.stroke();
+    } else if (p.k === 'lamp') {
+      c.fillStyle = T.roof; c.fillRect(x0 - w / 2, base - h, 5, h); c.fillRect(x0 + w / 2 - 5, base - h, 5, h);
+      c.fillRect(x0 - w / 2, base - 5, w, 5);
+    } else if (p.k === 'dome') {
+      c.fillStyle = T.roof;
+      c.beginPath(); c.moveTo(x0 - w / 2, base); c.quadraticCurveTo(x0 - w / 2, base - h, x0, base - h); c.quadraticCurveTo(x0 + w / 2, base - h, x0 + w / 2, base); c.closePath(); c.fill();
+      c.fillRect(x0 - 2, base - h - 12, 4, 12); circ(c, x0, base - h - 13, 4); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.2)'; ell(c, x0 - w * 0.2, base - h * 0.55, 8, 5, -0.5); c.fill();
     } else if (p.k === 'chimney') {
       c.fillStyle = '#A84B3B'; c.fillRect(x0 - w / 2, base - h, w, h);
       c.fillStyle = 'rgba(0,0,0,.15)';
@@ -911,6 +979,20 @@ function drawSlot(s, x, yb, b, k, mode) {
     c.fillStyle = lit ? '#FFE48A' : '#7A4A2B'; c.fillRect(x - w / 2, y, w, h);
     c.strokeStyle = '#fff'; c.lineWidth = 3;
     c.beginPath(); c.moveTo(x - w / 2, y); c.lineTo(x + w / 2, y + h); c.moveTo(x + w / 2, y); c.lineTo(x - w / 2, y + h); c.stroke();
+  } else if (s.k === 'shop') {
+    c.fillStyle = '#fff'; c.fillRect(x - w / 2 - 4, y - 4, w + 8, h + 8);
+    c.fillStyle = lit ? '#FFF1C2' : '#A9DDF7'; c.fillRect(x - w / 2, y, w, h);
+    // hyller med varer
+    c.fillStyle = '#C8923F'; c.fillRect(x - w / 2, y + h * 0.48, w, 3); c.fillRect(x - w / 2, y + h - 4, w, 4);
+    const goods = ['#E0483E', '#F5C531', '#4DAE5A', '#F28C38', '#EE86B8', '#9A6BD6'];
+    for (let i = 0; i < 7; i++) { c.fillStyle = goods[i % 6]; circ(c, x - w / 2 + 9 + i * 15, y + h * 0.48 - 6, 5.5); c.fill(); }
+    for (let i = 0; i < 5; i++) { c.fillStyle = goods[(i + 3) % 6]; rr(c, x - w / 2 + 8 + i * 20, y + h - 18, 13, 14, 2); c.fill(); }
+    c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.moveTo(x - w / 2 + 4, y + h * 0.4); c.lineTo(x - w / 2 + 4, y + 4); c.lineTo(x - w / 2 + 30, y + 4); c.fill();
+  } else if (s.k === 'lamp') {
+    c.fillStyle = lit ? '#FFF3A0' : '#BFE6FA'; c.fillRect(x - w / 2, y, w, h);
+    c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(x - w / 2 + 14, y, 3, h); c.fillRect(x + w / 2 - 17, y, 3, h);
+    c.fillStyle = lit ? '#FFD23F' : '#E8C25A'; circ(c, x, y + h * 0.55, 9); c.fill();
+    c.fillStyle = '#7A7E88'; c.fillRect(x - 6, y + h - 6, 12, 6);
   } else if (s.k === 'round') {
     c.fillStyle = '#fff'; circ(c, x, y + h / 2, w / 2 + 3); c.fill();
     c.fillStyle = glass; circ(c, x, y + h / 2, w / 2); c.fill();
@@ -980,6 +1062,20 @@ function drawBuilding(b, P) {
     else drawSlot(s, x, yb, b, k);
   });
   for (const f of b.flowers) drawFlower(P + f.x, f);
+  if (b.type === 'fyrtarn' && b.litN > 0) {
+    const ls = T.slots.find(s => s.k === 'lamp'), lx = P + ls.x, ly = SLAB - ls.y - ls.h * 0.45;
+    const a = S.t * 0.9, len = 520;
+    for (const side of [0, Math.PI]) {
+      const d = Math.cos(a + side);           // stråle som sveiper rundt
+      if (d < 0) continue;
+      const dir = Math.sin(a + side) >= 0 ? 1 : -1;
+      const g = c.createLinearGradient(lx, ly, lx + dir * len, ly);
+      g.addColorStop(0, `rgba(255,245,170,${0.55 * d})`); g.addColorStop(1, 'rgba(255,245,170,0)');
+      c.fillStyle = g;
+      c.beginPath(); c.moveTo(lx, ly - 6); c.lineTo(lx + dir * len, ly - 70 * d - 10); c.lineTo(lx + dir * len, ly + 70 * d + 10); c.lineTo(lx, ly + 6); c.closePath(); c.fill();
+    }
+    c.fillStyle = 'rgba(255,240,150,.5)'; circ(c, lx, ly, 16 + Math.sin(S.t * 3) * 2); c.fill();
+  }
 }
 function brush(x, y, col) {
   c.save(); c.translate(x, y); c.rotate(-0.3);
@@ -1204,7 +1300,9 @@ function drawCrane(cr) {
 }
 function attachPts(p, x0, base) {
   const top = base - p.h;
-  if (p.k === 'wall' || p.k === 'flat') return [[x0 - p.w / 2 + 14, top], [x0 + p.w / 2 - 14, top]];
+  if (p.k === 'wall' || p.k === 'flat' || p.k === 'awning' || p.k === 'gallery') return [[x0 - p.w / 2 + 14, top], [x0 + p.w / 2 - 14, top]];
+  if (p.k === 'tower') return [[x0 - p.w2 / 2 + 10, top], [x0 + p.w2 / 2 - 10, top]];
+  if (p.k === 'sign' || p.k === 'lamp') return [[x0 - p.w / 2 + 10, top], [x0 + p.w / 2 - 10, top]];
   if (p.k === 'gable' || p.k === 'gambrel') return [[x0 - p.w * 0.22, top + p.h * 0.45], [x0 + p.w * 0.22, top + p.h * 0.45]];
   return [[x0, top]];
 }
@@ -1474,7 +1572,8 @@ function drawPreview(g, type, w, h) {
   const b = finishedBuilding({ type, color: T.defColor, seed: 7 });
   b.tree = 0; b.flowers = [];
   const saveC = c; // tegnefunksjonene bruker «c»
-  const k = Math.min(w / 300, h / 300) * 0.98;
+  const maxTop = Math.max(...Object.values(TYPES).map(t => t.top));
+  const k = Math.min(w / 290, (h - 26) / (maxTop + 34));
   g.save();
   g.clearRect(0, 0, w, h);
   const sky = g.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, '#9FD6F7'); sky.addColorStop(1, '#E6F6FF');

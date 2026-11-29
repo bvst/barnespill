@@ -12,7 +12,7 @@ Hvert spill ligger i sin egen mappe og er en selvstendig webapp (PWA) med egen s
 | 🐾 Dyrepasseren | [`dyrepasseren/`](dyrepasseren/) | Rolig stellespill uten tidspress: gi gepard, kanin, bjørn og pingvin mat, bad, lek og søvn, og pynt dem. Tale med enhetens norske stemme, så barn som ikke kan lese kan spille selv. |
 | 🧩 Labyrinten | [`labyrint/`](labyrint/) | Finn veien gjennom en labyrint ved å tegne med fingeren. Visk ut, angre og velg mellom 5 vanskelighetsgrader. |
 | 🔍 Finn fem feil | [`finnfeil/`](finnfeil/) | To bilder som er nesten like. Trykk der de er forskjellige og finn de fem feilene. 100 bilder som blir litt vanskeligere etter hvert – bare trykk Start. |
-| 🏗️ Byggeplassen | [`byggeplassen/`](byggeplassen/) | Rolig byggespill: grav hull, støp grunnmur, løft vegger med kran, mal og sett inn vinduer. Husene blir stående og blir til en gate. |
+| 🏗️ Byggeplassen | [`byggeplassen/`](byggeplassen/) | Rolig byggespill: velg hus, høyhus, låve, butikk eller fyrtårn. Grav hull, støp grunnmur, løft vegger med kran, mal og sett inn vinduer. Husene blir stående og blir til en gate. |
 | 🐠 Tegneakvariet | [`tegneakvariet/`](tegneakvariet/) | Laget for iPad: tegn en fisk, manet, krabbe eller sjøstjerne og slipp den ut i et stort akvarium der den svømmer, spiser og vokser. Rolig, uten tidspress og uten tekst. Støtter Apple Pencil, flere fingre og vipping. |
 
 `index.html` i rota er en forside med lenker til alle spillene.
