@@ -11,6 +11,7 @@
   const canvas3d = document.getElementById('game3d');
   let r3d = null;
   try { if (RG.has3D) r3d = new RG.Renderer3D(canvas3d); } catch (e) { r3d = null; }
+  RG.getRenderer3D = () => r3d; // used by the automated tests
   const probe = document.getElementById('safe-probe');
   let W = 0, H = 0, DPR = 1, layout = null;
   RG.safe = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -127,10 +128,10 @@
       card.insertAdjacentHTML('beforeend',
         '<div class="name">' + v.name + '</div><div class="sub">' + v.desc + '</div>' +
         '<div class="stats">' +
-        '<div class="stat"><b>Speed</b>' + pips(v.speed) + '</div>' +
-        '<div class="stat"><b>Pick-up</b>' + pips(v.accel) + '</div>' +
-        '<div class="stat"><b>Steering</b>' + pips(v.handling) + '</div>' +
-        '<div class="stat"><b>Off-road</b>' + pips(v.offroad) + '</div>' +
+        '<div class="stat"><b>Fart</b>' + pips(v.speed) + '</div>' +
+        '<div class="stat"><b>Start</b>' + pips(v.accel) + '</div>' +
+        '<div class="stat"><b>Styring</b>' + pips(v.handling) + '</div>' +
+        '<div class="stat"><b>Terreng</b>' + pips(v.offroad) + '</div>' +
         '</div>');
       card.addEventListener('click', () => {
         RG.audio.unlock(); RG.audio.click();
@@ -181,11 +182,11 @@
       const { c, g } = cardCanvas(230, 130);
       trackPreview(g, i, 230, 130);
       card.appendChild(c);
-      const best = (save.best[t.id] != null ? 'Best ' + RG.formatTime(save.best[t.id]) : t.laps + ' laps') +
-        (t.shortcuts ? ' &middot; shortcuts!' : '') + (t.jumps ? ' &middot; tunnel &amp; jump!' : '');
+      const best = (save.best[t.id] != null ? 'Rekord ' + RG.formatTime(save.best[t.id]) : t.laps + ' runder') +
+        (t.shortcuts || t.autoShortcuts ? ' &middot; snarveier' : '') + (t.jumps ? ' &middot; tunnel og hopp' : '') + (t.loops ? ' &middot; loop' : '');
       card.insertAdjacentHTML('beforeend',
         '<div class="name">' + (i + 1) + '. ' + t.name + '</div>' +
-        '<span class="badge ' + t.difficulty + '">' + t.difficulty + '</span>' +
+        '<span class="badge ' + t.difficulty + '">' + RG.LEVEL_NAMES[t.difficulty] + '</span>' +
         '<div class="stars">' + starsHtml(save.stars[t.id] || 0) + '</div>' +
         '<div class="sub">' + best + '</div>');
       card.addEventListener('click', () => startRace(i));
@@ -234,16 +235,16 @@
     RG.audio.stopEngine();
 
     const placeEl = document.getElementById('res-place');
-    placeEl.textContent = RG.ordinal(res.place) + ' place!';
+    placeEl.textContent = RG.ordinal(res.place) + ' plass!';
     placeEl.style.color = res.place === 1 ? '#ffd23f' : res.place === 2 ? '#dfe6ee' : res.place === 3 ? '#e3a16b' : '#ffffff';
     document.getElementById('res-stars').innerHTML = starsHtml(res.stars);
     let msg;
     const last = ti + 1 >= RG.TRACKS.length;
-    if (res.place === 1 && last) msg = 'You are the Rally Pals champion!';
-    else if (res.place === 1) msg = 'Amazing driving!';
-    else if (res.place <= 3) msg = 'Great race!';
-    else msg = 'Good try! Race again to win a star.';
-    if (newBest && res.place <= 3) msg += ' New best time!';
+    if (res.place === 1 && last) msg = 'Du er Rally Pals-mester!';
+    else if (res.place === 1) msg = 'Fantastisk kjørt!';
+    else if (res.place <= 3) msg = 'Flott løp!';
+    else msg = 'Godt forsøk! Kjør igjen for å vinne en stjerne.';
+    if (newBest && res.place <= 3) msg += ' Ny rekord!';
     document.getElementById('res-msg').textContent = msg;
 
     const list = document.getElementById('res-list');
@@ -256,7 +257,7 @@
       RG.drawCharacter(g, o.charId, 11);
       li.innerHTML = '<span class="pos">' + RG.ordinal(i + 1) + '</span>';
       li.appendChild(c);
-      li.insertAdjacentHTML('beforeend', '<span>' + o.name + (o.isPlayer ? ' (you)' : '') + '</span><span class="t">' + (o.time != null ? RG.formatTime(o.time) : '') + '</span>');
+      li.insertAdjacentHTML('beforeend', '<span>' + o.name + (o.isPlayer ? ' (deg)' : '') + '</span><span class="t">' + (o.time != null ? RG.formatTime(o.time) : '') + '</span>');
       list.appendChild(li);
     });
     const next = document.getElementById('btn-next');
@@ -314,7 +315,7 @@
       case 'quit': quitRace(); break;
       case 'next-track': startRace(game.trackIndex + 1); break;
       case 'reset':
-        if (window.confirm('Reset all stars and best times?')) { RG.save.reset(); show('title'); }
+        if (window.confirm('Vil du slette alle stjerner og rekorder?')) { RG.save.reset(); show('title'); }
         break;
     }
   });
@@ -354,12 +355,12 @@
   });
   const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (!standalone && isIOS) tip.textContent = 'Tip: tap Share, then "Add to Home Screen" to play offline like an app.';
+  if (!standalone && isIOS) tip.textContent = 'Tips: trykk Del, og så «Legg til på Hjem-skjerm», så kan du spille uten nett.';
 
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js').then(() => {
-        if (!standalone && !isIOS && !tip.textContent) tip.textContent = 'Ready to play offline.';
+        if (!standalone && !isIOS && !tip.textContent) tip.textContent = 'Klar til å spille uten nett.';
       }).catch(() => {});
     });
   }

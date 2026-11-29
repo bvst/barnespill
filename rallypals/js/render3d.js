@@ -73,13 +73,14 @@
       const f = (len - table[lo]) / ((table[hi] - table[lo]) || 1);
       return (lo + f) / STEPS;
     };
-    // 2D distance along the loop (0..D) -> 3D frame; speeds up gently over the top
-    const frame = (a2d) => {
+    // 2D distance along the loop (0..D) -> distance along the 3D loop (0..Lc)
+    const lenOf = (a2d) => {
       const x = RG.clamp(a2d, 0, D) / D;
-      const len = x * Lc + (D - Lc) / (2 * Math.PI) * Math.sin(2 * Math.PI * x);
-      return at(wOfLen(RG.clamp(len, 0, Lc)));
+      return RG.clamp(x * Lc + (D - Lc) / (2 * Math.PI) * Math.sin(2 * Math.PI * x), 0, Lc);
     };
-    return { frame, d, origin: p0, D };
+    const frameAtLen = (len) => at(wOfLen(RG.clamp(len, 0, Lc)));
+    const frame = (a2d) => frameAtLen(lenOf(a2d));
+    return { frame, frameAtLen, lenOf, Lc, d, origin: p0, D };
   }
 
   function tunnelDepth(T, k) {
@@ -141,7 +142,7 @@
       if (opts.skip && opts.skip(i)) continue;
       for (let c = 0; c < nc - 1; c++) {
         const a = i * nc + c, b = a + 1, d = a + nc, e = d + 1;
-        idx.push(a, d, b, b, d, e);
+        idx.push(a, b, d, b, e, d); // counter-clockwise seen from above: the lit side faces up
       }
     }
     const g = new THREE.BufferGeometry();
@@ -175,14 +176,36 @@
       g.fillStyle = th.curb; g.fillRect(0, 32, 16, 32);
     }), true));
   }
+  // Shortcut surface: light sandy path with wheel tracks and a stone border,
+  // clearly different from both the road and the grass.
   function dirtTex() {
     return tex('dirt', () => canvasTex(makeCanvas(128, 256, (g, w, h) => {
-      g.fillStyle = '#c99d63'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#f0c987'; g.fillRect(0, 0, w, h);
       const r = RG.rng(8);
-      for (let i = 0; i < 200; i++) { g.fillStyle = r() < 0.5 ? 'rgba(120,85,45,0.25)' : 'rgba(255,240,210,0.2)'; g.beginPath(); g.arc(r() * w, r() * h, 1 + r() * 3, 0, 6.3); g.fill(); }
-      g.fillStyle = 'rgba(120,85,45,0.35)'; g.fillRect(w * 0.28, 0, 10, h); g.fillRect(w * 0.68, 0, 10, h);
-      g.fillStyle = '#8a6338'; g.fillRect(0, 0, 6, h); g.fillRect(w - 6, 0, 6, h);
+      for (let i = 0; i < 260; i++) { g.fillStyle = r() < 0.5 ? 'rgba(170,120,60,0.3)' : 'rgba(255,250,230,0.45)'; g.beginPath(); g.arc(r() * w, r() * h, 1 + r() * 3, 0, 6.3); g.fill(); }
+      g.fillStyle = 'rgba(160,105,50,0.45)'; g.fillRect(w * 0.26, 0, 12, h); g.fillRect(w * 0.66, 0, 12, h);
+      for (let y = 0; y < h; y += 16) {
+        g.fillStyle = y % 32 ? '#d9d4c8' : '#b9b2a4';
+        g.fillRect(0, y, 9, 14); g.fillRect(w - 9, y, 9, 14);
+      }
     }), true));
+  }
+  function signTex(text, color) {
+    return tex('sign' + text, () => canvasTex(makeCanvas(256, 96, (g) => {
+      RG.fillRR(g, 4, 4, 248, 88, 16, color || '#a8693a', '#6b3f1f', 6);
+      g.fillStyle = '#fff'; g.font = 'bold 44px ' + RG.FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(text, 128, 50);
+    })));
+  }
+  function boostSignTex() {
+    return tex('boostsign', () => canvasTex(makeCanvas(128, 128, (g) => {
+      g.beginPath(); g.arc(64, 64, 58, 0, 6.3); g.fillStyle = '#ffb703'; g.fill();
+      g.lineWidth = 8; g.strokeStyle = '#ffffff'; g.stroke();
+      g.fillStyle = '#ffffff';
+      for (const y of [30, 62]) {
+        g.beginPath(); g.moveTo(30, y + 30); g.lineTo(64, y); g.lineTo(98, y + 30); g.lineTo(84, y + 30); g.lineTo(64, y + 13); g.lineTo(44, y + 30); g.closePath(); g.fill();
+      }
+    })));
   }
   function faceTex(id, back) {
     return tex('face' + id + back, () => canvasTex(makeCanvas(128, 128, (g) => {
@@ -259,7 +282,7 @@
     pine: [['trunk', '#6b4a2a', 0, 0.3, 0, 1, 0.6, 1], ['cone', '#2c7a37', 0, 1.1, 0, 0.95, 1.5, 0.95], ['cone', '#3e9447', 0, 1.9, 0, 0.65, 1.1, 0.65]],
     snowpine: [['trunk', '#6b4a2a', 0, 0.3, 0, 1, 0.6, 1], ['cone', '#2a5e45', 0, 1.1, 0, 0.95, 1.5, 0.95], ['cone', '#f4f9ff', 0, 1.85, 0, 0.62, 1.0, 0.62]],
     bush: [['ico', '#3c9a43', 0, 0.45, 0, 0.9, 0.65, 0.9], ['ico', '#4cb153', 0.3, 0.7, 0.2, 0.55, 0.5, 0.55]],
-    hedge: [['ico', '#2f8f3a', 0, 0.55, 0, 1, 0.85, 1], ['ico', '#43a84b', 0.35, 0.85, -0.2, 0.65, 0.55, 0.65], ['ico', '#3c9a43', -0.3, 0.8, 0.3, 0.6, 0.5, 0.6]],
+    hedge: [['ico', '#2f8f3a', 0, 0.35, 0, 0.9, 0.55, 0.9], ['ico', '#43a84b', 0.35, 0.55, -0.2, 0.55, 0.4, 0.55], ['ico', '#3c9a43', -0.3, 0.5, 0.3, 0.5, 0.38, 0.5]],
     flowerbush: [['ico', '#2f8f3a', 0, 0.5, 0, 0.9, 0.7, 0.9], ['sphere', '#ff6b8b', 0.3, 0.95, 0.2, 0.14, 0.14, 0.14], ['sphere', '#ffd23f', -0.35, 0.85, -0.1, 0.13, 0.13, 0.13], ['sphere', '#ffffff', 0.05, 1.05, -0.35, 0.13, 0.13, 0.13], ['sphere', '#ff6b8b', -0.1, 0.95, 0.4, 0.12, 0.12, 0.12]],
     rock: [['dodeca', '#8b8f98', 0, 0.3, 0, 0.8, 0.55, 0.7]],
     mushroom: [['cyl', '#f4ead8', 0, 0.35, 0, 0.25, 0.7, 0.25], ['hemi', '#e2392f', 0, 0.65, 0, 0.9, 0.7, 0.9]],
@@ -455,10 +478,32 @@
       }
 
       // shortcuts (dirt), drawn just under the main road
+      const curbGap = { '-1': new Set(), '1': new Set() };
       for (const sc of T.shortcuts) {
         const fr = flatFrames(sc.s, 0.7);
-        const t = dirtTex();
-        group.add(new THREE.Mesh(ribbon(fr, [-sc.width / 2 - 8, sc.width / 2 + 8], { vScale: 256 }), lambert({ map: t, polygonOffset: true, polygonOffsetFactor: -1 })));
+        group.add(new THREE.Mesh(ribbon(fr, [-sc.width / 2 - 10, sc.width / 2 + 10], { vScale: 256 }), lambert({ map: dirtTex(), side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 })));
+        // open the curb where the sandy path leaves / joins the road
+        for (const [end, from, to] of [[sc.a, -6, 45], [sc.b, -45, 6]]) {
+          for (let d = from; d <= to; d++) {
+            const k = (end + d + N) % N, m = T.s[k];
+            for (const side of [-1, 1]) {
+              const cx = m.x - m.ty * side * (W / 2 + 8), cy = m.y + m.tx * side * (W / 2 + 8);
+              for (let i = 0; i < sc.N; i += 2) {
+                if ((sc.s[i].x - cx) ** 2 + (sc.s[i].y - cy) ** 2 < (sc.width / 2 + 6) ** 2) { curbGap[side].add(k); break; }
+              }
+            }
+          }
+        }
+        // a wooden "SNARVEI" sign by the entrance
+        const q = sc.s[Math.min(sc.N - 1, (sc.k0 || 0) + 2)];
+        const side = ((q.x - T.s[sc.a].x) * -T.s[sc.a].ty + (q.y - T.s[sc.a].y) * T.s[sc.a].tx) >= 0 ? 1 : -1;
+        const m = T.s[(sc.a + 4) % N];
+        const off = side * (W / 2 + 34);
+        const sx = m.x - m.ty * off, sy = m.y + m.tx * off;
+        const postM = new THREE.Mesh(G.box, lambert({ color: '#6b3f1f' }));
+        postM.scale.set(8, 90, 8); postM.position.set(sx, 45, sy); group.add(postM);
+        const board = new THREE.Sprite(new THREE.SpriteMaterial({ map: signTex('SNARVEI') }));
+        board.scale.set(110, 41, 1); board.position.set(sx, 100, sy); group.add(board);
       }
 
       // main road + curbs (no road over the jump water)
@@ -467,8 +512,8 @@
       const roadMat = lambert({ map: roadTex(th), side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
       group.add(new THREE.Mesh(ribbon(closed, [-W / 2, -W / 4, 0, W / 4, W / 2], { skip }), roadMat));
       const curbMat = lambert({ map: curbTex(th), side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
-      group.add(new THREE.Mesh(ribbon(closed, [W / 2, W / 2 + 16], { skip, vScale: 68 }), curbMat));
-      group.add(new THREE.Mesh(ribbon(closed, [-W / 2 - 16, -W / 2], { skip, vScale: 68 }), curbMat));
+      group.add(new THREE.Mesh(ribbon(closed, [W / 2, W / 2 + 16], { skip: (i) => skip(i) || curbGap['1'].has(i % N), vScale: 68 }), curbMat));
+      group.add(new THREE.Mesh(ribbon(closed, [-W / 2 - 16, -W / 2], { skip: (i) => skip(i) || curbGap['-1'].has(i % N), vScale: 68 }), curbMat));
 
       // walls along tunnels, loops and wall-rides
       const special = [];
@@ -569,14 +614,22 @@
         for (let i = 0; i < 32; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#111' : '#fff'; g.fillRect(i * 16, j * 16, 16, 16); g.fillRect(i * 16, 64 + j * 16, 16, 16); }
         g.fillStyle = '#e8423f'; g.fillRect(0, 32, 512, 32);
         g.fillStyle = '#fff'; g.font = 'bold 28px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText('FINISH', 256, 49);
+        g.fillText('MÅL', 256, 49);
       })) }));
       banner.scale.set(10, 48, W + 88); banner.position.set(0, 186, 0);
       arch.add(banner);
       arch.position.set(s0.x, ROAD_Y, s0.y); arch.rotation.y = -a0;
       group.add(arch);
       this.boostTex = boostTex();
+      this.boostSigns = [];
       for (const bo of T.boosts) {
+        const f0 = F[bo.i];
+        const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: boostSignTex() }));
+        sign.scale.set(78, 78, 1);
+        sign.userData.base = V(bo.x, f0.p.y, bo.y).addScaledVector(f0.u, 85);
+        sign.position.copy(sign.userData.base);
+        group.add(sign);
+        this.boostSigns.push(sign);
         const f = F[bo.i];
         const m = new THREE.Mesh(new THREE.PlaneGeometry(90, 100).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial(Object.assign({ map: this.boostTex }, onRoad)));
         m.matrixAutoUpdate = false;
@@ -666,23 +719,28 @@
       const T = this.race.T, N = T.N, F = buildFrames(T);
       const lat = RG.clamp(car.latDist, -T.width / 2, T.width / 2);
       const k = car.idx;
-      const loopFrame = (li, a) => {
-        const f = T._loopShapes[li].frame(a);
+      // In and just after a loop, measure `back` along the 3D loop itself, so
+      // the camera stays a steady distance behind the car all the way round.
+      const atLen = (li, len) => {
+        const f = T._loopShapes[li].frameAtLen(len);
         return { p: f.p.clone().addScaledVector(f.b, lat), u: f.u, t: f.t };
       };
-      if (T.special[k] === 3) {
-        const li = T.loops.findIndex((l) => ((k - l.ls + N) % N) <= l.n);
-        const L = T._loopShapes[li];
-        const a = (car.x - L.origin.x) * L.d.x + (car.y - L.origin.y) * L.d.z - back;
-        if (a >= 0) return loopFrame(li, a);
-        const f = F[(T.loops[li].ls + Math.round(a / T.step) + N) % N];
+      const before = (li, dist) => {
+        const f = F[(T.loops[li].ls - Math.round(dist / T.step) + N) % N];
         return { p: f.p.clone().addScaledVector(f.b, lat), u: f.u, t: f.t };
+      };
+      for (let li = 0; li < T.loops.length; li++) {
+        const l = T.loops[li], L = T._loopShapes[li];
+        const into = (k - l.ls + N) % N;
+        let carLen = null;
+        if (into <= l.n) carLen = L.lenOf((car.x - L.origin.x) * L.d.x + (car.y - L.origin.y) * L.d.z);
+        else if (into - l.n < back / T.step) carLen = L.Lc + (into - l.n) * T.step;
+        if (carLen == null) continue;
+        const camLen = carLen - back;
+        if (camLen >= 0) return atLen(li, Math.min(camLen, L.Lc));
+        return before(li, -camLen);
       }
       const kb = (k - Math.round(back / T.step) + N) % N;
-      if (T.special[kb] === 3) {
-        const li = T.loops.findIndex((l) => ((kb - l.ls + N) % N) <= l.n);
-        return loopFrame(li, ((kb - T.loops[li].ls + N) % N) * T.step);
-      }
       const f = F[kb];
       return { p: f.p.clone().addScaledVector(f.b, lat), u: f.u, t: f.t };
     }
@@ -744,6 +802,7 @@
         d.fish[i].position.set(f.x + Math.cos(a) * f.r, -70 - (i % 5) * 30, f.y + Math.sin(a) * f.r);
       });
       if (this.boostTex) this.boostTex.offset.y = (t * 1.6) % 1;
+      (this.boostSigns || []).forEach((sg, i) => { sg.position.copy(sg.userData.base); sg.position.y += Math.sin(t * 3 + i) * 8; });
 
       // particles
       const pa = d.points.geometry.attributes.position, ca = d.points.geometry.attributes.color;
@@ -795,16 +854,18 @@
         for (let d = -40; d <= 40 && !near; d += 4) if (T.special[(p.idx + d + N) % N] >= 2) near = true;
         c.rail = (c.rail || 0) + ((near ? 1 : 0) - (c.rail || 0)) * Math.min(1, dt * 3);
         if (c.rail > 0.01) {
-          const rf = this.railFrame(p, 190);
-          const rTarget = rf.p.clone().addScaledVector(rf.u, 80);
+          const rf = this.railFrame(p, 200);
+          const rTarget = rf.p.clone().addScaledVector(rf.u, 70);
           const rLook = pf.pos.clone().addScaledVector(pf.up, 25).addScaledVector(pf.fwd, 60);
           target.lerp(rTarget, c.rail); look.lerp(rLook, c.rail);
-          c.up.lerp(rf.u, c.rail * (1 - Math.exp(-dt * 8))).normalize();
+          c.up.lerp(rf.u, c.rail * (1 - Math.exp(-dt * 14))).normalize();
+          c.railSnap = c.rail > 0.5;
         }
         cam.up.copy(c.up);
       }
       if (!c.pos) c.pos = target.clone();
-      c.pos.lerp(target, 1 - Math.exp(-dt * 9));
+      // on the rail (loops, wall-rides) follow tightly so the view doesn't swing
+      c.pos.lerp(target, 1 - Math.exp(-dt * (c.railSnap ? 20 : 9)));
       cam.position.copy(c.pos);
       const sp = RG.clamp(Math.abs(p.speed) / p.stats.maxSpeed, 0, 1.4);
       const fov = (mode === 'above' ? 55 : 60) + sp * 10;

@@ -1,6 +1,6 @@
 # barnespill – Rally Pals 🏁
 
-A racing game for kids that runs on **iPad, iPhone and Android** (and desktop browsers), and works **fully offline**.
+A racing game for kids (all text in Norwegian) that runs on **iPad, iPhone and Android** (and desktop browsers), and works **fully offline**.
 
 - Pick one of **8 racers** (Frida the fox, Bjørn the bear, Mia the cat, Fred the frog, Pingo the penguin, Rosa the bunny, Luna the unicorn, Robo the robot)
 - Pick one of **4 vehicles**, each handles differently: Go-Kart, Race Car, Monster Truck, Scooter
@@ -10,15 +10,15 @@ A racing game for kids that runs on **iPad, iPhone and Android** (and desktop br
 
 | # | Track | Difficulty | What's new |
 |---|-------|-----------|------------|
-| 1 | Sunny Meadow | Easy | Wide oval, slow opponents, **tutorial hints** that teach the controls |
-| 2 | Lazy River | Easy | Gentle S-curves, 3 laps |
-| 3 | Pine Forest | Medium | Sharper corners, narrower road, first **oil puddles** |
-| 4 | Shortcut Valley | Medium | The **longest track**, with two secret **dirt-road shortcuts** (one has an oil puddle) |
-| 5 | Ocean Adventure | Medium | A **loop-the-loop** by the start, then a beach track with a **glass tunnel under the sea** (fish!), a **ramp jump over water** and flowering bushes at the finish. Drive into the water and you get a *Splash!* and are put back on the road |
-| 6 | Stunt Park | Medium | Two **loop-the-loops** (upside down!) and two **wall-ride** turns (sideways!) |
-| 7 | Desert Canyon | Medium | Hairpin turns, more oil |
-| 8 | Snowy Peaks | Hard | **Icy, slippery road**, twisty |
-| 9 | Volcano Rush | Expert | Narrowest and twistiest, fastest opponents |
+| 1 | Solengen | Easy | Wide oval, slow opponents, **tutorial hints** that teach the controls |
+| 2 | Elvesvingen | Easy | Gentle S-curves, 3 laps |
+| 3 | Granskogen | Medium | Sharper corners, narrower road, first **oil puddles** |
+| 4 | Snarveidalen | Medium | The **longest track**, with two secret **dirt-road shortcuts** (one has an oil puddle) |
+| 5 | Haveventyret | Medium | A **loop-the-loop** by the start, then a beach track with a **glass tunnel under the sea** (fish!), a **ramp jump over water** and flowering bushes at the finish. Drive into the water and you get a *Splash!* and are put back on the road |
+| 6 | Stuntparken | Medium | Two **loop-the-loops** (upside down!) and two **wall-ride** turns (sideways!) |
+| 7 | Ørkenjuvet | Medium | Hairpin turns, more oil |
+| 8 | Snøfjellet | Hard | **Icy, slippery road**, twisty |
+| 9 | Vulkanløpet | Expert | Narrowest and twistiest, fastest opponents |
 
 ## Controls
 

@@ -3,23 +3,26 @@
   'use strict';
 
   RG.CHARACTERS = [
-    { id: 'fox',     name: 'Frida', animal: 'Fox',     color: '#f28c28' },
-    { id: 'bear',    name: 'Bjørn', animal: 'Bear',    color: '#a0632d' },
-    { id: 'cat',     name: 'Mia',   animal: 'Cat',     color: '#8d99a6' },
-    { id: 'frog',    name: 'Fred',  animal: 'Frog',    color: '#4fb83f' },
-    { id: 'penguin', name: 'Pingo', animal: 'Penguin', color: '#2f4a6b' },
-    { id: 'rabbit',  name: 'Rosa',  animal: 'Bunny',   color: '#f07aa5' },
-    { id: 'unicorn', name: 'Luna',  animal: 'Unicorn', color: '#a679f0' },
+    { id: 'fox',     name: 'Frida', animal: 'Rev',     color: '#f28c28' },
+    { id: 'bear',    name: 'Bjørn', animal: 'Bjørn',    color: '#a0632d' },
+    { id: 'cat',     name: 'Mia',   animal: 'Katt',     color: '#8d99a6' },
+    { id: 'frog',    name: 'Fred',  animal: 'Frosk',    color: '#4fb83f' },
+    { id: 'penguin', name: 'Pingo', animal: 'Pingvin', color: '#2f4a6b' },
+    { id: 'rabbit',  name: 'Rosa',  animal: 'Kanin',   color: '#f07aa5' },
+    { id: 'unicorn', name: 'Luna',  animal: 'Enhjørning', color: '#a679f0' },
     { id: 'robot',   name: 'Robo',  animal: 'Robot',   color: '#2fa3e6' },
   ];
 
   // Stats are 1..5. offroad = how well it copes with grass/sand/snow.
   RG.VEHICLES = [
-    { id: 'kart',    name: 'Go-Kart',       speed: 3, accel: 3, handling: 4, offroad: 2, desc: 'Easy to drive' },
-    { id: 'racer',   name: 'Race Car',      speed: 5, accel: 3, handling: 2, offroad: 1, desc: 'Super fast' },
-    { id: 'truck',   name: 'Monster Truck', speed: 3, accel: 2, handling: 2, offroad: 5, desc: 'Drives on grass' },
-    { id: 'scooter', name: 'Scooter',       speed: 2, accel: 5, handling: 5, offroad: 3, desc: 'Quick and nimble' },
+    { id: 'kart',    name: 'Gokart',        speed: 3, accel: 3, handling: 4, offroad: 2, desc: 'Lett å kjøre' },
+    { id: 'racer',   name: 'Racerbil',      speed: 5, accel: 3, handling: 2, offroad: 1, desc: 'Superrask' },
+    { id: 'truck',   name: 'Monstertruck',  speed: 3, accel: 2, handling: 2, offroad: 5, desc: 'Kjører fint i gresset' },
+    { id: 'scooter', name: 'Scooter',       speed: 2, accel: 5, handling: 5, offroad: 3, desc: 'Rask og lett å svinge' },
   ];
+
+  // shown on the track cards (the English keys are used as CSS classes)
+  RG.LEVEL_NAMES = { Easy: 'Lett', Medium: 'Middels', Hard: 'Vanskelig', Expert: 'Ekspert' };
 
   RG.charById = (id) => RG.CHARACTERS.find((c) => c.id === id) || RG.CHARACTERS[0];
   RG.vehById = (id) => RG.VEHICLES.find((v) => v.id === id) || RG.VEHICLES[0];
@@ -110,7 +113,7 @@
   // boosts/oil: t = position along the lap (0..1), lat = sideways (-0.5..0.5 of width).
   RG.TRACKS = [
     {
-      id: 'meadow', name: 'Sunny Meadow', difficulty: 'Easy', theme: 'meadow',
+      id: 'meadow', name: 'Solengen', difficulty: 'Easy', theme: 'meadow',
       autoShortcuts: 1,
       laps: 2, width: 300, tutorial: true,
       ai: [0.48, 0.53, 0.58, 0.63], rubber: 0.55,
@@ -120,7 +123,7 @@
       decoCount: 170,
     },
     {
-      id: 'river', name: 'Lazy River', difficulty: 'Easy', theme: 'river',
+      id: 'river', name: 'Elvesvingen', difficulty: 'Easy', theme: 'river',
       autoShortcuts: 2,
       laps: 3, width: 250,
       ai: [0.6, 0.65, 0.7, 0.75], rubber: 0.45,
@@ -130,7 +133,7 @@
       decoCount: 200,
     },
     {
-      id: 'forest', name: 'Pine Forest', difficulty: 'Medium', theme: 'forest',
+      id: 'forest', name: 'Granskogen', difficulty: 'Medium', theme: 'forest',
       autoShortcuts: 3,
       laps: 3, width: 215,
       ai: [0.68, 0.73, 0.78, 0.82], rubber: 0.32,
@@ -141,7 +144,7 @@
     },
     {
       // A long track with two secret dirt-road shortcuts.
-      id: 'valley', name: 'Shortcut Valley', difficulty: 'Medium', theme: 'valley',
+      id: 'valley', name: 'Snarveidalen', difficulty: 'Medium', theme: 'valley',
       autoShortcuts: 2,
       laps: 2, width: 230,
       ai: [0.68, 0.73, 0.78, 0.82], rubber: 0.3,
@@ -157,21 +160,21 @@
     {
       // Beach track: a glass tunnel under the sea, a ramp jump over water,
       // and flowering bushes at the finish line.
-      id: 'ocean', name: 'Ocean Adventure', difficulty: 'Medium', theme: 'ocean',
+      id: 'ocean', name: 'Haveventyret', difficulty: 'Medium', theme: 'ocean',
       autoShortcuts: 2,
       laps: 3, width: 230, finishBushes: true,
       ai: [0.68, 0.73, 0.78, 0.83], rubber: 0.3,
-      points: [[0, -1200], [600, -1200], [1200, -1200], [2000, -900], [2300, -200], [2000, 500], [1500, 900], [1300, 1600], [800, 2300], [0, 2500], [-800, 2300], [-1300, 1600], [-1500, 900], [-2100, 500], [-2400, -200], [-2000, -900], [-1200, -1200]],
+      points: [[0, -1200], [600, -1200], [900, -1200], [1200, -1200], [2000, -900], [2300, -200], [2000, 500], [1500, 900], [1300, 1600], [800, 2300], [0, 2500], [-800, 2300], [-1300, 1600], [-1500, 900], [-2100, 500], [-2400, -200], [-2000, -900], [-1200, -1200]],
       sea: [[[-4200, 1300], [-2600, 1450], [-1000, 1250], [0, 1380], [1000, 1250], [2600, 1450], [4200, 1300], [4200, 4400], [-4200, 4400]]],
       jumps: [{ at: [-2250, -560], gap: 170 }],
-      loops: [{ at: [40, -1200], radius: 130 }],
+      loops: [{ at: [40, -1200], radius: 190 }],
       boosts: [{ at: [-2330, -330], lat: 0 }, { t: 0.08, lat: 0 }, { at: [800, 2300], lat: 0 }],
       oil: [],
       decoCount: 300,
     },
     {
       // Stunt track: two loop-the-loops (upside down!) and two wall-ride turns (sideways!).
-      id: 'stunt', name: 'Stunt Park', difficulty: 'Medium', theme: 'park',
+      id: 'stunt', name: 'Stuntparken', difficulty: 'Medium', theme: 'park',
       laps: 3, width: 240,
       ai: [0.68, 0.73, 0.78, 0.83], rubber: 0.3,
       points: [[0, -1300], [700, -1300], [1050, -1300], [1400, -1300], [2200, -1100], [2500, -400], [2200, 300], [1400, 500], [700, 500], [0, 500], [-700, 500], [-1400, 500], [-2200, 300], [-2500, -400], [-2200, -1100], [-1400, -1300], [-700, -1300]],
@@ -182,7 +185,7 @@
       decoCount: 300,
     },
     {
-      id: 'desert', name: 'Desert Canyon', difficulty: 'Medium', theme: 'desert',
+      id: 'desert', name: 'Ørkenjuvet', difficulty: 'Medium', theme: 'desert',
       autoShortcuts: 3,
       laps: 3, width: 195,
       ai: [0.74, 0.79, 0.84, 0.88], rubber: 0.25,
@@ -192,7 +195,7 @@
       decoCount: 230,
     },
     {
-      id: 'snow', name: 'Snowy Peaks', difficulty: 'Hard', theme: 'snow',
+      id: 'snow', name: 'Snøfjellet', difficulty: 'Hard', theme: 'snow',
       autoShortcuts: 3,
       laps: 3, width: 180,
       ai: [0.78, 0.83, 0.88, 0.92], rubber: 0.2,
@@ -202,7 +205,7 @@
       decoCount: 300,
     },
     {
-      id: 'volcano', name: 'Volcano Rush', difficulty: 'Expert', theme: 'volcano',
+      id: 'volcano', name: 'Vulkanløpet', difficulty: 'Expert', theme: 'volcano',
       autoShortcuts: 3,
       laps: 3, width: 165,
       ai: [0.82, 0.87, 0.92, 0.96], rubber: 0.14,
