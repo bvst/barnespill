@@ -1,0 +1,17 @@
+{
+  "name": "Dyrepasseren",
+  "short_name": "Dyrepasser",
+  "description": "Pass på dyrene: gi dem mat, bad, lek og søvn – og pynt dem!",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#FFE2B0",
+  "theme_color": "#FFB347",
+  "lang": "no",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
