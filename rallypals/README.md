@@ -1,4 +1,6 @@
-# barnespill – Rally Pals 🏁
+# barnespill – Bilvenner 🏁
+
+(Earlier called *Rally Pals*. The folder, web address and saved data still use `rallypals`, so installed copies keep working.)
 
 A racing game for kids (all text in Norwegian) that runs on **iPad, iPhone and Android** (and desktop browsers), and works **fully offline**.
 
