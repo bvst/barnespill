@@ -25,6 +25,31 @@ const wait = (p, ms) => p.waitForTimeout(ms);
 
   const srv = await serve(8143);
   const browser = await chromium.launch();
+
+  // Enhetens egen stemme: bare en norsk stemme skal brukes, aldri dansk eller engelsk.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 } });
+    const page = await ctx.newPage();
+    await page.addInitScript(() => {
+      const voices = [{ name: 'Samantha', lang: 'en-US', localService: true }, { name: 'Sara', lang: 'da-DK', localService: true },
+        { name: 'Nora', lang: 'nb-NO', localService: true }];
+      window.__spoken = [];
+      Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: () => voices, addEventListener() {}, cancel() {}, resume() {}, paused: false,
+        speak(u) { window.__spoken.push({ text: u.text, voice: u.voice && u.voice.name, lang: u.lang }); setTimeout(() => u.onend && u.onend(), 50); } } });
+      Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, value: function (t) { this.text = t; } });
+    });
+    await page.goto('http://localhost:8143/index.html');
+    await wait(page, 400);
+    await page.mouse.click(590, 410);
+    await wait(page, 300);
+    const key = await page.evaluate(() => Object.keys(TB.PHRASES)[0]);
+    await page.evaluate((k) => TB.audio.say(k), key);
+    await wait(page, 600);
+    const spoken = (await page.evaluate(() => window.__spoken)).filter((x) => x.text.trim());
+    check(spoken.length >= 1, 'device voice speaks the phrases');
+    check(spoken.length > 0 && spoken.every((x) => x.voice === 'Nora' && x.lang === 'nb-NO'), 'device voice is always the Norwegian one ' + JSON.stringify(spoken));
+    await ctx.close();
+  }
   const sizes = [['ipad-land', 1180, 820], ['phone-land', 844, 390], ['ipad-port', 820, 1180], ['phone-port', 390, 844]].filter((x) => !process.env.ONLY || x[0] === process.env.ONLY);
   for (const [name, w, h] of sizes) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'allow' });
