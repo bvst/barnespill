@@ -101,7 +101,17 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
 h1 { margin: 4px 0; font-size: 38px; color: var(--accent); text-shadow: 0 3px 0 #ffe0b8; }
 h2 { margin: 2px 0 8px; font-size: 30px; }
 .sub { margin: 0 0 6px; font-weight: 700; opacity: .8; }
-.parade { width: 100%; height: 110px; display: block; }
+.parade { width: 100%; height: 84px; display: block; }
+.tracks { display: flex; gap: 12px; margin: 8px 0 6px; }
+.track {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: linear-gradient(#fff3d6, #ffd59a); border-radius: 22px; padding: 6px 6px 10px;
+  box-shadow: 0 6px 0 #e0a050; border: 3px solid #fff;
+}
+.track.katt { background: linear-gradient(#ffe8c8, #f7b267); box-shadow: 0 6px 0 #c9782a; }
+.track:active { transform: translateY(4px); box-shadow: 0 2px 0 #c9782a; }
+.track b { font-size: 21px; font-weight: 900; color: #c2410c; }
+.track-best { font-size: 14px; font-weight: 800; opacity: .8; min-height: 1em; }
 .menu-card { position: relative; }
 .back-link {
   position: absolute; left: 14px; top: 14px;
@@ -109,7 +119,7 @@ h2 { margin: 2px 0 8px; font-size: 30px; }
   padding: 8px 14px; border-radius: 20px; box-shadow: 0 3px 0 #b9a8e0;
 }
 .back-link:active { transform: translateY(3px); box-shadow: 0 0 0 #b9a8e0; }
-@media (max-width: 520px) { .menu-card h1 { margin-top: 40px; } }
+@media (max-width: 520px) { .menu-card h1 { margin-top: 40px; } .tracks { flex-direction: column; } }
 .preview { width: 230px; height: 140px; display: block; margin: 0 auto; }
 .big-btn {
   background: linear-gradient(#ffb347, #ff7b2e); color: #fff; font-size: 26px; font-weight: 900;
@@ -143,7 +153,10 @@ tr + tr td { border-top: 2px dashed #f0dcc0; }
   .card { padding: 10px 18px; border-radius: 22px; }
   h1 { font-size: 28px; }
   h2 { font-size: 24px; margin: 0 0 4px; }
-  .parade { height: 80px; }
+  .parade { height: 62px; }
+  .track b { font-size: 18px; }
+  .tracks { margin: 4px 0; }
+  .sub { display: none; }
   .preview { height: 100px; width: 170px; }
   .big-btn { font-size: 22px; padding: 10px 32px; margin: 4px; }
   .howto { font-size: 13px; line-height: 1.5; }
