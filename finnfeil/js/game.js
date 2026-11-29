@@ -8,10 +8,30 @@
   };
 
   // ---------- lyd ----------
+  // iPhone/iPad: Web Audio er stum når enheten står på lydløs. Ved å be om "avspilling"
+  // (eller spille en stille lydfil i løkke på eldre iOS) høres lyden likevel, slik som i en video.
+  const playbackSession = (() => {
+    let el = null;
+    document.addEventListener('visibilitychange', () => { if (el && document.hidden) el.pause(); });
+    return function () {
+      try {
+        if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; }
+        if (!/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) || !('ontouchend' in document)) return;
+        if (!el) {
+          el = document.createElement('audio');
+          el.setAttribute('x-webkit-airplay', 'deny');
+          el.loop = true; el.preload = 'auto';
+          el.src = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+        }
+        const p = el.play(); if (p && p.catch) p.catch(() => {});
+      } catch (e) { /* lyd er valgfritt */ }
+    };
+  })();
   let actx = null, soundOn = store.get('sound', true);
   function tone(freq, t0, dur, type, vol) {
     if (!soundOn) return;
     try {
+      playbackSession();
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       if (actx.state === 'suspended') actx.resume();
       const t = actx.currentTime + t0, o = actx.createOscillator(), gn = actx.createGain();
