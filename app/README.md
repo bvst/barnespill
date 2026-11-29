@@ -4,17 +4,17 @@ Spillene pakket som en ekte app med [Capacitor](https://capacitorjs.com), slik a
 spille sammen over **Bluetooth, uten internett og uten Wi-Fi** (for eksempel på et fly).
 Virker mellom iPad/iPhone og Android.
 
-Spillene i `../dyrelopet` og `../rallypals` er de samme som på nettsiden. De kopieres inn i appen
-når den bygges.
+Alle spillene som står på forsiden (`../index.html`) kopieres inn i appen når den bygges, og
+startsiden lages av den samme forsiden. Nye spill kommer derfor automatisk med i appen.
 
 ## Mapper
 
 | Mappe | Innhold |
 |---|---|
-| `web/` | Appens egne sider: startsiden, `link-test/` (Bluetooth-test) og `shared/link.js` |
+| `web/` | Appens egne sider: `link-test/` (Bluetooth-test), `shared/link.js` og `home-extra.html` (ekstra kort på startsiden) |
 | `plugins/nearby-link/` | Bluetooth-tillegget: Swift for iOS (`ios/`) og Kotlin for Android (`android/`) |
 | `ios/`, `android/` | Xcode- og Android-prosjektene (laget av Capacitor) |
-| `tools/build-web.js` | Bygger `www/` = `web/` + spillene |
+| `tools/build-web.js` | Bygger `www/` = `web/` + spillene + startsiden |
 | `www/` | Generert, ikke i git |
 
 ## Bygge for iPhone/iPad (TestFlight)
