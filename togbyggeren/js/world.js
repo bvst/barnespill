@@ -57,6 +57,75 @@ function act() { return isFree() ? S.trains.map((_, i) => i) : [0]; }
 // Alle oppdragene er åpne: barnet kan velge hvilket som helst, i hvilken rekkefølge det vil.
 // Det første som ikke er klart ennå, er markert som forslag.
 function suggested() { const i = MISSIONS.findIndex((_, k) => !S.done[k]); return i < 0 ? -1 : i; }
+const WAGON_COL = { person: '#2F7FE0', gods: '#3BAA4A', tank: '#F2F2EE' };
+function neededWagon(m) {
+  if (!m.goal) return null;
+  if (m.goal.kind === 'people') return 'person';
+  if (m.goal.kind === 'cargo') return TB.CARGO[m.goal.cargo].wagon;
+  return null;
+}
+// Hvor toget bør kjøre nå for å komme videre i oppdraget (bokstaven for en bygning), eller null.
+function wantedTarget() {
+  const m = mission();
+  if (!m.goal || isFree()) return null;
+  const ws = S.trains[0].wagons;
+  if (m.goal.kind === 'people') return ws.some((w) => w.type === 'person' && w.people) ? m.goal.at : 'T';
+  if (m.goal.kind !== 'cargo') return null;
+  const cg = m.goal.cargo;
+  if (ws.some((w) => w.cargo === cg)) return 'T';
+  if (cg === 'planker') return ws.some((w) => w.cargo === 'tommer') || S.sag.stock > 0 ? 'S' : 'F';
+  for (const k in TB.BUILDINGS) if (TB.BUILDINGS[k].gives === cg && !TB.BUILDINGS[k].makes) return k;
+  return null;
+}
+// Fører sporet fra ruta (c,r), inn fra kanten e og videre langs rute nr. idx, fram til en stasjon ved målet?
+function leadsTo(c, r, e, idx, target) {
+  let p = R.at(S.board, c, r);
+  const rt0 = p.routes[idx];
+  if (!rt0.includes(e)) return false;
+  let out = rt0[0] === e ? rt0[1] : rt0[0];
+  for (let k = 0; k < 80; k++) {
+    c += R.DX[out]; r += R.DY[out];
+    p = R.at(S.board, c, r);
+    if (!p) return false;
+    const inE = R.OPP(out);
+    if (p.kind === 'station') { const sb = R.stationBuilding(c, r); if (sb && sb.ch === target) return true; }
+    const pick = R.pickRoute(p, inE);
+    if (!pick || pick.a === pick.b) return false;
+    out = pick.b;
+  }
+  return false;
+}
+// Første sporveksel foran toget (inntil 3 ruter fram) som toget kjører rett inn i fra spissen.
+function switchAhead(i) {
+  const o = trainObj(i); if (!o) return null;
+  const last = o.segs[o.segs.length - 1];
+  if (last.a === last.b) return null;
+  let c = last.c, r = last.r, out = last.b;
+  for (let k = 0; k < 3; k++) {
+    c += R.DX[out]; r += R.DY[out];
+    const p = R.at(S.board, c, r);
+    if (!p) return null;
+    const pick = R.pickRoute(p, R.OPP(out));
+    if (!pick || pick.a === pick.b) return null;
+    if (R.isSwitch(p) && !pick.trailing) return { c, r, e: R.OPP(out), p };
+    out = pick.b;
+  }
+  return null;
+}
+let switchUrge = null;   // { col, row }: spaken som blinker fordi toget er på vei feil vei
+let shopUrge = null;     // vogntypen toget mangler: tog-knappen blinker
+function updateHints() {
+  switchUrge = null;
+  const target = wantedTarget();
+  if (!target || !S.trains[0].running) return;
+  const sw = switchAhead(0);
+  if (!sw) return;
+  const other = 1 - sw.p.state;
+  if (!leadsTo(sw.c, sw.r, sw.e, sw.p.state, target) && leadsTo(sw.c, sw.r, sw.e, other, target)) {
+    switchUrge = { col: sw.c, row: sw.r };
+    sayOnce('switch_' + target, 15);
+  }
+}
 let overlay = null;      // «Du klarte det!»
 let newPieces = new Set();
 function startMission(i, fresh) {
@@ -70,10 +139,14 @@ function startMission(i, fresh) {
     S.stats[m.id] = { people: {}, cargo: {}, won: false };
   }
   S.board = b;
-  // Hopper man rett til et passasjeroppdrag uten å ha bygget toget, får toget en personvogn.
-  if (m.goal && m.goal.kind === 'people' && !S.trains[0].wagons.some((w) => w.type === 'person')) {
-    S.trains[0].wagons.push({ type: 'person', color: '#2F7FE0', cargo: null, people: 0 });
+  // Mangler toget vogna oppdraget trenger (for eksempel fordi barnet hoppet over verkstedet),
+  // kobles den på automatisk, så barnet ikke blir sittende fast.
+  const need = neededWagon(m);
+  const tr0 = S.trains[0];
+  if (need && !tr0.wagons.some((w) => w.type === need) && tr0.wagons.length < TB.MAX_WAGONS) {
+    tr0.wagons.push({ type: need, color: WAGON_COL[need], cargo: null, people: 0 });
   }
+  shopUrge = null;
   S.trains.forEach((t) => { t.pos = null; t.running = true; for (const w of t.wagons) { w.cargo = null; w.people = 0; } });
   rt.length = 0;
   act().forEach((i2) => { if (i2 === 0) placeStart(); else placeTrain(i2); });
@@ -465,12 +538,24 @@ function stationStop(i, col, row) {
       delay += 0.35; loaded = true; missing = null;
     }
   });
+  // toget har ingen vogn som passer (kanskje ingen vogner i det hele tatt)
+  if (B.gives && !loaded && !delivered && !missing) {
+    const need = TB.CARGO[B.gives].wagon;
+    if (!tr.wagons.some((w) => w.type === need)) missing = need;
+  }
   st.timer = 1.4 + delay;
   if (delivered) A.say('delivered');
   else if (loaded) A.say('loaded');
   else if (people && B.people) A.say('all_aboard');
   else if (peopleOff) A.say('thanks_trip');
-  else if (missing && !tr.wagons.some((w) => w.type === missing)) sayOnce(missing === 'tank' ? 'need_tank' : 'need_gods', 20);
+  else if (missing && !tr.wagons.some((w) => w.type === missing)) {
+    // Bare når oppdraget trenger denne vogna (eller i fri lek): vis veien til verkstedet.
+    const wanted = isFree() || neededWagon(mission()) === missing;
+    if (wanted && i === 0) {
+      shopUrge = missing;
+      if (U.T - (lastSaid.shop_hint || -99) > 20) { lastSaid.shop_hint = U.T; A.say([missing === 'tank' ? 'need_tank' : 'need_gods', 'shop_hint']); }
+    } else sayOnce(missing === 'tank' ? 'need_tank' : 'need_gods', 20);
+  }
   else if (B.makes && S.sag.logs > 0 && !S.sag.stock) sayOnce('sawing', 20);
   U.save();
 }
@@ -598,7 +683,7 @@ function drawBoard(t) {
     c.translate(col * T + ox, r * T);
     const ter = TB.MAP[r][col];
     ART.drawPiece(c, p, T, {
-      terrain: ter, t, hint: mode === 'drive',
+      terrain: ter, t, hint: mode === 'drive', urge: !!(switchUrge && switchUrge.col === col && switchUrge.row === r),
       building: p.kind === 'station' ? R.stationBuilding(col, r) : null,
       open: open.filter((o) => o.c === col && o.r === r).map((o) => o.e)
     });
@@ -778,7 +863,11 @@ function drawNav(t) {
       const k = 1 + Math.sin(t * 5) * 0.04;
       button(p.x, p.y, p.w, p.h, { id: 'next', bg: '#FFD23F', r: Math.min(p.w, p.h) * 0.3, draw: (x, y, z) => ART.iconFlag(c, x, y, z * 0.62 * k), tap: () => { A.sfx.fanfare(); nextMission(); } });
     }
-    if (it.id === 'shop') button(p.x, p.y, p.w, p.h, { id: 'shop', draw: (x, y, z) => trainIcon(S.trains[0], x, y, z * 0.85), tap: () => { A.sfx.tap(); U.save(true); U.go('shop'); } });
+    if (it.id === 'shop') {
+      if (shopUrge && S.trains[0].wagons.some((w) => w.type === shopUrge)) shopUrge = null;
+      const urge = !!shopUrge, k = urge ? 1 + Math.sin(t * 7) * 0.08 : 1;
+      button(p.x, p.y, p.w, p.h, { id: 'shop', active: urge, ring: '#FFB020', bg: urge ? '#FFF1C2' : null, draw: (x, y, z) => trainIcon(S.trains[0], x, y, z * 0.85 * k), tap: () => { A.sfx.tap(); U.save(true); U.go('shop'); } });
+    }
     if (it.id === 'explain') button(p.x, p.y, p.w, p.h, { id: 'explain', draw: (x, y, z) => ART.iconLens(c, x, y, z * 0.62), tap: () => { A.sfx.tap(); U.go('explain'); } });
     if (it.id === 'sound') button(p.x, p.y, p.w, p.h, { id: 'sound', draw: (x, y, z) => ART.iconSound(c, x, y, z * 0.55, !A.isMuted()), tap: () => { S.sound = A.isMuted(); A.setMuted(!S.sound); A.sfx.tap(); U.save(); } });
   }
@@ -849,9 +938,11 @@ const world = {
     for (let x = 0; x < W; x += 60) c.fillRect(x, 0, 3, H);
     if (L.rotate) { drawRotate(t); return; }
     // logikk
+    if (mode !== 'drive' || overlay) switchUrge = null;
     if (mode === 'drive' && !overlay) {
       for (const i of act()) stepTrain(i, dt);
       stepSaw(dt);
+      updateHints();
     }
     stepRoad(dt);
     for (let k = timers.length - 1; k >= 0; k--) if (U.T >= timers[k].t) { const f = timers[k].fn; timers.splice(k, 1); f(); }
@@ -1072,6 +1163,7 @@ TB.world = {
   get mode() { return mode; }, setMode, get tool() { return tool; }, setTool: (t) => { tool = t; },
   layout: () => L, carPoses, placeTrain, revalidate, trainLength, carsOf, stationStop, crossK, roadCars: () => roadCars,
   freshState, presetBoard, rt, receive, startMission, placeStart, goMission, nextMission, progress, stats, mission, reverseTrain,
-  get overlay() { return overlay; }, set overlay(v) { overlay = v; }, checkDesign
+  get overlay() { return overlay; }, set overlay(v) { overlay = v; }, checkDesign,
+  get switchUrge() { return switchUrge; }, get shopUrge() { return shopUrge; }
 };
 })();

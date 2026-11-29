@@ -75,6 +75,35 @@ const wait = (p, ms) => p.waitForTimeout(ms);
     await ctx.close();
   }
 
+  // Steinoppdraget for et barn som hopper rett dit: godsvogn kobles på, spaken blinker, og tog-knappen blinker hvis vogna mangler.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1180, height: 820 } });
+    const page = await ctx.newPage();
+    await page.goto('http://localhost:8143/index.html');
+    await wait(page, 400);
+    await page.mouse.click(590, 410);
+    await wait(page, 300);
+    await page.evaluate(() => TB.world.goMission(5));
+    await wait(page, 300);
+    check(await page.evaluate(() => TB.S.trains[0].wagons.some((w) => w.type === 'gods')), 'mission 6 gets a freight wagon');
+    await page.evaluate(() => { TB.ui.timeScale = 4; });
+    let urged = false;
+    for (let k = 0; k < 60 && !urged; k++) { await wait(page, 100); urged = await page.evaluate(() => !!TB.world.switchUrge); }
+    check(urged, 'the switch to the mine blinks when the train comes');
+    const sw = await page.evaluate(() => TB.world.switchUrge);
+    check(sw && sw.col === 9 && sw.row === 4, 'it is the switch below the mine ' + JSON.stringify(sw));
+    await page.evaluate(() => { const p = TB.S.board[4][9]; p.state = 1 - p.state; });
+    let won = false;
+    for (let k = 0; k < 80 && !won; k++) { await wait(page, 150); won = await page.evaluate(() => TB.world.stats().won); }
+    check(won, 'mission 6 done after following the hints');
+    // uten godsvogn: tog-knappen blinker når toget står ved gruva
+    await page.evaluate(() => { TB.ui.timeScale = 1; TB.world.overlay = null; TB.world.startMission(5, true); TB.S.trains[0].wagons = TB.S.trains[0].wagons.filter((w) => w.type !== 'gods'); TB.S.board[4][9].state = 1; TB.ui.timeScale = 4; });
+    let shop = false;
+    for (let k = 0; k < 80 && !shop; k++) { await wait(page, 150); shop = await page.evaluate(() => TB.world.shopUrge === 'gods'); }
+    check(shop, 'the train button blinks when the freight wagon is missing');
+    await ctx.close();
+  }
+
   const sizes = [['ipad-land', 1180, 820], ['phone-land', 844, 390], ['ipad-port', 820, 1180], ['phone-port', 390, 844]].filter((x) => !process.env.ONLY || x[0] === process.env.ONLY);
   for (const [name, w, h] of sizes) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'allow' });

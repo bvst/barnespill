@@ -5,7 +5,11 @@ Del av [Barnespill](../README.md).
 Et byggespill for barn fra omtrent 5 år som liker å bygge med Lego og togbaner av tre, og som vil forstå hvordan ting virker. Det er ingen tid. Barnet lærer én ting av gangen gjennom oppdrag, og ender opp med å bygge sin egen jernbane fritt, sette sammen sine egne tog og se hvordan alt henger sammen. Alt er tegnet med kode, og alle beskjeder blir lest opp på norsk, så barnet trenger ikke å kunne lese.
 
 ## Oppdragene – lær én ting av gangen
-Spillet starter med en rekke oppdrag. Hvert oppdrag lærer bort én ny ting. Når et oppdrag er klart, kommer en stjerne og to knapper: **gå videre** (flagget) eller **leke mer her** (pilene). Velger man å leke mer, står et gult flagg til høyre hele tiden, så man kan gå videre når man vil. Alle oppdragene er åpne, så barnet kan velge hvilket som helst og i hvilken rekkefølge det vil. Det første oppdraget som ikke er klart ennå, er markert som forslag. Hopper man rett til et passasjeroppdrag, får toget automatisk en personvogn. Skinnene man bygde i et oppdrag, er lagret.
+Spillet starter med en rekke oppdrag. Hvert oppdrag lærer bort én ny ting. Når et oppdrag er klart, kommer en stjerne og to knapper: **gå videre** (flagget) eller **leke mer her** (pilene). Velger man å leke mer, står et gult flagg til høyre hele tiden, så man kan gå videre når man vil. Alle oppdragene er åpne, så barnet kan velge hvilket som helst og i hvilken rekkefølge det vil. Det første oppdraget som ikke er klart ennå, er markert som forslag. Mangler toget vogna oppdraget trenger (for eksempel fordi barnet hoppet over verkstedet), kobles den på automatisk: personvogn til passasjerene, godsvogn til stein og planker, og tankvogn til melk.
+
+Spillet hjelper barnet på vei:
+- **Sporvekselen blinker:** kjører toget mot en sporveksel som peker feil vei, blir den gule spaken stor og blinker oransje. Spillet sier for eksempel «Trykk på den gule spaken, så kjører toget til gruva!».
+- **Tog-knappen blinker:** stopper toget ved for eksempel gruva uten riktig vogn, lyser tog-knappen til høyre gult. Spillet sier at man kan koble på vogna i verkstedet. Dette skjer bare når oppdraget trenger den vogna, eller i fri lek. Skinnene man bygde i et oppdrag, er lagret.
 
 | # | Oppdrag | Det nye man lærer | Man bygger med |
 |---|---|---|---|

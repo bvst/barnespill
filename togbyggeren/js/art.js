@@ -221,7 +221,7 @@ function drawPiece(c, p, T, opt) {
     c.fillStyle = '#F2F2F2'; for (let i = 0; i < 4; i++) c.fillRect(T * (0.2 + i * 0.17), -T * 0.1, T * 0.07, T * 0.22);
     c.restore();
   }
-  if (sw) drawSwitchLever(c, p, T, opt.t || 0, opt.hint);
+  if (sw) drawSwitchLever(c, p, T, opt.t || 0, opt.hint, opt.urge);
   if (opt.open) for (const e of opt.open) {
     const ex = TR.EDGE[e][0] * T, ey = TR.EDGE[e][1] * T;
     const pulse = 1 + Math.sin((opt.t || 0) * 5) * 0.15;
@@ -231,7 +231,7 @@ function drawPiece(c, p, T, opt) {
   c.restore();
 }
 // Spaken på sporvekselen: viser hvilken vei toget skal.
-function drawSwitchLever(c, p, T, t, hint) {
+function drawSwitchLever(c, p, T, t, hint, urge) {
   const sh = TR.shared(p.routes[0], p.routes[1]);
   const r = p.routes[p.state];
   const out = r[0] === sh ? r[1] : r[0];
@@ -240,8 +240,12 @@ function drawSwitchLever(c, p, T, t, hint) {
   const ox = TR.EDGE[out][0], oy = TR.EDGE[out][1];
   const cx = (sx * 0.55 + 0.5 * 0.45) * T, cy = (sy * 0.55 + 0.5 * 0.45) * T;
   const ang = Math.atan2(oy - sy, ox - sx);
-  const R = T * 0.15;
-  if (hint) {
+  // urge: toget er på vei feil vei, så spaken blir større og blinker oransje
+  const R = T * (urge ? 0.19 + Math.sin(t * 8) * 0.03 : 0.15);
+  if (urge) {
+    c.fillStyle = 'rgba(255,138,42,' + (0.35 + Math.sin(t * 8) * 0.25) + ')'; ell(c, cx, cy, R * 2.1, R * 2.1); c.fill();
+    c.strokeStyle = '#FF8A2A'; c.lineWidth = T * 0.06; ell(c, cx, cy, R * 1.7, R * 1.7); c.stroke();
+  } else if (hint) {
     c.strokeStyle = 'rgba(255,255,255,' + (0.5 + Math.sin(t * 6) * 0.4) + ')'; c.lineWidth = T * 0.05;
     ell(c, cx, cy, R * 1.6, R * 1.6); c.stroke();
   }
