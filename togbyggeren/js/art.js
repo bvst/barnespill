@@ -567,6 +567,20 @@ function drawBuilding(c, ch, x, y, w, h, T, st) {
     // tømmer som venter
     const m = Math.min(4, st.logs || 0);
     for (let i = 0; i < m; i++) { c.fillStyle = '#8A5A30'; ell(c, x + w * 0.82 + (i % 2) * T * 0.12, y + h * 0.3 - Math.floor(i / 2) * T * 0.1, T * 0.06, T * 0.06); c.fill(); }
+  } else if (ch === 'P') {
+    c.fillStyle = '#E9D3A0'; rr(c, x + T * 0.06, y + T * 0.06, w - T * 0.12, h - T * 0.12, T * 0.2); c.fill();
+    c.fillStyle = '#F7E4B4'; ell(c, x + w * 0.72, y + h * 0.6, T * 0.3, T * 0.22); c.fill();          // sandkasse
+    c.strokeStyle = '#C9A26A'; c.lineWidth = T * 0.03; c.stroke();
+    iconSlide(c, x + w * 0.26, y + h * 0.5, T * 0.75);
+    // huske
+    const hx = x + w * 0.72, hy = y + h * 0.2;
+    c.strokeStyle = '#8B5A2B'; c.lineWidth = T * 0.04;
+    c.beginPath(); c.moveTo(hx - T * 0.25, hy + T * 0.2); c.lineTo(hx - T * 0.18, hy - T * 0.1); c.lineTo(hx + T * 0.18, hy - T * 0.1); c.lineTo(hx + T * 0.25, hy + T * 0.2); c.stroke();
+    const sw = Math.sin(t * 2.5) * T * 0.06;
+    c.strokeStyle = '#555'; c.lineWidth = T * 0.015; c.beginPath(); c.moveTo(hx, hy - T * 0.1); c.lineTo(hx + sw, hy + T * 0.12); c.stroke();
+    c.fillStyle = '#E8443A'; c.fillRect(hx + sw - T * 0.06, hy + T * 0.12, T * 0.12, T * 0.03);
+    const v = Math.min(5, st.visitors || 0);
+    for (let i = 0; i < v; i++) drawPerson(c, x + w * (0.45 + (i % 3) * 0.12) + Math.sin(t * 2 + i) * T * 0.03, y + h * (0.85 - Math.floor(i / 3) * 0.2), T * 0.32, ['#E8443A', '#2F7FE0', '#3BAA4A', '#F5C21B', '#8E5BD8'][i]);
   } else if (ch === 'T') {
     c.fillStyle = '#D9D4C8'; rr(c, x + T * 0.04, y + T * 0.04, w - T * 0.08, h - T * 0.08, T * 0.12); c.fill();
     c.fillStyle = '#C2BCAE'; c.fillRect(x, y + h * 0.69, w * 0.45, T * 0.5); // veien inn i byen
@@ -623,13 +637,36 @@ function iconSound(c, x, y, s, on) {
   if (on) { c.beginPath(); c.arc(x + s * 0.08, y, s * 0.2, -0.8, 0.8); c.stroke(); c.beginPath(); c.arc(x + s * 0.08, y, s * 0.36, -0.8, 0.8); c.stroke(); }
   else { c.strokeStyle = '#E8443A'; c.beginPath(); c.moveTo(x + s * 0.15, y - s * 0.2); c.lineTo(x + s * 0.45, y + s * 0.2); c.moveTo(x + s * 0.45, y - s * 0.2); c.lineTo(x + s * 0.15, y + s * 0.2); c.stroke(); }
 }
-function iconPencil(c, x, y, s) {
-  c.save(); c.translate(x, y); c.rotate(Math.PI / 4);
-  c.fillStyle = '#F5C21B'; c.fillRect(-s * 0.1, -s * 0.4, s * 0.2, s * 0.6);
-  c.fillStyle = '#F2A0A0'; c.fillRect(-s * 0.1, -s * 0.48, s * 0.2, s * 0.1);
-  c.fillStyle = '#F3D9B0'; c.beginPath(); c.moveTo(-s * 0.1, s * 0.2); c.lineTo(s * 0.1, s * 0.2); c.lineTo(0, s * 0.42); c.closePath(); c.fill();
-  c.fillStyle = '#333'; c.beginPath(); c.moveTo(-s * 0.035, s * 0.34); c.lineTo(s * 0.035, s * 0.34); c.lineTo(0, s * 0.42); c.closePath(); c.fill();
-  c.restore();
+function iconFlag(c, x, y, s) {
+  c.fillStyle = '#6B4A2E'; c.fillRect(x - s * 0.32, y - s * 0.46, s * 0.09, s * 0.92);
+  c.fillStyle = '#E8443A';
+  c.beginPath(); c.moveTo(x - s * 0.23, y - s * 0.44); c.quadraticCurveTo(x + s * 0.05, y - s * 0.56, x + s * 0.4, y - s * 0.38);
+  c.lineTo(x + s * 0.4, y - s * 0.02); c.quadraticCurveTo(x + s * 0.05, y - s * 0.2, x - s * 0.23, y - s * 0.08); c.closePath(); c.fill();
+  c.fillStyle = '#fff'; c.fillRect(x - s * 0.05, y - s * 0.38, s * 0.12, s * 0.12); c.fillRect(x + s * 0.19, y - s * 0.3, s * 0.12, s * 0.12);
+}
+function iconReverse(c, x, y, s, col) {
+  c.strokeStyle = col || '#2B2140'; c.fillStyle = col || '#2B2140'; c.lineWidth = s * 0.12; c.lineCap = 'round';
+  for (const k of [-1, 1]) {
+    c.beginPath(); c.arc(x, y, s * 0.32, k < 0 ? Math.PI * 1.1 : Math.PI * 0.1, k < 0 ? Math.PI * 1.85 : Math.PI * 0.85); c.stroke();
+    const a = k < 0 ? Math.PI * 1.85 : Math.PI * 0.85;
+    const px = x + Math.cos(a) * s * 0.32, py = y + Math.sin(a) * s * 0.32;
+    c.save(); c.translate(px, py); c.rotate(a + Math.PI / 2);
+    c.beginPath(); c.moveTo(s * 0.16, 0); c.lineTo(-s * 0.08, -s * 0.14); c.lineTo(-s * 0.08, s * 0.14); c.closePath(); c.fill();
+    c.restore();
+  }
+}
+function iconLock(c, x, y, s) {
+  c.strokeStyle = '#6E6458'; c.lineWidth = s * 0.12;
+  c.beginPath(); c.arc(x, y - s * 0.1, s * 0.22, Math.PI, 0); c.stroke();
+  c.fillStyle = '#8A8072'; rr(c, x - s * 0.34, y - s * 0.12, s * 0.68, s * 0.52, s * 0.08); c.fill();
+  c.fillStyle = '#3A342D'; ell(c, x, y + s * 0.08, s * 0.07, s * 0.07); c.fill(); c.fillRect(x - s * 0.03, y + s * 0.08, s * 0.06, s * 0.16);
+}
+function iconSlide(c, x, y, s) {
+  c.strokeStyle = '#6A7380'; c.lineWidth = s * 0.06; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x - s * 0.3, y + s * 0.4); c.lineTo(x - s * 0.3, y - s * 0.3); c.moveTo(x - s * 0.15, y + s * 0.4); c.lineTo(x - s * 0.15, y - s * 0.3); c.stroke();
+  c.lineWidth = s * 0.03; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(x - s * 0.3, y + s * 0.3 - i * s * 0.17); c.lineTo(x - s * 0.15, y + s * 0.3 - i * s * 0.17); c.stroke(); }
+  c.strokeStyle = '#F5C21B'; c.lineWidth = s * 0.14;
+  c.beginPath(); c.moveTo(x - s * 0.18, y - s * 0.3); c.quadraticCurveTo(x + s * 0.1, y - s * 0.25, x + s * 0.18, y + s * 0.05); c.quadraticCurveTo(x + s * 0.25, y + s * 0.35, x + s * 0.45, y + s * 0.38); c.stroke();
 }
 function iconEraser(c, x, y, s) {
   c.save(); c.translate(x, y); c.rotate(-0.5);
@@ -675,6 +712,6 @@ function iconHare(c, x, y, s) {
 TB.art = {
   TAU, ell, rr, hash, shade, drawTerrain, drawRoadBridge, drawMountain, drawPiece, drawRoute, drawCrossing, drawCar, drawBoat,
   drawCargoIcon, drawPerson, drawCarTop, drawCarSide, carSideWidth, drawBuilding, house, tree, sawBlade, wheel,
-  iconHome, iconHammer, iconPlay, iconPause, iconLens, iconSound, iconPencil, iconEraser, iconTrash, iconCheck, iconArrow, iconSnail, iconHare
+  iconHome, iconHammer, iconPlay, iconPause, iconLens, iconSound, iconFlag, iconReverse, iconLock, iconSlide, iconEraser, iconTrash, iconCheck, iconArrow, iconSnail, iconHare
 };
 })();

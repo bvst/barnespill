@@ -6,27 +6,122 @@ const { c, V, text, button, clamp, rnd } = U;
 const { ell, rr } = ART;
 const PIECE = {}; for (const p of TB.PIECES) PIECE[p.id] = p;
 
-// ---------- Tilstand ----------
-function starterBoard() {
+// ---------- Sporene oppdragene starter med ----------
+function put(b, col, row, routes, kind) { b[row][col] = { routes, kind: kind || 'track', state: 0 }; }
+function presetBoard(name) {
   const b = R.emptyBoard();
-  const put = (col, row, routes, kind) => { b[row][col] = { routes, kind: kind || 'track', state: 0 }; };
-  put(7, 4, [[2, 1]]); put(8, 4, [[3, 1]]); put(9, 4, [[3, 1]]); put(10, 4, [[3, 2]]);
-  put(10, 5, [[0, 2]], 'station'); put(10, 6, [[0, 2]]); put(10, 7, [[0, 2]]); put(10, 8, [[0, 3]]);
-  put(9, 8, [[1, 3]]); put(8, 8, [[1, 3]]); put(7, 8, [[1, 0]]);
-  put(7, 7, [[0, 2]]); put(7, 6, [[0, 2]]); put(7, 5, [[0, 2]]);
+  // rundbanen ved byen, med stasjon ved byen og ved lekeplassen
+  put(b, 7, 4, [[2, 1]]); put(b, 8, 4, [[3, 1]]); put(b, 9, 4, [[3, 1]]); put(b, 10, 4, [[3, 2]]);
+  put(b, 10, 5, [[0, 2]], 'station'); put(b, 10, 6, [[0, 2]]); put(b, 10, 7, [[0, 2]]); put(b, 10, 8, [[0, 3]]);
+  put(b, 9, 8, [[1, 3]]); put(b, 8, 8, [[1, 3]]); put(b, 7, 8, [[1, 0]]);
+  put(b, 7, 7, [[0, 2]]); put(b, 7, 6, [[0, 2]]); put(b, 7, 5, [[0, 2]], 'station');
+  if (name === 'broken') { b[4][7] = null; b[4][8] = null; b[8][7] = null; }
+  if (name === 'nostation') b[5][7] = null;
+  if (['spur', 'spurdone', 'farm', 'farmdone'].includes(name)) {
+    // sidespor opp til gruva
+    put(b, 9, 3, [[0, 2]], 'station'); put(b, 9, 2, [[2, 2]], 'end');
+    if (name !== 'spur') put(b, 9, 4, [[1, 3], [1, 0]]);
+  }
+  if (name === 'farm' || name === 'farmdone') {
+    // sidespor over elva til gården (broen mangler i «farm»)
+    put(b, 7, 6, [[0, 2], [0, 3]]);
+    put(b, 5, 6, [[1, 0]]); put(b, 5, 5, [[0, 2]]); put(b, 5, 4, [[0, 2]]); put(b, 5, 3, [[2, 3]]);
+    put(b, 4, 3, [[1, 3]], 'station'); put(b, 3, 3, [[1, 1]], 'end');
+    if (name === 'farmdone') put(b, 6, 6, [[1, 3]]);
+  }
   return b;
 }
 function freshState() {
   return {
-    board: starterBoard(),
-    trains: [{ loco: { type: 'damp', color: '#E8443A' }, wagons: [{ type: 'person', color: '#2F7FE0', people: 0 }, { type: 'gods', color: '#3BAA4A', cargo: null }], fast: false, running: true, pos: null }],
+    v: 2, cur: 0, done: [], boards: {}, stats: {},
+    board: presetBoard('full'),
+    trains: [{ loco: { type: 'damp', color: '#E8443A' }, wagons: [], fast: false, running: true, pos: null }],
     town: { level: 0 }, sag: { logs: 0, stock: 0 }, visitors: {}, sound: true, tips: {}
   };
 }
-TB.S = U.load() || freshState();
+let loaded = U.load();
+if (loaded && loaded.v !== 2) loaded = Object.assign(freshState(), { sound: loaded.sound });
+TB.S = loaded || freshState();
 const S = TB.S;
 S.tips = S.tips || {}; S.visitors = S.visitors || {}; S.sag = S.sag || { logs: 0, stock: 0 }; S.town = S.town || { level: 0 };
+S.done = S.done || []; S.boards = S.boards || {}; S.stats = S.stats || {};
 A.setMuted(S.sound === false);
+
+// ---------- Oppdrag ----------
+const MISSIONS = TB.MISSIONS;
+const mission = () => MISSIONS[S.cur] || MISSIONS[0];
+const isFree = () => !!mission().trains;
+function stats() { const id = mission().id; return S.stats[id] || (S.stats[id] = { people: {}, cargo: {}, won: false }); }
+// Togene som er med: i oppdragene bare det første toget, i fri lek alle.
+function act() { return isFree() ? S.trains.map((_, i) => i) : [0]; }
+function unlocked(i) { return i === 0 || !!S.done[i - 1] || !!S.done[i]; }
+let overlay = null;      // «Du klarte det!»
+let newPieces = new Set();
+function startMission(i, fresh) {
+  if (S.board) S.boards[mission().id] = S.board;
+  S.cur = i;
+  const m = mission();
+  let b = !fresh && S.boards[m.id];
+  if (!b) {
+    if (m.board === 'free') b = JSON.parse(JSON.stringify(S.boards.tommer || presetBoard('farmdone')));
+    else b = presetBoard(m.board);
+    S.stats[m.id] = { people: {}, cargo: {}, won: false };
+  }
+  S.board = b;
+  S.trains.forEach((t) => { t.pos = null; t.running = true; for (const w of t.wagons) { w.cargo = null; w.people = 0; } });
+  rt.length = 0;
+  act().forEach((i2) => { if (i2 === 0) placeStart(); else placeTrain(i2); });
+  const prev = MISSIONS[i - 1];
+  newPieces = new Set(m.pal.filter((p) => !prev || !prev.pal.includes(p)));
+  overlay = null; tool = null; drag = null; markers = [];
+  mode = 'drive';
+  if (L) L.gen = -1;
+  A.say(m.say);
+  U.save(true);
+}
+// Toget starter rett sør for stasjonen ved byen og kjører nordover, så det henter passasjerer først.
+function placeStart() {
+  S.trains[0].pos = null;
+  if (placeTrain(0, [10, 6]) && S.trains[0].pos.segs[0].c === 10 && S.trains[0].pos.segs[0].r === 6) {
+    const o = trainObj(0); R.reverse(o); setPos(0, o); rt[0] = null;
+  } else if (!S.trains[0].pos) placeTrain(0);
+}
+function resetMission() {
+  S.boards[mission().id] = null;
+  startMission(S.cur, true);
+  A.sfx.poof(); A.say('reset_done');
+}
+function progress() {
+  const g = mission().goal;
+  if (!g) return null;
+  const st = stats();
+  if (g.kind === 'people') return { v: st.people[g.at] || 0, n: g.n, icon: 'folk', at: g.at };
+  if (g.kind === 'cargo') return { v: st.cargo[g.cargo] || 0, n: g.n, icon: g.cargo, at: 'T' };
+  return { v: st.designed ? 1 : 0, n: 1, icon: 'tog' };
+}
+function checkGoal() {
+  const p = progress();
+  const st = stats();
+  if (!p || st.won || p.v < p.n) return;
+  st.won = true;
+  S.done[S.cur] = true;
+  overlay = { t: U.T };
+  A.sfx.fanfare(); A.say('m_done');
+  U.burst('confetti', V.W / 2, V.H / 2, 60, { size: 14, up: 300, max: 400, cols: ['#E8443A', '#F5C21B', '#2F7FE0', '#3BAA4A', '#8E5BD8'] });
+  U.save(true);
+}
+function checkDesign() {
+  // oppdrag 1: toget må ha en personvogn
+  if (!mission().goal || mission().goal.kind !== 'design') return true;
+  if (!S.trains[0].wagons.some((w) => w.type === 'person')) { A.say('m_tog_need'); return false; }
+  stats().designed = true;
+  return true;
+}
+function nextMission() { if (S.cur < MISSIONS.length - 1) goMission(S.cur + 1); }
+function goMission(i) {
+  startMission(i);
+  if (mission().goal && mission().goal.kind === 'design') U.go('shop'); else U.go('world');
+}
 
 // ---------- Tog ----------
 const LOCO_LEN = 0.86, WAGON_LEN = 0.76, GAP = 0.1;
@@ -46,7 +141,7 @@ function setPos(i, o) { S.trains[i].pos = o ? { segs: o.segs, head: o.head } : n
 function occupiedBy(i) { const o = trainObj(i); return o ? R.occupied(o) : new Set(); }
 function othersOcc(i) {
   const s = new Set();
-  S.trains.forEach((t, j) => { if (j !== i) for (const k of occupiedBy(j)) s.add(k); });
+  for (const j of act()) if (j !== i) for (const k of occupiedBy(j)) s.add(k);
   return s;
 }
 // Hvor står vognene? Returnerer liste med { x, y, ang } i rute-koordinater.
@@ -80,7 +175,8 @@ function placeTrain(i, prefer) {
   return false;
 }
 function revalidate() {
-  S.trains.forEach((tr, i) => {
+  act().forEach((i) => {
+    const tr = S.trains[i];
     if (tr.pos && tr.pos.segs.every((s) => R.segValid(S.board, s)) && R.totalLen(tr.pos.segs) >= tr.pos.head - 0.01) return;
     const head = tr.pos ? tr.pos.segs[tr.pos.segs.length - 1] : null;
     placeTrain(i, head ? [head.c, head.r] : null);
@@ -164,10 +260,9 @@ function sayOnce(key, cool) {
 
 // ---------- Modus og verktøy ----------
 let mode = 'drive';      // 'build' eller 'drive'
-let tool = null;         // id for skinnebit, 'pencil', 'eraser' eller null
+let tool = null;         // id for skinnebit, 'eraser' eller null
 let drag = null;         // det som dras nå
 let markers = [];        // røde merker der skinnene ikke henger sammen
-let firstEnter = true;
 function setMode(m) {
   if (m === mode) return;
   mode = m;
@@ -187,10 +282,13 @@ function setMode(m) {
 
 // ---------- Endringer på brettet ----------
 function setCell(col, row, p) { S.board[row][col] = p; revalidate(); U.save(); }
-function tryPlace(def, col, row) {
+function tryPlace(def, col, row, replace) {
   if (!inBoard(col, row)) return false;
-  if (S.board[row][col]) return false;
+  const old = S.board[row][col];
+  if (old && !replace) return false;
+  S.board[row][col] = null;
   const p = R.bestRotation(S.board, def, col, row);
+  S.board[row][col] = old;
   if (!p) {
     const why = R.whyNot(R.makePiece(def, 0), col, row) || R.whyNot(R.makePiece(def, 1), col, row) || 'cant_build';
     A.sfx.nope(); sayOnce(why, 4); shake = { col, row, t: U.T };
@@ -218,88 +316,17 @@ function eraseCell(col, row) {
 }
 function toggleSwitch(col, row) {
   const p = S.board[row][col];
-  for (let i = 0; i < S.trains.length; i++) if (occupiedBy(i).has(col + ',' + row)) { A.sfx.nope(); return; }
+  for (const i of act()) if (occupiedBy(i).has(col + ',' + row)) { A.sfx.nope(); return; }
   p.state = 1 - p.state;
   A.sfx.click(); U.save();
 }
 function clearAll() {
+  if (!isFree()) { resetMission(); return; }
   S.board = R.emptyBoard();
   S.trains.forEach((t) => { t.pos = null; });
   revalidate(); U.save(true);
   A.sfx.poof(); A.say('cleared');
   U.burst('dust', sx(7), sy(4.5), 30, { size: L.T * 0.25, max: 300, g: 0, life: 0.8, col: 'rgba(233,199,143,.9)' });
-}
-
-// ---------- Tegne skinner med fingeren ----------
-let pencil = null;   // { cells: [[c,r]], backup }
-function pencilStart(col, row) {
-  pencil = { cells: [[col, row]], said: false };
-  pencil.backup = S.board[row][col];
-  if (!S.board[row][col]) provisional(col, row, null);
-}
-function provisional(col, row, fromEdge) {
-  // siste rute: legg en rett bit i retningen vi kom fra (byttes ut når fingeren går videre)
-  const back = pencil.backup;
-  if (back) return;
-  const e = fromEdge == null ? 3 : fromEdge;
-  const p = { routes: [[e, R.OPP(e)]], kind: 'track', state: 0 };
-  if (!R.whyNot(p, col, row)) S.board[row][col] = p;
-}
-function pencilStep(col, row) {
-  const cells = pencil.cells;
-  const [pc, pr] = cells[cells.length - 1];
-  if (col === pc && row === pr) return;
-  if (Math.abs(col - pc) + Math.abs(row - pr) !== 1) {
-    // fingeren hoppet over ruter: gå ett steg av gangen
-    if (col !== pc) pencilStep(pc + Math.sign(col - pc), pr);
-    else pencilStep(pc, pr + Math.sign(row - pr));
-    pencilStep(col, row);
-    return;
-  }
-  if (!inBoard(col, row)) return;
-  const eOut = col > pc ? 1 : col < pc ? 3 : row > pr ? 2 : 0;
-  // ruta vi forlater: nå vet vi både inngang og utgang
-  const prevPrev = cells.length >= 2 ? cells[cells.length - 2] : null;
-  const old = pencil.backup;
-  let eIn;
-  if (prevPrev) eIn = prevPrev[0] > pc ? 1 : prevPrev[0] < pc ? 3 : prevPrev[1] > pr ? 2 : 0;
-  if (eIn != null && eIn !== eOut) {
-    const merged = R.mergeRoute(old, eIn, eOut);
-    if (!R.whyNot(merged, pc, pr)) S.board[pr][pc] = merged;
-    else { S.board[pr][pc] = old; if (!pencil.said) { pencil.said = true; sayOnce(R.whyNot(merged, pc, pr), 4); A.sfx.nope(); } }
-  } else if (eIn == null && !old) {
-    const p = { routes: [[R.OPP(eOut), eOut]], kind: 'track', state: 0 };
-    if (!R.whyNot(p, pc, pr)) S.board[pr][pc] = p;
-  } else if (eIn == null && old && !R.hasEnd(old, eOut) && old.kind === 'track') {
-    // start fra en bit som finnes: lag sporveksel hvis det går
-    const e0 = R.ends(old).find((e) => e !== eOut && R.OPP(e) === eOut) ?? R.ends(old)[0];
-    const merged = R.mergeRoute(old, e0, eOut);
-    if (!R.whyNot(merged, pc, pr) && R.shared(merged.routes[0], merged.routes[1] || []) != null) S.board[pr][pc] = merged;
-  }
-  cells.push([col, row]);
-  pencil.backup = S.board[row][col];
-  if (!S.board[row][col]) provisional(col, row, R.OPP(eOut));
-  else if (pencil.backup && pencil.backup.kind !== 'track') { /* stasjon eller buffer: la den være */ }
-  A.sfx.clack(2);
-}
-function pencilEnd() {
-  if (!pencil) return;
-  const cells = pencil.cells, old = pencil.backup;
-  if (cells.length >= 2 && old && old.kind === 'track' && old.routes.length === 1) {
-    // sporet ble tegnet inn i en skinne som fantes: lag en sporveksel der det går
-    const [lc, lr] = cells[cells.length - 1], [pc, pr] = cells[cells.length - 2];
-    const eIn = pc > lc ? 1 : pc < lc ? 3 : pr > lr ? 2 : 0;
-    if (!R.hasEnd(old, eIn)) {
-      for (const e0 of R.ends(old)) {
-        if (e0 === R.OPP(eIn)) continue;
-        const merged = R.mergeRoute(old, eIn, e0);
-        if (merged !== old && !R.whyNot(merged, lc, lr)) { merged.state = 0; S.board[lr][lc] = merged; break; }
-      }
-    }
-  }
-  pencil = null;
-  revalidate(); U.save();
-  A.sfx.place();
 }
 
 // ---------- Kjøring ----------
@@ -403,7 +430,14 @@ function stationStop(i, col, row) {
     // passasjerer
     if (w.type === 'person') {
       const off = w.people || 0;
-      if (off) { peopleOff += off; w.people = 0; if (!B.people) S.visitors[sb.ch] = (S.visitors[sb.ch] || 0) + off; fly('folk', wx, wy, bx, by, delay); delay += 0.25; }
+      if (off) {
+        peopleOff += off; w.people = 0;
+        if (!B.people) {
+          S.visitors[sb.ch] = (S.visitors[sb.ch] || 0) + off;
+          const st = stats(); later(delay + 0.7, () => { st.people[sb.ch] = (st.people[sb.ch] || 0) + off; });
+        }
+        fly('folk', wx, wy, bx, by, delay); delay += 0.25;
+      }
       const on = B.people ? 4 : Math.min(4, S.visitors[sb.ch] || 0);
       if (on) { if (!B.people) S.visitors[sb.ch] -= on; later(delay + 0.5, () => { w.people = on; }); fly('folk', bx, by, wx, wy, delay + 0.1); delay += 0.25; people += on; }
       return;
@@ -444,6 +478,7 @@ function fly(cargo, x0, y0, x1, y1, delay, onEnd) {
 }
 function receive(ch, cargo) {
   A.sfx.thunk();
+  if (ch === 'T') { const st = stats(); st.cargo[cargo] = (st.cargo[cargo] || 0) + 1; }
   const bc = BLD[ch];
   const cx = sx((bc.c0 + bc.c1 + 1) / 2), cy = sy((bc.r0 + bc.r1 + 1) / 2);
   if (ch === 'S') { S.sag.logs++; }
@@ -481,7 +516,7 @@ function crossings() {
 function stepRoad(dt) {
   const xs = crossings();
   const allPoses = [];
-  S.trains.forEach((t, i) => { for (const p of carPoses(i)) allPoses.push(p); });
+  for (const i of act()) for (const p of carPoses(i)) allPoses.push(p);
   let anyClosing = false;
   for (const [col, r] of xs) {
     const key = col + ',' + r;
@@ -535,7 +570,7 @@ function drawBoard(t) {
   for (const ch in BLD) {
     const b = BLD[ch];
     ART.drawBuilding(c, ch, b.c0 * T, b.r0 * T, (b.c1 - b.c0 + 1) * T, (b.r1 - b.r0 + 1) * T, T,
-      { t, stock: S.sag.stock, logs: S.sag.logs, saw: ch === 'S' && S.sag.logs > 0 ? (sawT / 3) : 0, level: S.town.level, newAt: townNew.at, newT: townNew.t });
+      { t, visitors: S.visitors[ch] || 0, stock: S.sag.stock, logs: S.sag.logs, saw: ch === 'S' && S.sag.logs > 0 ? (sawT / 3) : 0, level: S.town.level, newAt: townNew.at, newT: townNew.t });
   }
   // rutenett når man bygger
   if (mode === 'build') {
@@ -567,7 +602,7 @@ function drawBoard(t) {
   // biler
   for (const k of roadCars) ART.drawCar(c, k.x * T, (7 + (k.lane === 0 ? 0.36 : 0.64)) * T, T, k.lane === 0 ? 1 : -1, k.col);
   // togene
-  S.trains.forEach((tr, i) => {
+  act().forEach((i) => {
     const sel = drag && drag.kind === 'train' && drag.idx === i;
     for (const p of carPoses(i)) {
       c.save(); c.translate(p.x * T, p.y * T); c.rotate(p.ang);
@@ -609,6 +644,7 @@ function drawBadges(t) {
   p = at('M'); badge(p.x, (BLD.M.r1 + 1) * T - T * 0.1, T, ['stein']);
   p = at('S'); badge(p.x, p.y + T * 0.15, T, ['tommer', '>', 'planker'], true);
   p = at('T'); badge(p.x, p.y + T * 0.15, T, ['planker', 'stein', 'melk']);
+  p = at('P'); badge(p.x, p.y + T * 0.1, T, ['folk']);
   if (info && t - info.t < 5) {
     const b = BLD[info.ch], B = TB.BUILDINGS[info.ch];
     const x = (b.c0 + b.c1 + 1) / 2 * T, y = (b.r0 + b.r1 + 1) / 2 * T;
@@ -622,18 +658,18 @@ function drawBadges(t) {
 }
 
 // ---------- Panelene ----------
-const PAL = ['rett', 'sving', 'veksel_h', 'veksel_v', 'kryss', 'stopp', 'stasjon', 'pencil', 'eraser', 'clear'];
 const holdClear = { secs: 1.2, fn: clearAll, progress: 0 };
+function palList() { const p = mission().pal; return p.length ? p.concat(['clear']) : []; }
 function pieceIcon(def, x, y, s) {
   const k = s * 0.78;
   c.save(); c.translate(x - k / 2, y - k / 2);
   c.fillStyle = '#9BD16C'; rr(c, 0, 0, k, k, k * 0.14); c.fill();
-  const p = R.makePiece(def, def.id === 'sving' ? 0 : 0);
-  if (def.id === 'stopp') { p.routes = [[2, 2]]; }
+  const p = R.makePiece(def, 0);
   ART.drawPiece(c, p, k, { t: 0 });
   c.restore();
 }
 function drawPalette(t) {
+  const PAL = palList();
   const slots = palSlots(PAL.length);
   PAL.forEach((id, i) => {
     const s = slots[i];
@@ -641,14 +677,18 @@ function drawPalette(t) {
     const active = tool === id;
     let draw;
     if (def) draw = (x, y, z) => pieceIcon(def, x, y, z);
-    else if (id === 'pencil') draw = (x, y, z) => ART.iconPencil(c, x, y, z * 0.7);
     else if (id === 'eraser') draw = (x, y, z) => ART.iconEraser(c, x, y, z * 0.7);
     else draw = (x, y, z) => {
       ART.iconTrash(c, x, y, z * 0.55, '#C0392B');
       if (holdClear.progress > 0) { c.strokeStyle = '#E8443A'; c.lineWidth = z * 0.08; c.beginPath(); c.arc(x, y, z * 0.42, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, holdClear.progress)); c.stroke(); }
     };
+    if (newPieces.has(id)) {
+      // ny bit i dette oppdraget: en stjerne som blinker
+      const d0 = draw;
+      draw = (x, y, z) => { d0(x, y, z); c.fillStyle = '#FFD23F'; c.strokeStyle = '#E89B00'; c.lineWidth = 2; U.starPath(x + z * 0.36, y - z * 0.36, z * (0.17 + Math.sin(t * 6) * 0.03)); c.fill(); c.stroke(); };
+    }
     if (id === 'clear') {
-      button(s.x, s.y, s.s, s.s, { id: 'pal_' + id, draw, hold: holdClear, tap: () => { A.sfx.tap(); sayOnce('clear_hold', 3); } });
+      button(s.x, s.y, s.s, s.s, { id: 'pal_' + id, draw, hold: holdClear, tap: () => { A.sfx.tap(); sayOnce(isFree() ? 'clear_hold' : 'reset_hold', 3); } });
       return;
     }
     button(s.x, s.y, s.s, s.s, {
@@ -657,14 +697,14 @@ function drawPalette(t) {
       move: (x, y) => { if (drag && drag.kind === 'new') { drag.x = x; drag.y = y; drag.moved = true; } },
       up: (x, y, moved) => {
         const d = drag; drag = null;
+        newPieces.delete(id);
         if (d && d.kind === 'new' && moved) {
           const { col, row } = toCell(x, y);
-          if (inBoard(col, row)) { if (S.board[row][col]) { A.sfx.nope(); shake = { col, row, t: U.T }; } else tryPlace(d.def, col, row); }
+          if (inBoard(col, row)) tryPlace(d.def, col, row, true);
           return;
         }
         tool = tool === id ? null : id;
         A.sfx.tap();
-        if (id === 'pencil' && tool) sayOnce('mode_build', 30);
       }
     });
   });
@@ -674,18 +714,28 @@ function trainIcon(tr, x, y, s) {
   ART.drawCarTop(c, Object.assign({ loco: true }, tr.loco), 60, {});
   c.restore();
 }
+function reverseTrain(i) {
+  const o = trainObj(i);
+  if (!o) return;
+  R.reverse(o); setPos(i, o);
+  const st = runtime(i); st.state = 'go'; st.v = 0; st.lastStation = '';
+  A.sfx.rotate(); U.save();
+}
 function drawTrainPanel(t) {
   const items = [];
-  S.trains.forEach((tr, i) => {
+  act().forEach((i) => {
+    const tr = S.trains[i];
     items.push({ id: 'tr_horn' + i, draw: (x, y, z) => { trainIcon(tr, x, y, z * 0.9); if (!tr.pos) { c.fillStyle = '#E8443A'; ell(c, x + z * 0.3, y - z * 0.3, z * 0.14, z * 0.14); c.fill(); text('!', x + z * 0.3, y - z * 0.29, z * 0.2, '#fff'); } },
       tap: () => { if (!tr.pos) { placeTrain(i) || A.say('no_room'); return; } honk(i); } });
     items.push({ id: 'tr_run' + i, bg: tr.running ? '#FFE1DA' : '#DFF5D8',
       draw: (x, y, z) => (tr.running ? ART.iconPause(c, x, y, z * 0.55, '#C0392B') : ART.iconPlay(c, x, y, z * 0.55, '#2E9E44')),
-      tap: () => { tr.running = !tr.running; A.sfx.tap(); if (tr.running) honk(i); U.save(); } });
+      tap: () => { tr.running = !tr.running; A.sfx.tap(); if (tr.running) { runtime(i).state = 'go'; honk(i); } U.save(); } });
     items.push({ id: 'tr_fast' + i, draw: (x, y, z) => (tr.fast ? ART.iconHare(c, x, y, z * 0.7) : ART.iconSnail(c, x, y, z * 0.7)),
       tap: () => { tr.fast = !tr.fast; A.sfx.rotate(); U.save(); } });
+    items.push({ id: 'tr_rev' + i, draw: (x, y, z) => ART.iconReverse(c, x, y, z * 0.6),
+      tap: () => { reverseTrain(i); sayOnce('reversed', 8); } });
   });
-  const slots = palSlots(Math.max(items.length, 3));
+  const slots = palSlots(Math.max(items.length, 4));
   items.forEach((it, k) => { const s = slots[k]; button(s.x, s.y, s.s, s.s, it); });
 }
 function honk(i) {
@@ -694,44 +744,96 @@ function honk(i) {
   const p = carPoses(i)[0];
   if (p) U.burst('star', sx(p.x), sy(p.y), 6, { size: L.T * 0.08, g: 0, max: 90, life: 0.6, col: '#FFFFFF' });
 }
+function canBuild() { return mission().pal.length > 0; }
+function canNext() { return !!S.done[S.cur] && S.cur < MISSIONS.length - 1; }
 function drawNav(t) {
   const N = L.nav;
-  const n = 5;
-  const s = N.vertical ? Math.min(N.w, N.h / (n + 1.2)) : Math.min(N.h, N.w / (n + 1.2));
-  const pos = (k, big) => {
-    if (N.vertical) {
-      const ys = [0, 1, 2.6, 3.8, 5.0];
-      const y0 = N.y + (N.h - s * 5.8) / 2;
-      return { x: N.x + (N.w - s) / 2, y: y0 + ys[k] * s, w: s, h: big ? s * 1.4 : s * 0.92 };
+  const list = [{ id: 'home' }];
+  if (canBuild()) list.push({ id: 'mode', big: true });
+  if (canNext()) list.push({ id: 'next', big: true });
+  list.push({ id: 'shop' }, { id: 'explain' }, { id: 'sound' });
+  const units = list.reduce((a, it) => a + (it.big ? 1.6 : 1.2), 0);
+  const s = N.vertical ? Math.min(N.w, N.h / units) : Math.min(N.h, N.w / units);
+  let off = ((N.vertical ? N.h : N.w) - units * s) / 2;
+  for (const it of list) {
+    const len = (it.big ? 1.6 : 1.2) * s, size = (it.big ? 1.4 : 0.95) * s;
+    const p = N.vertical ? { x: N.x + (N.w - s) / 2, y: N.y + off + (len - size) / 2, w: s, h: size } : { x: N.x + off + (len - size) / 2, y: N.y + (N.h - s) / 2, w: size, h: s };
+    off += len;
+    if (it.id === 'home') button(p.x, p.y, p.w, p.h, { id: 'home', draw: (x, y, z) => ART.iconHome(c, x, y, z * 0.55, '#FF8A2A'), tap: () => { A.sfx.tap(); S.boards[mission().id] = S.board; U.save(true); U.go('missions'); } });
+    if (it.id === 'mode') {
+      const building = mode === 'build';
+      button(p.x, p.y, p.w, p.h, {
+        id: 'mode', bg: building ? '#3FBF5F' : '#FF8A2A', r: Math.min(p.w, p.h) * 0.3,
+        draw: (x, y, z) => (building ? ART.iconPlay(c, x, y, z * 0.62, '#fff') : ART.iconHammer(c, x, y, z * 0.66)),
+        tap: () => setMode(building ? 'drive' : 'build')
+      });
     }
-    const xs = [0, 1, 2.6, 3.8, 5.0];
-    const x0 = N.x + (N.w - s * 5.8) / 2;
-    return { x: x0 + xs[k] * s, y: N.y + (N.h - s) / 2, w: big ? s * 1.4 : s * 0.92, h: s };
-  };
-  let p = pos(0);
-  button(p.x, p.y, p.w, p.h * 0.92, { id: 'home', draw: (x, y, z) => ART.iconHome(c, x, y, z * 0.55, '#FF8A2A'), tap: () => { A.sfx.tap(); U.save(true); U.go('title'); } });
-  p = pos(1, true);
-  const building = mode === 'build';
-  button(p.x, p.y + (N.vertical ? 0 : 0), p.w, p.h, {
-    id: 'mode', bg: building ? '#3FBF5F' : '#FF8A2A', r: Math.min(p.w, p.h) * 0.3,
-    draw: (x, y, z) => (building ? ART.iconPlay(c, x, y, z * 0.62, '#fff') : ART.iconHammer(c, x, y, z * 0.66)),
-    tap: () => setMode(building ? 'drive' : 'build')
-  });
-  p = pos(2);
-  button(p.x, p.y, p.w, p.h, { id: 'shop', draw: (x, y, z) => trainIcon(S.trains[0], x, y, z * 0.85), tap: () => { A.sfx.tap(); U.save(true); U.go('shop'); } });
-  p = pos(3);
-  button(p.x, p.y, p.w, p.h, { id: 'explain', draw: (x, y, z) => ART.iconLens(c, x, y, z * 0.62), tap: () => { A.sfx.tap(); U.go('explain'); } });
-  p = pos(4);
-  button(p.x, p.y, p.w, p.h, { id: 'sound', draw: (x, y, z) => ART.iconSound(c, x, y, z * 0.55, !A.isMuted()), tap: () => { S.sound = A.isMuted(); A.setMuted(!S.sound); A.sfx.tap(); U.save(); } });
+    if (it.id === 'next') {
+      const k = 1 + Math.sin(t * 5) * 0.04;
+      button(p.x, p.y, p.w, p.h, { id: 'next', bg: '#FFD23F', r: Math.min(p.w, p.h) * 0.3, draw: (x, y, z) => ART.iconFlag(c, x, y, z * 0.62 * k), tap: () => { A.sfx.fanfare(); nextMission(); } });
+    }
+    if (it.id === 'shop') button(p.x, p.y, p.w, p.h, { id: 'shop', draw: (x, y, z) => trainIcon(S.trains[0], x, y, z * 0.85), tap: () => { A.sfx.tap(); U.save(true); U.go('shop'); } });
+    if (it.id === 'explain') button(p.x, p.y, p.w, p.h, { id: 'explain', draw: (x, y, z) => ART.iconLens(c, x, y, z * 0.62), tap: () => { A.sfx.tap(); U.go('explain'); } });
+    if (it.id === 'sound') button(p.x, p.y, p.w, p.h, { id: 'sound', draw: (x, y, z) => ART.iconSound(c, x, y, z * 0.55, !A.isMuted()), tap: () => { S.sound = A.isMuted(); A.setMuted(!S.sound); A.sfx.tap(); U.save(); } });
+  }
+}
+// Oppdraget øverst på brettet: hva som skal fraktes, og hvor mange som er klare.
+function goalIcon(kind, x, y, s) {
+  if (kind === 'tog') { c.save(); c.translate(x, y); c.scale(s / 70, s / 70); ART.drawCarTop(c, Object.assign({ loco: true }, S.trains[0].loco), 60); c.restore(); return; }
+  ART.drawCargoIcon(c, kind, x, y, s);
+}
+function placeIcon(ch, x, y, s) {
+  if (ch === 'P') ART.iconSlide(c, x, y, s);
+  else if (ch === 'M') { c.fillStyle = '#6E6052'; c.beginPath(); c.arc(x, y + s * 0.25, s * 0.42, Math.PI, 0); c.fill(); c.fillStyle = '#2A2420'; c.beginPath(); c.arc(x, y + s * 0.25, s * 0.28, Math.PI, 0); c.fill(); }
+  else ART.drawCargoIcon(c, 'hus', x, y, s);
+}
+function drawGoal(t) {
+  const p = progress();
+  if (!p) return;
+  const T = L.T, h = Math.max(40, T * 0.75), dot = h * 0.34;
+  const n = p.n, w = h * 2.4 + n * (dot + 6) + (p.at ? h : 0);
+  const x = L.bx + (L.T * TB.COLS - w) / 2, y = L.by - h * 0.25;
+  c.fillStyle = 'rgba(0,0,0,.18)'; rr(c, x, y + 4, w, h, h / 2); c.fill();
+  c.fillStyle = '#FFFAF0'; rr(c, x, y, w, h, h / 2); c.fill();
+  c.strokeStyle = '#FF8A2A'; c.lineWidth = 3; c.stroke();
+  let cx = x + h * 0.6;
+  ART.iconFlag(c, cx, y + h / 2, h * 0.55); cx += h * 0.75;
+  goalIcon(p.icon, cx, y + h / 2, h * 0.62); cx += h * 0.55;
+  if (p.at) { ART.iconArrow(c, cx, y + h / 2, h * 0.45, 1, '#2B2140'); cx += h * 0.45; placeIcon(p.at, cx, y + h / 2, h * 0.6); cx += h * 0.6; }
+  cx += 6;
+  for (let i = 0; i < n; i++) {
+    const on = i < p.v;
+    c.fillStyle = on ? '#FFD23F' : '#E6DCCB'; c.strokeStyle = on ? '#E89B00' : '#CFC3AE'; c.lineWidth = 2;
+    U.starPath(cx + dot / 2, y + h / 2, dot * 0.62); c.fill(); c.stroke();
+    cx += dot + 6;
+  }
+  U.hitRect(x, y, w, h, { tap: () => A.say(mission().say) });
+}
+// «Du klarte det!» med valget: gå videre, eller leke mer her.
+function drawOverlay(t) {
+  const { W, H } = V;
+  const k = Math.min(1, (t - overlay.t) * 3);
+  c.fillStyle = 'rgba(30,20,50,' + 0.45 * k + ')'; c.fillRect(0, 0, W, H);
+  U.hitRect(0, 0, W, H, { tap: () => {} });
+  const pw = Math.min(W * 0.8, 560), ph = Math.min(H * 0.7, 380);
+  const px = (W - pw) / 2, py = (H - ph) / 2 + (1 - k) * 60;
+  c.fillStyle = '#FFFAF0'; rr(c, px, py, pw, ph, 30); c.fill();
+  const sr = ph * 0.2;
+  c.fillStyle = '#FFD23F'; c.strokeStyle = '#E89B00'; c.lineWidth = 6;
+  c.save(); c.translate(W / 2, py + ph * 0.3); c.rotate(Math.sin(t * 3) * 0.1); U.starPath(0, 0, sr * (1 + Math.sin(t * 5) * 0.05)); c.fill(); c.stroke(); c.restore();
+  const bw = pw * 0.36, bh = ph * 0.34, by = py + ph * 0.56;
+  const last = S.cur >= MISSIONS.length - 1;
+  if (!last) button(W / 2 - bw - pw * 0.04, by, bw, bh, { id: 'ov_next', bg: '#3FBF5F', draw: (x, y, z) => { ART.iconFlag(c, x - z * 0.25, y, z * 0.5); ART.iconArrow(c, x + z * 0.3, y, z * 0.5, 1, '#fff'); }, tap: () => { A.sfx.fanfare(); overlay = null; nextMission(); } });
+  button(last ? W / 2 - bw / 2 : W / 2 + pw * 0.04, by, bw, bh, { id: 'ov_stay', bg: '#FF8A2A', draw: (x, y, z) => ART.iconReverse(c, x, y, z * 0.55, '#fff'), tap: () => { A.sfx.tap(); overlay = null; if (!last) A.say('m_next_hint'); } });
 }
 
 // ---------- Scenen ----------
 const world = {
   enter() {
     L = layout(); revalidate();
-    if (firstEnter) { firstEnter = false; if (!S.tips.hello) { S.tips.hello = 1; A.say('hello'); } }
+    if (!canBuild()) mode = 'drive';
   },
-  leave() { drag = null; pencil = null; },
+  leave() { drag = null; },
   draw(t, dt) {
     if (!L || L.gen !== V.gen) { L = layout(); L.gen = V.gen; }
     const { W, H } = V;
@@ -741,16 +843,18 @@ const world = {
     for (let x = 0; x < W; x += 60) c.fillRect(x, 0, 3, H);
     if (L.rotate) { drawRotate(t); return; }
     // logikk
-    if (mode === 'drive') {
-      for (let i = 0; i < S.trains.length; i++) stepTrain(i, dt);
+    if (mode === 'drive' && !overlay) {
+      for (const i of act()) stepTrain(i, dt);
       stepSaw(dt);
     }
     stepRoad(dt);
     for (let k = timers.length - 1; k >= 0; k--) if (U.T >= timers[k].t) { const f = timers[k].fn; timers.splice(k, 1); f(); }
+    checkGoal();
     drawBoard(t);
-    U.drawParts();
+    U.drawParts((p) => p.type !== 'confetti');
     if (mode === 'build') drawPalette(t); else drawTrainPanel(t);
     drawNav(t);
+    drawGoal(t);
     // det som dras
     if (drag && drag.kind === 'new' && drag.moved) ghost(drag.def, drag.x, drag.y);
     if (drag && drag.kind === 'piece' && drag.moved) {
@@ -760,6 +864,8 @@ const world = {
     if (drag && drag.kind === 'train') {
       c.save(); c.translate(drag.x, drag.y - L.T * 0.4); c.globalAlpha = 0.9; ART.drawCarTop(c, Object.assign({ loco: true }, S.trains[drag.idx].loco), L.T * 1.3); c.restore();
     }
+    if (overlay) drawOverlay(t);
+    U.drawParts((p) => p.type === 'confetti');
   },
   down(x, y) {
     const { col, row } = toCell(x, y);
@@ -774,8 +880,7 @@ const world = {
       if (TB.BUILDINGS[ch]) { info = { ch, t: U.T }; A.say(TB.BUILDINGS[ch].say); A.sfx.tap(); }
       return;
     }
-    if (ti >= 0 && tool !== 'eraser' && tool !== 'pencil') { drag = { kind: 'train', idx: ti, x, y }; A.sfx.magnet(); return; }
-    if (tool === 'pencil') { pencilStart(col, row); return; }
+    if (ti >= 0 && tool !== 'eraser') { drag = { kind: 'train', idx: ti, x, y }; A.sfx.magnet(); return; }
     if (tool === 'eraser') { drag = { kind: 'erase' }; eraseCell(col, row); return; }
     if (p) { drag = { kind: 'piece', piece: p, from: [col, row], x, y, sx: x, sy: y, moved: false }; return; }
     if (tool && PIECE[tool]) { drag = { kind: 'stamp' }; tryPlace(PIECE[tool], col, row); return; }
@@ -784,7 +889,6 @@ const world = {
   },
   move(x, y) {
     const { col, row } = toCell(x, y);
-    if (pencil) { if (inBoard(col, row)) pencilStep(col, row); return; }
     if (!drag) return;
     if (drag.kind === 'erase') { eraseCell(col, row); return; }
     if (drag.kind === 'stamp') { if (inBoard(col, row) && !S.board[row][col]) tryPlace(PIECE[tool], col, row); return; }
@@ -797,7 +901,6 @@ const world = {
     }
   },
   up(x, y) {
-    if (pencil) { pencilEnd(); return; }
     const d = drag; drag = null;
     if (!d) return;
     const { col, row } = toCell(x, y);
@@ -827,14 +930,17 @@ const world = {
 };
 function trainAt(x, y) {
   const px = (x - L.bx) / L.T, py = (y - L.by) / L.T;
-  for (let i = 0; i < S.trains.length; i++) for (const p of carPoses(i)) if (Math.hypot(p.x - px, p.y - py) < 0.42) return i;
+  for (const i of act()) for (const p of carPoses(i)) if (Math.hypot(p.x - px, p.y - py) < 0.42) return i;
   return -1;
 }
 function ghost(def, x, y) {
   const T = L.T;
   const { col, row } = toCell(x, y);
-  if (inBoard(col, row) && !S.board[row][col]) {
+  if (inBoard(col, row)) {
+    const old = S.board[row][col];
+    S.board[row][col] = null;
     const p = R.bestRotation(S.board, def, col, row);
+    S.board[row][col] = old;
     c.save(); c.translate(L.bx + col * T, L.by + row * T);
     c.fillStyle = p ? 'rgba(255,255,255,.35)' : 'rgba(255,60,40,.3)'; c.fillRect(0, 0, T, T);
     if (p) { c.globalAlpha = 0.55; ART.drawPiece(c, p, T, { terrain: TB.MAP[row][col] }); }
@@ -898,15 +1004,70 @@ const title = {
     c.fillStyle = 'rgba(0,0,0,.15)'; ell(c, bx, by + 6, r * pulse, r * pulse); c.fill();
     c.fillStyle = '#3FBF5F'; ell(c, bx, by, r * pulse, r * pulse); c.fill();
     ART.iconPlay(c, bx + r * 0.08, by, r * 1.1, '#fff');
-    U.hitRect(0, 0, W, H, { tap: () => { A.sfx.whistle(); U.go('world'); } });
+    U.hitRect(0, 0, W, H, { tap: () => { A.sfx.whistle(); U.go('missions'); } });
   }
 };
+
+// ---------- Oppdragene (meny) ----------
+function missionIcon(m, x, y, s, t) {
+  const id = m.id;
+  if (id === 'tog') { c.save(); c.translate(x, y); const k = s / 330; ART.drawCarSide(c, { loco: true, type: 'damp', color: S.trains[0].loco.color }, -115 * k, 110 * k, k, t * 2, {}); c.restore(); }
+  else if (id === 'pass') { ART.drawCargoIcon(c, 'folk', x - s * 0.15, y, s * 0.6); ART.iconSlide(c, x + s * 0.22, y, s * 0.45); }
+  else if (['skinner', 'stasjon', 'veksel'].includes(id) || id === 'fri') {
+    const def = { skinner: PIECE.sving, stasjon: PIECE.stasjon, veksel: PIECE.veksel_h, fri: PIECE.kryss }[id];
+    pieceIcon(def, x, y, s * 0.8);
+    if (id === 'fri') { c.fillStyle = '#FFD23F'; c.strokeStyle = '#E89B00'; c.lineWidth = 2; U.starPath(x + s * 0.28, y - s * 0.28, s * 0.14); c.fill(); c.stroke(); }
+  }
+  else if (id === 'stein') ART.drawCargoIcon(c, 'stein', x, y, s * 0.6);
+  else if (id === 'bro') { const k = s * 0.62; c.save(); c.translate(x - k / 2, y - k / 2); c.fillStyle = '#5BB8E8'; rr(c, 0, 0, k, k, k * 0.14); c.fill(); ART.drawPiece(c, { routes: [[1, 3]], kind: 'track', state: 0 }, k, { terrain: '~' }); c.restore(); ART.drawCargoIcon(c, 'melk', x + s * 0.3, y - s * 0.22, s * 0.3); }
+  else if (id === 'tommer') { ART.drawCargoIcon(c, 'tommer', x - s * 0.2, y, s * 0.42); ART.iconArrow(c, x + s * 0.03, y, s * 0.22, 1, '#2B2140'); ART.drawCargoIcon(c, 'planker', x + s * 0.27, y, s * 0.38); }
+}
+const missions = {
+  enter() { if (!S.tips.hello) { S.tips.hello = 1; A.say(['hello', 'm_menu']); } else A.say('m_menu'); },
+  draw(t) {
+    const { W, H, safe } = V;
+    c.fillStyle = '#F1DDB4'; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(190,140,80,.12)'; for (let x = 0; x < W; x += 60) c.fillRect(x, 0, 3, H);
+    const bh = clamp(Math.min(W, H) * 0.12, 54, 84), top = safe.top + 10;
+    button(safe.left + 10, top, bh, bh, { id: 'mback', draw: (x, y, z) => ART.iconArrow(c, x, y, z * 0.62, -1, '#2B2140'), tap: () => { A.sfx.tap(); U.go('title'); } });
+    button(W - safe.right - 10 - bh, top, bh, bh, { id: 'msound', draw: (x, y, z) => ART.iconSound(c, x, y, z * 0.55, !A.isMuted()), tap: () => { S.sound = A.isMuted(); A.setMuted(!S.sound); A.sfx.tap(); U.save(); } });
+    const x0 = safe.left + 16, x1 = W - safe.right - 16, y0 = top + bh + 14, y1 = H - safe.bottom - 16;
+    const n = MISSIONS.length, cols = (x1 - x0) > (y1 - y0) ? 3 : 3, rows = Math.ceil(n / cols);
+    const gap = 14, cw = (x1 - x0 - (cols - 1) * gap) / cols, ch = (y1 - y0 - (rows - 1) * gap) / rows;
+    MISSIONS.forEach((m, i) => {
+      const x = x0 + (i % cols) * (cw + gap), y = y0 + Math.floor(i / cols) * (ch + gap);
+      const open = unlocked(i), done = !!S.done[i], here = i === S.cur;
+      const isNext = open && !done;
+      button(x, y, cw, ch, {
+        id: 'mis' + i, r: 22, active: isNext, bg: open ? '#FFFAF0' : '#E2D6C0', dim: !open,
+        draw: (cx, cy) => {
+          const z = Math.min(cw, ch);
+          missionIcon(m, cx, cy + z * 0.04, z * 0.8, t);
+          // nummer i hjørnet
+          c.globalAlpha = 1;
+          c.fillStyle = open ? '#FF8A2A' : '#A89F92'; ell(c, x + z * 0.18, y + z * 0.18, z * 0.13, z * 0.13); c.fill();
+          text(String(i + 1), x + z * 0.18, y + z * 0.19, z * 0.16, '#fff');
+          if (done) { c.fillStyle = '#FFD23F'; c.strokeStyle = '#E89B00'; c.lineWidth = 3; U.starPath(x + cw - z * 0.18, y + z * 0.18, z * 0.13); c.fill(); c.stroke(); }
+          if (!open) ART.iconLock(c, cx, cy, z * 0.4);
+        },
+        tap: () => {
+          if (!open) { A.sfx.nope(); A.say('m_locked'); return; }
+          A.sfx.pop();
+          if (here && S.board && !(m.goal && m.goal.kind === 'design')) { U.go('world'); A.say(m.say); return; }
+          goMission(i);
+        }
+      });
+    });
+  }
+};
+U.scenes.missions = missions;
 
 U.scenes.world = world;
 U.scenes.title = title;
 TB.world = {
   get mode() { return mode; }, setMode, get tool() { return tool; }, setTool: (t) => { tool = t; },
   layout: () => L, carPoses, placeTrain, revalidate, trainLength, carsOf, stationStop, crossK, roadCars: () => roadCars,
-  freshState, starterBoard, rt
+  freshState, presetBoard, rt, receive, startMission, placeStart, goMission, nextMission, progress, stats, mission, reverseTrain,
+  get overlay() { return overlay; }, set overlay(v) { overlay = v; }, checkDesign
 };
 })();
