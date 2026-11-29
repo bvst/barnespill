@@ -16,10 +16,36 @@ const wait = (p, ms) => p.waitForTimeout(ms);
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   const listed = [...sw.matchAll(/'\.\/([^']+)'/g)].map((m) => m[1]).filter(Boolean);
   for (const f of listed) check(fs.existsSync(path.join(root, f)), 'sw.js lists missing file ' + f);
-  for (const f of fs.readdirSync(path.join(root, 'voice'))) check(listed.includes('voice/' + f), 'sw.js misses voice/' + f);
+  for (const f of fs.readdirSync(path.join(root, 'voice')).filter((f) => f.endsWith('.mp3'))) check(listed.includes('voice/' + f), 'sw.js misses voice/' + f);
 
   const srv = await serve(8142);
   const browser = await chromium.launch();
+
+  // Enhetens egen stemme: bare en norsk stemme skal brukes, aldri dansk eller engelsk.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1000, height: 700 } });
+    const page = await ctx.newPage();
+    await page.addInitScript(() => {
+      const voices = [{ name: 'Samantha', lang: 'en-US', localService: true }, { name: 'Sara', lang: 'da-DK', localService: true },
+        { name: 'Nora', lang: 'nb-NO', localService: true }];
+      window.__spoken = [];
+      Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: () => voices, addEventListener() {}, cancel() {}, resume() {}, paused: false,
+        speak(u) { window.__spoken.push({ text: u.text, voice: u.voice && u.voice.name, lang: u.lang }); setTimeout(() => u.onend && u.onend(), 50); } } });
+      Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, value: function (t) { this.text = t; } });
+    });
+    await page.goto('http://localhost:8142/index.html');
+    await wait(page, 400);
+    await page.mouse.click(500, 600);
+    await wait(page, 600);
+    await page.evaluate(() => DP.game.startCare('bjorn'));
+    await wait(page, 1500);
+    const spoken = (await page.evaluate(() => window.__spoken)).filter((x) => x.text.trim());
+    console.log('device voice:', spoken);
+    check(spoken.length >= 2, 'device voice speaks the phrases');
+    check(spoken.every((x) => x.voice === 'Nora' && x.lang === 'nb-NO'), 'device voice is always the Norwegian one');
+    check(spoken.some((x) => x.text === 'Hei! Hvem vil du passe på i dag?') && spoken.some((x) => x.text === 'Hei! Jeg er Bjørn!'), 'device voice says hello and the animal greeting');
+    await ctx.close();
+  }
   const sizes = [['ipad-land', 1180, 820], ['phone-port', 390, 844], ['phone-land', 844, 390]].filter((x) => !process.env.ONLY || x[0] === process.env.ONLY);
   for (const [name, w, h] of sizes) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'allow' });

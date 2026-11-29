@@ -21,15 +21,20 @@ Et rolig stellespill for barn fra omtrent 3–6 år. Det har ingen tid og ingen 
 - Etter noen minutter (også mens spillet er lukket) blir dyrene sultne, skitne, lekne og trøtte igjen. Alt lagres på enheten.
 
 ## Lyd og tale
-Taleklippene ligger i `voice/` og er laget med ElevenLabs (`tools/make-voice.js`, tekstene står i `tools/phrases.json` og `js/data.js`). Noen klipp er ikke laget ennå (`not_tired`, `goodmorning`, `happy`, `star`, `new_item`, `dress_go`, `locked`, `tickle`, `pretty`). Da bruker spillet enhetens egen norske talesyntese, hvis den finnes. Slik legger du til de manglende klippene:
+Nå leses all tale opp av **enhetens egen norske stemme** (for eksempel «Nora» på iPhone og iPad, og Googles norske stemme på Android). Spillet bruker bare stemmer for norsk (`nb`/`no`/`nn`), aldri dansk eller engelsk. Dyrene snakker med litt ulik tonehøyde: bjørnen er dypere, og kaninen er lysere.
+
+Har ikke enheten en norsk stemme, blir det stille. Den kan legges til slik:
+- **iPhone/iPad:** Innstillinger → Tilgjengelighet → Opplest innhold → Stemmer → Norsk.
+- **Android:** Innstillinger → Tekst-til-tale → Googles talemotor → Installer talespråk → Norsk.
+
+### Taleklipp fra ElevenLabs (planlagt)
+De første ElevenLabs-klippene ble laget med en engelsk stemme og hørtes danske ut. De er derfor tatt bort. Nye klipp **må lages med en norsk stemme** (se `CLAUDE.md` i rota):
 
 ```sh
-node tools/make-voice.js          # lager bare klippene som mangler
+ELEVENLABS_API_KEY=... node tools/make-voice.js --all   # norsk stemme (Mia Starset), språket låst til norsk
 ```
 
-Legg deretter navnene til i `DP.VOICE_FILES` i `js/data.js` og i `FILES` i `sw.js`, og øk versjonen i `sw.js`. `node tools/test.js` sjekker at listene stemmer med filene.
-
-Dyrene snakker med litt ulik tonehøyde: bjørnen er dypere, og kaninen er lysere.
+Lytt gjennom klippene. Legg deretter navnene inn i `DP.VOICE_FILES` i `js/data.js` og i `FILES` i `sw.js`, og øk versjonen i `sw.js`. Spillet bruker klippene der de finnes, og enhetens stemme ellers. `node tools/test.js` sjekker at listene stemmer med filene.
 
 ## Offline og installasjon
 Det fungerer på samme måte som de andre spillene: åpne adressen én gang med nett, og legg spillet til på Hjem-skjermen. All grafikk er tegnet med kode, og service workeren (`sw.js`) lagrer også taleklippene. **Øk versjonen i `CACHE`** i `sw.js` når du endrer filer. Spillet virker både på høykant og på tvers.
