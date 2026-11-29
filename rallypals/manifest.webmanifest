@@ -1,6 +1,6 @@
 {
-  "name": "Rally Pals",
-  "short_name": "Rally Pals",
+  "name": "Bilvenner",
+  "short_name": "Bilvenner",
   "description": "Bilspill for barn. Virker uten nett.",
   "lang": "no",
   "start_url": "./index.html",

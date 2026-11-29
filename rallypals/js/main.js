@@ -240,7 +240,7 @@
     document.getElementById('res-stars').innerHTML = starsHtml(res.stars);
     let msg;
     const last = ti + 1 >= RG.TRACKS.length;
-    if (res.place === 1 && last) msg = 'Du er Rally Pals-mester!';
+    if (res.place === 1 && last) msg = 'Du er mester på alle banene!';
     else if (res.place === 1) msg = 'Fantastisk kjørt!';
     else if (res.place <= 3) msg = 'Flott løp!';
     else msg = 'Godt forsøk! Kjør igjen for å vinne en stjerne.';
