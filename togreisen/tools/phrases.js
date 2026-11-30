@@ -24,7 +24,7 @@ const add = (t, s) => { phrases[key(t)] = t; if (s && s !== t) spoken[key(t)] = 
 
 add('Alle om bord!');
 for (const j of JOURNEYS) {
-  add('Alle om bord! Vi reiser ' + j.name.toLowerCase());
+  add('Alle om bord! ' + j.go + '.');
   j.biomes.forEach((b, i) => {
     if (i > 0) add(BIOMES[b].welcome);
     if (i > 0) add((i === j.biomes.length - 1 ? 'Endestasjon, ' : 'Neste stasjon, ') + BIOMES[b].name);
