@@ -1,7 +1,14 @@
 {
-  "hi_gepard": { "tekst": "Hei! Jeg er [[ɡˈeːpˌɑːrdː.]]" },
-  "hi_kanin": { "tekst": "Hei! Jeg er [[kɑnˈiːn.]]" },
-  "hi_pingvin": { "tekst": "Hei! Jeg er [[pˌiŋvˈiːn.]]" },
+  "hello": { "tekst": "[[hˈæːɪ!]] Hvem vil du passe på i dag?" },
+  "hi_gepard": { "tekst": "[[hˈæːɪ!]] Jeg er [[ɡˈeːpˌɑːrdː.]]" },
+  "hi_kanin": { "tekst": "[[hˈæːɪ!]] Jeg er [[kɑnˈiːn.]]" },
+  "hi_bjorn": { "tekst": "[[hˈæːɪ!]] Jeg er Bjørn!" },
+  "hi_pingvin": { "tekst": "[[hˈæːɪ!]] Jeg er [[pˌiŋvˈiːn.]]" },
+  "want_kanin": { "tekst": "[[jˌɛːɪ viːl hɑ ɡˈʉlərˌuːt!]]" },
+  "yum": { "tekst": "Nam! Nam! Så godt!", "lengde": 1.7 },
+  "bath_go": { "tekst": "Vask bort skitten [[meː svˈampən.]]" },
+  "shower": { "tekst": "Nå kan du [[dˈʉʃə mˌɛːɪʲ.]]" },
   "clean": { "tekst": "Nå er jeg helt [[rˈeːn.]]" },
-  "yum": { "tekst": "Nam! Nam! Så godt!", "lengde": 1.7 }
+  "happy": { "tekst": "Tusen takk! Jeg er så [[ɡlˈɑː!]]" },
+  "tickle": { "deler": [{ "tekst": "[[hˈi hˈi hˈi!]]", "lengde": 1.2, "lys": 1.26 }, { "tekst": "Det kiler!" }] }
 }
