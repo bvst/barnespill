@@ -1,5 +1,7 @@
 {
+  "hi_gepard": { "tekst": "Hei! Jeg er [[ɡˈeːpˌɑːrd.]]" },
   "hi_kanin": { "tekst": "Hei! Jeg er [[kɑnˈiːn.]]" },
   "hi_pingvin": { "tekst": "Hei! Jeg er [[pˌiŋvˈiːn.]]" },
+  "clean": { "tekst": "Nå er jeg helt [[rˈeːn.]]" },
   "yum": { "tekst": "Nam! Nam! Så godt!", "lengde": 1.7 }
 }
