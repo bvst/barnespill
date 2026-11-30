@@ -21,13 +21,13 @@ Et rolig stellespill for barn fra omtrent 3–6 år. Det har ingen tid og ingen 
 - Etter noen minutter (også mens spillet er lukket) blir dyrene sultne, skitne, lekne og trøtte igjen. Alt lagres på enheten.
 
 ## Lyd og tale
-Nå leses all tale opp av **enhetens egen norske stemme** (for eksempel «Nora» på iPhone og iPad, og Googles norske stemme på Android). Spillet bruker bare stemmer for norsk (`nb`/`no`/`nn`), aldri dansk eller engelsk. Dyrene snakker med litt ulik tonehøyde: bjørnen er dypere, og kaninen er lysere.
+Talen spilles fra taleklippene i `voice/`, laget med Piper og den norske stemmen «talesyntese» (se under). Mangler et klipp, leses teksten opp av **enhetens egen norske stemme** (for eksempel «Nora» på iPhone og iPad, og Googles norske stemme på Android). Da brukes bare stemmer for norsk (`nb`/`no`/`nn`), aldri dansk eller engelsk, og dyrene snakker med litt ulik tonehøyde: bjørnen er dypere, og kaninen er lysere. Klippene spilles slik de ble lyttet gjennom, uten endret tonehøyde.
 
-Har ikke enheten en norsk stemme, blir det stille. Den kan legges til slik:
+Har ikke enheten en norsk stemme, blir det stille der det ikke finnes et klipp. Den kan legges til slik:
 - **iPhone/iPad:** Innstillinger → Tilgjengelighet → Opplest innhold → Stemmer → Norsk.
 - **Android:** Innstillinger → Tekst-til-tale → Googles talemotor → Installer talespråk → Norsk.
 
-### Taleklipp fra Piper (venter på gjennomlytting)
+### Taleklipp fra Piper (i bruk)
 Klippene kan lages gratis og uten nett med Piper og den norske stemmen «talesyntese» (`no_NO-talesyntese-medium`). Talen er gjort rolig for barn på 4–6 år:
 
 ```sh
@@ -35,7 +35,11 @@ pip install piper-tts        # og ffmpeg
 node tools/make-voice-piper.js --all          # LENGTH=1.4 som standard (rolig); LENGTH=1.25 er litt raskere
 ```
 
-Stemmemodellen (63 MB) lastes ned til `~/.cache/piper` første gang og legges ikke i repoet. Lytt gjennom klippene, og legg dem deretter inn som beskrevet under.
+Stemmemodellen (63 MB) lastes ned til `~/.cache/piper` første gang og legges ikke i repoet.
+
+Ord som Piper uttaler feil (for eksempel Gepard, Kanin, Pingvin og gulrot), rettes i `tools/uttale.json` med lydskrift i `[[ ]]`. Der kan et klipp også få eget tempo, eller settes sammen av flere deler der én del er lysere. Teksten i spillet endres ikke.
+
+Klippene i `voice/` er lyttet gjennom og tatt i bruk. Piper varierer litt hver gang, så lag bare på nytt de klippene du endrer (`node tools/make-voice-piper.js navn`), og lytt gjennom dem før de legges inn. Nye klipp legges inn som beskrevet under.
 
 ### Taleklipp fra ElevenLabs (planlagt)
 De første ElevenLabs-klippene ble laget med en engelsk stemme og hørtes danske ut. De er derfor tatt bort. Nye klipp **må lages med en norsk stemme** (se `CLAUDE.md` i rota):

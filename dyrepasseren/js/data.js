@@ -79,7 +79,14 @@ DP.PHRASES = {
 // Taleklipp som finnes som filer i voice/. Står det ingen her, brukes enhetens egen norske stemme.
 // De første ElevenLabs-klippene ble laget med en engelsk stemme og hørtes danske ut, så de er tatt bort.
 // Nye klipp MÅ lages med en norsk stemme (se tools/make-voice.js og README).
-DP.VOICE_FILES = [];
+// Taleklipp i voice/ laget med Piper (tools/make-voice-piper.js), lyttet gjennom før de ble tatt i bruk.
+DP.VOICE_FILES = [
+  'hello', 'hi_gepard', 'hi_kanin', 'hi_bjorn', 'hi_pingvin', 'wish_mat', 'wish_bad', 'wish_lek',
+  'wish_sove', 'wish_none', 'want_gepard', 'want_kanin', 'want_bjorn', 'want_pingvin', 'food_go',
+  'no_thanks', 'yum', 'full', 'bath_go', 'shower', 'clean', 'play_go', 'caught', 'fun', 'sleep_go',
+  'not_tired', 'goodnight', 'goodmorning', 'happy', 'star', 'new_item', 'dress_go', 'locked',
+  'tickle', 'pretty'
+];
 
 DP.HABITATS = {
   savanne: { sky: ['#FFC37A', '#FFF1D2'], sun: '#FFF4B0', far: '#E9B27C', ground: '#D6A45E', top: '#B9B84A', deco: 'savanne' },

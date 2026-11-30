@@ -172,7 +172,8 @@ function playNext() {
   const done = () => { if (id !== playId) return; current = null; setTimeout(() => { if (id === playId && !current) playNext(); }, 120); };
   const buf = buffers[key];
   if (buf) {
-    const s = ctx.createBufferSource(); s.buffer = buf; s.playbackRate.value = pitch || 1;
+    // Klippene spilles slik de ble lyttet gjennom. Dyrenes ulike tonehøyde brukes bare med enhetens stemme.
+    const s = ctx.createBufferSource(); s.buffer = buf;
     s.connect(voiceGain); s.start();
     current = { key, stop() { try { s.stop(); } catch (e) { /* */ } } };
     s.onended = done;
