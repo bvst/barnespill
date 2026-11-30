@@ -10,7 +10,7 @@ const serve = require('./serve');
   const outDir = process.argv[2] || path.join(__dirname, '..', 'screenshots');
   fs.mkdirSync(outDir, { recursive: true });
   const srv = await serve(8124);
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
   const ctx = await browser.newContext({ ...devices['iPad (gen 7) landscape'] });
   const page = await ctx.newPage();
   const errors = [];
@@ -146,6 +146,42 @@ const serve = require('./serve');
     Object.keys(oc.jumpsPerCar).length === 5 && oc.jumpsPerCar.Frida === oc.laps && Object.values(oc.jumpsPerCar).every((v) => v >= oc.laps - 1) && oc.splashed && oc.back;
   console.log('Ocean track works:', oceanOk);
 
+  // 2d. Stunt Park: every car goes through both loops and both wall-rides on each lap,
+  //     and stays on the road there (walls); every track draws in 3D without errors.
+  const st = await page.evaluate(() => {
+    const ti = RG.TRACKS.findIndex((t) => t.loops && t.loops.length > 1);
+    const r = new RG.Race({ trackIndex: ti, charId: 'fox', vehicleId: 'racer', settings: {} });
+    r.playerControl = function (car, input, dt) { this.aiControl(car, dt); };
+    let maxOff = 0, n = 0;
+    const loopHits = {};
+    while (!r.player.finished && n < 120 * 400) {
+      r.step(1 / 120, { steer: 0 }); n++;
+      for (const c of r.cars) {
+        const sp = r.T.special[c.idx];
+        if (sp >= 2) maxOff = Math.max(maxOff, Math.abs(c.latDist) - r.T.width / 2);
+        if (sp === 3) loopHits[c.name] = true;
+      }
+    }
+    const draw = [];
+    const r3 = RG.has3D ? new RG.Renderer3D(document.createElement('canvas')) : null;
+    if (r3) {
+      r3.resize(400, 300);
+      RG.TRACKS.forEach((d, i) => {
+        try {
+          const race = new RG.Race({ trackIndex: i, charId: 'cat', vehicleId: 'truck', settings: {} });
+          for (let k = 0; k < 120 * 5; k++) race.step(1 / 120, { steer: 0 });
+          r3.render(race, 1 / 60, 'behind', 400, 300);
+          r3.render(race, 1 / 60, 'above', 400, 300);
+          draw.push(true);
+        } catch (e) { draw.push(d.name + ': ' + e.message); }
+      });
+    }
+    return { has3D: RG.has3D, finished: r.player.finished, time: r.player.finishTime && +r.player.finishTime.toFixed(1), carsInLoops: Object.keys(loopHits).length, maxOutsideRoadInStunts: Math.round(maxOff), draw };
+  });
+  console.log('Stunts & 3D:', JSON.stringify(st));
+  const stuntOk = st.has3D && st.finished && st.carsInLoops === 5 && st.maxOutsideRoadInStunts <= 0 && st.draw.length === geo.length && st.draw.every((x) => x === true);
+  console.log('Stunts and 3D drawing work:', stuntOk);
+
   // ocean screenshots: finish bushes, tunnel, flying over the water
   for (const [name, target] of [['finish', 'start'], ['tunnel', 'tunnel'], ['jump', 'jump']]) {
     await page.evaluate((target) => {
@@ -181,7 +217,7 @@ const serve = require('./serve');
   await page.waitForTimeout(400);
   await page.screenshot({ path: path.join(outDir, '08-shortcut.png') });
 
-  for (const ti of [5, 6, 7]) {
+  for (const ti of [5, 6, 7, 8]) {
     await page.evaluate((ti) => {
       RG.game.race = null;
       document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
@@ -223,7 +259,7 @@ const serve = require('./serve');
   console.log('Errors:', errors.length ? errors : 'none');
   await browser.close();
   srv.close();
-  const allOk = geo.every((g) => g.ok) && sims.every((s) => s.finished) && shortcutOk && oceanOk && offlineOk && !errors.length;
+  const allOk = geo.every((g) => g.ok) && sims.every((s) => s.finished) && shortcutOk && oceanOk && stuntOk && offlineOk && !errors.length;
   console.log(allOk ? 'ALL CHECKS PASSED' : 'SOME CHECKS FAILED');
   process.exit(allOk ? 0 : 1);
 })();
