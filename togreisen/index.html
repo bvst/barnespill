@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Togreisen</title>
+<meta name="description" content="Et togspill for barn: kjør toget gjennom mange landskap, se dyr og stopp på stasjonene!">
+<meta name="theme-color" content="#3a8fd8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Togreisen">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="topbar">
+    <div class="place"><span id="placeIcon">🏙️</span><b id="placeName">Byen</b></div>
+    <div id="map" class="map"><div class="map-line"></div><div id="mapFill" class="map-fill"></div><div id="mapTrain" class="map-train">🚂</div></div>
+    <div class="top-btns">
+      <button id="soundBtn" class="round-btn" aria-label="Lyd">🔊</button>
+      <button id="pauseBtn" class="round-btn" aria-label="Pause">⏸</button>
+    </div>
+  </div>
+  <div id="lookfor" class="lookfor"><span class="lbl">👀</span><span id="lookList"></span></div>
+  <button id="hornBtn" class="horn" aria-label="Tut">📯<small>TUT!</small></button>
+  <div id="lever" class="lever">
+    <button data-sp="fast" aria-label="Fort">🐇</button>
+    <button data-sp="slow" aria-label="Sakte">🐢</button>
+    <button data-sp="stop" aria-label="Stopp">🛑</button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<div id="banner" class="banner hidden"></div>
+
+<!-- Meny -->
+<div id="menu" class="overlay">
+  <div class="card">
+    <h1>Togreisen <span>🚂</span></h1>
+    <p class="sub">Bli med på reise! Se dyr og landskap, og stopp på stasjonene.</p>
+    <p class="rotate">🔄 Snu skjermen på tvers for best plass</p>
+    <div id="journeys" class="journeys"></div>
+    <div class="choose">
+      <div class="choose-row"><span class="tag">Lokfører</span><div id="drivers" class="chips"></div></div>
+      <div class="choose-row"><span class="tag">Tog</span><div id="trains" class="chips"></div></div>
+    </div>
+    <button id="albumBtn" class="mid-btn">📖 Dyrealbum <span id="albumCount"></span></button>
+    <div class="howto">
+      <div>🐇 🐢 🛑 <b>bestemmer farten</b></div>
+      <div>📯 <b>tuter</b> – noen dyr gjemmer seg til du tuter!</div>
+      <div>👆 <b>Trykk på dyrene</b> for å se hva de heter</div>
+    </div>
+  </div>
+</div>
+
+<!-- Pause -->
+<div id="pause" class="overlay hidden">
+  <div class="card small-card">
+    <h2>Pause</h2>
+    <button id="resumeBtn" class="big-btn">▶ Fortsett</button>
+    <button id="quitBtn" class="mid-btn">🏠 Til menyen</button>
+  </div>
+</div>
+
+<!-- Endestasjon -->
+<div id="end" class="overlay hidden">
+  <div class="card">
+    <h1>Endestasjon! <span>🎉</span></h1>
+    <p id="endTitle" class="sub"></p>
+    <div id="endStats" class="stats"></div>
+    <div id="endAnimals" class="end-animals"></div>
+    <div class="row">
+      <button id="againBtn" class="big-btn">🚂 Ny reise</button>
+      <button id="endAlbumBtn" class="mid-btn">📖 Dyrealbum</button>
+    </div>
+  </div>
+</div>
+
+<!-- Album -->
+<div id="album" class="overlay hidden">
+  <div class="card wide-card">
+    <h2>📖 Dyrealbum <span id="albumTotal"></span></h2>
+    <div id="albumBody"></div>
+    <button id="albumClose" class="big-btn">✔ Ferdig</button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

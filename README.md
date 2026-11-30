@@ -8,6 +8,7 @@ Hvert spill ligger i sin egen mappe og er en selvstendig webapp (PWA) med egen s
 |---|---|---|
 | 🏁 Dyreløpet | [`dyrelopet/`](dyrelopet/) | Løp som gepard, kanin, bjørn og pingvin. Bytt dyr underveis, samle ting og få ekstra fart. |
 | 🏎️ Rally Pals | [`rallypals/`](rallypals/) | Bilspill: velg sjåfør og kjøretøy, og kjør 8 baner som blir vanskeligere – med snarveier, tunnel under havet og hopp over vann. |
+| 🚂 Togreisen | [`togreisen/`](togreisen/) | Togspill om selve reisen: vær lokfører gjennom Norge, Afrika eller jorda rundt, se på dyr og landskap og stopp på stasjonene. |
 
 `index.html` i rota er en forside med lenker til alle spillene.
 
