@@ -170,7 +170,20 @@ TB.PHRASES = {
 
 // Taleklippene som finnes som filer i voice/ (resten bruker enhetens egen norske talesyntese).
 // Holdes lik innholdet i voice/ – tools/test.js sjekker det.
-TB.VOICE_FILES = [];
+// Taleklipp i voice/ laget med Piper (tools/make-voice-piper.js), lyttet gjennom før de ble tatt i bruk.
+TB.VOICE_FILES = [
+  'hello', 'mode_build', 'mode_drive', 'gap', 'bump', 'water_straight', 'road_straight',
+  'cant_build', 'switch_tip', 'wait_block', 'no_room', 'info_skog', 'info_gard', 'info_gruve',
+  'info_sag', 'info_by', 'loaded', 'delivered', 'sawing', 'need_tank', 'need_gods', 'switch_M',
+  'switch_T', 'switch_G', 'switch_F', 'switch_S', 'switch_P', 'shop_hint', 'town_grows',
+  'milk_thanks', 'all_aboard', 'thanks_trip', 'workshop', 'loco_damp', 'loco_el', 'loco_diesel',
+  'wagon_gods', 'wagon_tank', 'wagon_person', 'train_full', 'explain_menu', 'damp_1', 'damp_2',
+  'damp_3', 'damp_4', 'el_1', 'el_2', 'el_3', 'el_4', 'veksel_1', 'veksel_2', 'veksel_3', 'bom_1',
+  'bom_2', 'bom_3', 'bom_4', 'hjul_1', 'hjul_2', 'hjul_3', 'oops', 'sag_1', 'sag_2', 'sag_3',
+  'info_lek', 'm_tog', 'm_tog_need', 'm_pass', 'm_skinner', 'm_stasjon', 'm_veksel', 'm_stein',
+  'm_bro', 'm_tommer', 'm_fri', 'm_done', 'm_next_hint', 'm_menu', 'new_piece', 'reversed',
+  'reset_hold', 'reset_done', 'clear_hold', 'cleared'
+];
 
 TB.EXPLAINS = [
   { id: 'damp', steps: 4 },

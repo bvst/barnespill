@@ -85,7 +85,7 @@ Har ikke enheten en norsk stemme, blir det stille. Den kan legges til slik:
 
 Lyden spilles også når iPhonen eller iPaden står på lydløs.
 
-### Taleklipp fra Piper (venter på gjennomlytting)
+### Taleklipp fra Piper (i bruk)
 Klippene kan lages gratis og uten nett med Piper og den norske stemmen «talesyntese» (`no_NO-talesyntese-medium`). Talen er gjort rolig for barn på 4–6 år:
 
 ```sh
@@ -93,7 +93,11 @@ pip install piper-tts        # og ffmpeg
 node tools/make-voice-piper.js --all          # LENGTH=1.4 som standard (rolig); LENGTH=1.25 er litt raskere
 ```
 
-Stemmemodellen (63 MB) lastes ned til `~/.cache/piper` første gang og legges ikke i repoet. Lytt gjennom klippene, og legg dem deretter inn som beskrevet under.
+Stemmemodellen (63 MB) lastes ned til `~/.cache/piper` første gang og legges ikke i repoet.
+
+Ord som Piper uttaler feil (for eksempel Gepard, Kanin, Pingvin og gulrot), rettes i `tools/uttale.json` med lydskrift i `[[ ]]`. Der kan et klipp også få eget tempo, eller settes sammen av flere deler der én del er lysere. Teksten i spillet endres ikke.
+
+Klippene i `voice/` er lyttet gjennom og tatt i bruk. Piper varierer litt hver gang, så lag bare på nytt de klippene du endrer (`node tools/make-voice-piper.js navn`), og lytt gjennom dem før de legges inn. Nye klipp legges inn som beskrevet under.
 
 ### Taleklipp fra ElevenLabs (ikke laget ennå)
 Klippene **må lages med en norsk stemme**, aldri en engelsk stemme som blir bedt om å snakke norsk (se `CLAUDE.md` i rota). Skriptet bruker den norske stemmen Mia Starset med språket låst til norsk:

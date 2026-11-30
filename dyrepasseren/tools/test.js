@@ -23,7 +23,9 @@ const wait = (p, ms) => p.waitForTimeout(ms);
 
   // Enhetens egen stemme: bare en norsk stemme skal brukes, aldri dansk eller engelsk.
   {
-    const ctx = await browser.newContext({ viewport: { width: 1000, height: 700 } });
+    // Uten taleklipp (de blokkeres her) skal enhetens norske stemme lese opp.
+    const ctx = await browser.newContext({ viewport: { width: 1000, height: 700 }, serviceWorkers: 'block' });
+    await ctx.route('**/voice/*.mp3', (r) => r.abort());
     const page = await ctx.newPage();
     await page.addInitScript(() => {
       const voices = [{ name: 'Samantha', lang: 'en-US', localService: true }, { name: 'Sara', lang: 'da-DK', localService: true },
