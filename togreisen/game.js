@@ -168,11 +168,11 @@ const BIOMES = {
 };
 
 const JOURNEYS = [
-  { id: 'norge', name: 'Gjennom Norge', text: 'By, gård, skog, fjell, fjord og nordlys', strip: '🏙️🐄🌲⛰️🌊🌌',
+  { id: 'norge', name: 'Gjennom Norge', go: 'Vi reiser gjennom Norge', text: 'By, gård, skog, fjell, fjord og nordlys', strip: '🏙️🐄🌲⛰️🌊🌌',
     biomes: ['oslo', 'gard', 'skog', 'fjell', 'fjord', 'svalbard'] },
-  { id: 'afrika', name: 'Safari i Afrika', text: 'Kenya, Tanzania, Uganda og Rwanda', strip: '🐘🦛🦏🐆🦍',
+  { id: 'afrika', name: 'Safari i Afrika', go: 'Vi skal på safari i Afrika', text: 'Kenya, Tanzania, Uganda og Rwanda', strip: '🐘🦛🦏🐆🦍',
     biomes: ['mara', 'serengeti', 'victoria', 'rwanda'] },
-  { id: 'verden', name: 'Jorda rundt', text: 'Hav, Kina, Australia, Amerika og Sydpolen', strip: '🐬🎋🦘🦬🐧',
+  { id: 'verden', name: 'Jorda rundt', go: 'Vi reiser jorda rundt', text: 'Hav, Kina, Australia, Amerika og Sydpolen', strip: '🐬🎋🦘🦬🐧',
     biomes: ['hav', 'kina', 'australia', 'amerika', 'sydpolen'] }
 ];
 const DRIVERS = ['🧒', '👧', '🐻', '🐰', '🦊', '🐱', '🐸', '🐵'];
@@ -2255,7 +2255,7 @@ function startJourney(i) {
   updatePlace();
   banner(`🚂 ${JOURNEYS[i].name}<small>Første stasjon: ${G.stations[0].name}</small>`);
   if (!G.stop) arrive(G.stations[0]);
-  Speech.say('Alle om bord! Vi reiser ' + JOURNEYS[i].name.toLowerCase());
+  Speech.say('Alle om bord! ' + JOURNEYS[i].go + '.');
 }
 function showEnd() {
   G.state = 'end';
