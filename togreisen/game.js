@@ -48,28 +48,35 @@ const ANIMALS = {
   and: A('🦆', 'And', 'swim'), mus: A('🐁', 'Mus', 'peek', { cover: 'hole', big: .7 }),
   ku: A('🐄', 'Ku', 'stand', { big: 1.3 }), sau: A('🐑', 'Sau', 'walk'), gris: A('🐖', 'Gris', 'walk'),
   hone: A('🐔', 'Høne', 'walk', { big: .8 }), hest: A('🐎', 'Hest', 'stand', { big: 1.3 }), kanin: A('🐇', 'Kanin', 'hop', { big: .8 }),
-  elg: A('🫎', 'Elg', 'stand', { big: 1.5, fb: '🦌' }), rev: A('🦊', 'Rev', 'walk', { big: .9 }), ekorn: A('🐿️', 'Ekorn', 'hop', { big: .75 }),
-  ugle: A('🦉', 'Ugle', 'peek', { cover: 'bush' }), pinnsvin: A('🦔', 'Pinnsvin', 'walk', { big: .75 }), bjorn: A('🐻', 'Bjørn', 'peek', { cover: 'bush', big: 1.2 }),
+  elg: A('', 'Elg', 'stand', { big: 1.45, vec: 'elg' }), rev: A('', 'Rev', 'walk', { big: 1, vec: 'rev' }), ekorn: A('🐿️', 'Ekorn', 'hop', { big: .75 }),
+  ugle: A('🦉', 'Ugle', 'peek', { cover: 'bush' }), pinnsvin: A('🦔', 'Pinnsvin', 'walk', { big: .75 }), bjorn: A('', 'Bjørn', 'peek', { cover: 'bush', big: 1.3, vec: 'bjorn' }),
   rein: A('🦌', 'Rein', 'walk', { big: 1.25 }), orn: A('🦅', 'Ørn', 'fly', { big: 1.1 }), geit: A('🐐', 'Geit', 'hop'),
-  ulv: A('🐺', 'Ulv', 'peek', { cover: 'rock' }),
+  ulv: A('', 'Ulv', 'peek', { cover: 'rock', big: 1.2, vec: 'ulv' }),
   hval: A('🐋', 'Hval', 'jump', { big: 1.9 }), sel: A('🦭', 'Sel', 'swim', { big: 1.1 }), fisk: A('🐟', 'Fisk', 'jump', { big: .7 }),
   krabbe: A('🦀', 'Krabbe', 'swim', { big: .8 }), make: A('🐦', 'Måke', 'fly', { big: .8 }),
-  isbjorn: A('🐻‍❄️', 'Isbjørn', 'walk', { big: 1.4, fb: '🐻' }),
-  kamel: A('🐪', 'Kamel', 'walk', { big: 1.5 }), skorpion: A('🦂', 'Skorpion', 'peek', { cover: 'rock', big: .8 }),
-  ogle: A('🦎', 'Øgle', 'hop', { big: .8 }), bille: A('🪲', 'Bille', 'walk', { big: .6, fb: '🐞' }),
-  love: A('🦁', 'Løve', 'stand', { big: 1.2 }), sjiraff: A('🦒', 'Sjiraff', 'walk', { big: 1.8 }), elefant: A('🐘', 'Elefant', 'walk', { big: 1.7 }),
-  sebra: A('🦓', 'Sebra', 'walk', { big: 1.3 }), neshorn: A('🦏', 'Neshorn', 'stand', { big: 1.4 }), leopard: A('🐆', 'Leopard', 'peek', { cover: 'bush', big: 1.2 }),
-  krokodille: A('🐊', 'Krokodille', 'peek', { cover: 'eyes', big: 1.3 }), flodhest: A('🦛', 'Flodhest', 'swim', { big: 1.5 }),
-  flamingo: A('🦩', 'Flamingo', 'stand', { big: 1.1 }), frosk: A('🐸', 'Frosk', 'swim', { big: .7 }),
-  ape: A('🐒', 'Ape', 'hop'), gorilla: A('🦍', 'Gorilla', 'stand', { big: 1.3 }), papegoye: A('🦜', 'Papegøye', 'fly'),
-  slange: A('🐍', 'Slange', 'peek', { cover: 'bush' }), sommerfugl: A('🦋', 'Sommerfugl', 'flutter', { big: .7 }),
+  isbjorn: A('', 'Isbjørn', 'walk', { big: 1.5, vec: 'isbjorn' }),
+  // Safari i Øst-Afrika
+  love: A('', 'Løve', 'stand', { big: 1.35, vec: 'love', herd: [1, 3] }), sjiraff: A('', 'Sjiraff', 'walk', { big: 1.45, vec: 'sjiraff', herd: [1, 3] }),
+  sebra: A('', 'Sebra', 'walk', { big: 1.3, vec: 'sebra', herd: [2, 5] }), gnu: A('', 'Gnu', 'walk', { big: 1.3, vec: 'gnu', herd: [3, 6] }),
+  gepard: A('', 'Gepard', 'walk', { big: 1.25, vec: 'gepard', spd: 3 }), struts: A('', 'Struts', 'walk', { big: 1.3, vec: 'struts', spd: 1.6 }),
+  vortesvin: A('', 'Vortesvin', 'walk', { big: 1, vec: 'vortesvin', herd: [1, 3] }),
+  elefant: A('🐘', 'Elefant', 'walk', { big: 1.8, herd: [2, 4] }), neshorn: A('🦏', 'Neshorn', 'stand', { big: 1.5 }),
+  boffel: A('🐃', 'Bøffel', 'stand', { big: 1.45, herd: [2, 4] }), hyene: A('', 'Hyene', 'walk', { big: 1.15, vec: 'hyene', herd: [1, 3] }),
+  impala: A('', 'Impala', 'hop', { big: 1.2, vec: 'impala', herd: [3, 6] }), leopard: A('🐆', 'Leopard', 'peek', { cover: 'bush', big: 1.2 }),
+  flodhest: A('🦛', 'Flodhest', 'swim', { big: 1.6 }), krokodille: A('🐊', 'Krokodille', 'peek', { cover: 'eyes', big: 1.3 }),
+  flamingo: A('🦩', 'Flamingo', 'stand', { big: 1.1, herd: [3, 6] }), fiskeorn: A('🦅', 'Fiskeørn', 'fly', { big: 1.1 }),
+  frosk: A('', 'Frosk', 'swim', { big: .8, vec: 'frosk' }),
+  gorilla: A('🦍', 'Gorilla', 'stand', { big: 1.4, herd: [1, 3] }), ape: A('🐒', 'Ape', 'hop'), papegoye: A('🦜', 'Papegøye', 'fly'),
+  kameleon: A('🦎', 'Kameleon', 'peek', { cover: 'bush', big: .8 }), slange: A('🐍', 'Slange', 'peek', { cover: 'bush' }),
+  sommerfugl: A('🦋', 'Sommerfugl', 'flutter', { big: .7 }),
+  // Jorda rundt
   delfin: A('🐬', 'Delfin', 'jump', { big: 1.3 }), skilpadde: A('🐢', 'Skilpadde', 'swim'), blekksprut: A('🐙', 'Blekksprut', 'peek', { cover: 'ripple' }),
   hai: A('🦈', 'Hai', 'swim', { big: 1.4 }), tropefisk: A('🐠', 'Tropisk fisk', 'jump', { big: .7 }),
-  panda: A('🐼', 'Panda', 'peek', { cover: 'bush', big: 1.1 }), tiger: A('🐅', 'Tiger', 'walk', { big: 1.4 }),
+  panda: A('', 'Panda', 'peek', { cover: 'bush', big: 1.3, vec: 'panda' }), tiger: A('🐅', 'Tiger', 'walk', { big: 1.4 }),
   pafugl: A('🦚', 'Påfugl', 'walk', { big: 1.1 }), orangutang: A('🦧', 'Orangutang', 'hop', { big: 1.1 }),
-  kenguru: A('🦘', 'Kenguru', 'hop', { big: 1.2 }), koala: A('🐨', 'Koala', 'peek', { cover: 'bush' }),
-  edderkopp: A('🕷️', 'Edderkopp', 'walk', { big: .6 }), emu: A('🐓', 'Hane', 'walk', { big: .9 }),
-  bison: A('🦬', 'Bison', 'walk', { big: 1.5, fb: '🐃' }), vaskebjorn: A('🦝', 'Vaskebjørn', 'peek', { cover: 'bush' }),
+  kenguru: A('🦘', 'Kenguru', 'hop', { big: 1.2 }), koala: A('', 'Koala', 'peek', { cover: 'bush', big: 1.1, vec: 'koala' }),
+  edderkopp: A('🕷️', 'Edderkopp', 'walk', { big: .6 }),
+  bison: A('🦬', 'Bison', 'walk', { big: 1.5, fb: '🐃' }), vaskebjorn: A('', 'Vaskebjørn', 'peek', { cover: 'bush', big: 1.1, vec: 'vaskebjorn' }),
   stinkdyr: A('🦨', 'Stinkdyr', 'walk', { big: .85 }), lama: A('🦙', 'Lama', 'stand', { big: 1.3 }),
   pingvin: A('🐧', 'Pingvin', 'walk', { big: .9 })
 };
@@ -84,7 +91,7 @@ const BIOMES = {
     props: ['🏠', '🏢', '🏡', '⛪', '🏬', '🏫'], propSize: [70, 120], deco: ['🌷', '🌼'],
     poles: true, crossing: true, river: true, wall: '#f0dcb0',
     animals: ['hund', 'katt', 'due', 'and', 'mus'], pax: ['🐶', '🐱', '👧', '👴', '👩', '🧒'] },
-  gard: { name: 'Hamar', area: 'Gården', icon: '🐄', welcome: 'På gården',
+  gard: { name: 'Hamar', area: 'Gården', icon: '🚜', welcome: 'På gården',
     sky: ['#59aef0', '#e7f7ff'], far: ['hills', '#8fb7c9', 150], mid: ['hills', '#6fae4f', 90],
     near: '#8cc84b', ground: '#8fcf55', trees: ['round', 'birch'], treeRate: .35,
     props: ['🚜', '🌻', '🌾'], propSize: [40, 70], marks: [['barn', 'near', 4], ['hay', 'near', 8]],
@@ -105,40 +112,40 @@ const BIOMES = {
     near: '#5f9a55', ground: '#6aa65a', midWater: true, fgWater: true, water: '#2f6f9f',
     trees: ['pine'], treeRate: 0, marks: [['waterfall', 'mid', 5], ['boat', 'near', 5], ['lighthouse', 'near', 1]], wall: '#e8e2d0',
     animals: ['hval', 'sel', 'fisk', 'krabbe', 'make'], pax: ['🐸', '🐱', '🧔', '👱‍♀️'] },
-  svalbard: { name: 'Longyearbyen', area: 'Svalbard', icon: '🐻‍❄️', welcome: 'Svalbard',
+  svalbard: { name: 'Longyearbyen', area: 'Svalbard', icon: '❄️', welcome: 'Svalbard',
     sky: ['#0b1a3a', '#2f5486'], night: .75, aurora: 1, weather: 'snow',
     far: ['peaks', '#c8d4ea', 250, 1], mid: ['hills', '#e6eef8', 70, 1], near: '#eef4fb', ground: '#f4f8fd',
     midWater: true, water: '#1f3f6a', trees: [], treeRate: 0, marks: [['house', 'near', 7], ['ice', 'near', 8]],
     deco: ['❄️'], poles: true, wall: '#3d78c8',
     animals: ['isbjorn', 'rein', 'sel', 'hval'], pax: ['🐻‍❄️', '🧑‍🔬', '👨'] },
-  // --- Afrika ---
-  sahara: { name: 'Kairo', area: 'Ørkenen', icon: '🐪', welcome: 'Ut i ørkenen',
-    sky: ['#4fa8e6', '#fff0c4'], far: ['dunes', '#e6c08a', 120], mid: ['dunes', '#e9b46a', 70],
-    near: '#efc785', ground: '#f2d39a', trees: ['palm'], treeRate: .25, treeGap: 2,
-    props: ['🪨'], propSize: [30, 50], marks: [['pyramid', 'mid', 3]], deco: ['🪨', '🐚'], wall: '#e7c98f',
-    animals: ['kamel', 'skorpion', 'ogle', 'bille'], pax: ['👳', '🧕', '🐭', '👦'] },
-  savanne: { name: 'Serengeti', area: 'Savannen', icon: '🦁', welcome: 'Savannen',
+  // --- Safari i Øst-Afrika ---
+  mara: { name: 'Masai Mara', area: 'Kenya', icon: '🌍', welcome: 'Safari i Kenya',
+    sky: ['#6fb8ea', '#fff0c8'], sunLow: .3, far: ['flat', '#b9a37a', 40], mid: ['hills', '#b8a050', 35],
+    near: '#c9b45a', ground: '#d2bb62', trees: ['acacia', 'acacia', 'acacia', 'baobab'], treeRate: .5, treeGap: 1.3,
+    props: ['🛖', '🪨'], propSize: [40, 70], deco: ['🌾', '🪨', '🌾'], wall: '#d9a35a',
+    animals: ['love', 'sjiraff', 'sebra', 'gnu', 'gepard', 'struts', 'vortesvin'], pax: ['🦁', '🦓', '👧🏾', '👦🏿', '👩🏾'] },
+  serengeti: { name: 'Serengeti', area: 'Tanzania', icon: '🦏', welcome: 'Tanzania og Kilimanjaro',
     sky: ['#f6a650', '#ffe7b0'], sunLow: .5, far: ['flat', '#c9a77a', 40], mid: ['hills', '#c0a050', 30],
-    near: '#c8b25a', ground: '#d4bb62', trees: ['acacia', 'acacia', 'baobab'], treeRate: .5, treeGap: 1.6,
-    props: ['🛖', '🪨'], propSize: [40, 70], marks: [['volcano', 'far', 1]], deco: ['🌾', '🪨'], wall: '#d9a35a',
-    animals: ['love', 'sjiraff', 'elefant', 'sebra', 'neshorn', 'leopard'], pax: ['🦁', '🐵', '🦓', '👧🏾'] },
-  elva: { name: 'Okavango', area: 'Elva', icon: '🐊', welcome: 'Langs elva',
+    near: '#c8b25a', ground: '#d4bb62', trees: ['acacia', 'acacia', 'baobab'], treeRate: .45, treeGap: 1.5,
+    props: ['🪨'], propSize: [40, 70], marks: [['volcano', 'far', 1]], deco: ['🌾', '🪨'], wall: '#d99a4a',
+    animals: ['elefant', 'neshorn', 'boffel', 'hyene', 'impala', 'leopard'], pax: ['🐘', '🐵', '👧🏿', '👨🏾'] },
+  victoria: { name: 'Entebbe', area: 'Uganda', icon: '🦛', welcome: 'Victoriasjøen i Uganda',
     sky: ['#e57f5a', '#ffd39a'], sunLow: 1, far: ['hills', '#8fa070', 80], mid: ['hills', '#5f8f45', 60],
     near: '#6fa64a', ground: '#78b050', fgWater: true, water: '#3f7f8f', trees: ['palm', 'round'], treeRate: .7,
-    marks: [['reeds', 'near', 14]], wall: '#c9a05a',
-    animals: ['krokodille', 'flodhest', 'flamingo', 'frosk'], pax: ['🐸', '🐵', '👦🏿'] },
-  jungel: { name: 'Kongo', area: 'Jungelen', icon: '🐒', welcome: 'Inn i jungelen',
-    sky: ['#5fae9c', '#d8f0d0'], far: ['canopy', '#3f6f4f', 220], mid: ['canopy', '#2a6a3a', 150],
-    near: '#3f8a3a', ground: '#4a9440', trees: ['jungle', 'jungle', 'palm'], treeRate: 1, treeGap: .5,
+    marks: [['reeds', 'near', 14], ['boat', 'near', 3]], wall: '#c9a05a',
+    animals: ['flodhest', 'krokodille', 'flamingo', 'fiskeorn', 'frosk'], pax: ['🐸', '🐵', '👦🏿', '👩🏿'] },
+  rwanda: { name: 'Musanze', area: 'Rwanda', icon: '🦍', welcome: 'Gorillaskogen i Rwanda',
+    sky: ['#5fae9c', '#d8f0d0'], far: ['peaks', '#4f7a6a', 290], mid: ['canopy', '#2a6a3a', 150],
+    near: '#3f8a3a', ground: '#4a9440', trees: ['jungle', 'jungle', 'bamboo', 'palm'], treeRate: 1, treeGap: .5,
     props: ['🌺'], propSize: [30, 40], deco: ['🌺', '🌿', '🍄'], weather: 'rain', river: true, tunnel: true, wall: '#8f6a3a',
-    animals: ['ape', 'gorilla', 'papegoye', 'slange', 'sommerfugl'], pax: ['🐵', '🦜', '🐯', '👩🏾'] },
+    animals: ['gorilla', 'ape', 'papegoye', 'kameleon', 'sommerfugl', 'slange'], pax: ['🐵', '🦜', '👧🏾', '👴🏿'] },
   // --- Jorda rundt ---
   hav: { name: 'Hawaii', area: 'Havet', icon: '🐬', welcome: 'Ut på havet',
     sky: ['#3fa9f0', '#d6f3ff'], far: ['islands', '#5f9f7f', 70], mid: ['islands', '#4f9f5f', 60],
     near: '#e8d49a', ground: '#f0dca0', midWater: true, fgWater: true, water: '#2b86c8',
     trees: [], treeRate: 0, marks: [['boat', 'near', 6], ['island', 'near', 4], ['lighthouse', 'near', 1]], wall: '#f3e1b5',
     animals: ['delfin', 'skilpadde', 'blekksprut', 'hai', 'tropefisk'], pax: ['🐢', '🐬', '👩', '🧒'] },
-  kina: { name: 'Chengdu', area: 'Kina', icon: '🐼', welcome: 'Kina',
+  kina: { name: 'Chengdu', area: 'Kina', icon: '🎋', welcome: 'Kina',
     sky: ['#9cc4dc', '#f0f3e6'], far: ['karst', '#8fa8a8', 300], mid: ['karst', '#5f8f6a', 170],
     near: '#6fae5a', ground: '#78b65f', trees: ['bamboo', 'bamboo', 'round'], treeRate: .8, treeGap: .8,
     props: ['🏯', '🏮'], propSize: [60, 110], deco: ['🌸', '🌿'], poles: true, tunnel: true, wall: '#c8402e',
@@ -161,11 +168,11 @@ const BIOMES = {
 };
 
 const JOURNEYS = [
-  { id: 'norge', name: 'Gjennom Norge', text: 'By, gård, skog, fjell, fjord og nordlys', strip: '🏙️🐄🌲⛰️🌊🐻‍❄️',
+  { id: 'norge', name: 'Gjennom Norge', text: 'By, gård, skog, fjell, fjord og nordlys', strip: '🏙️🐄🌲⛰️🌊🌌',
     biomes: ['oslo', 'gard', 'skog', 'fjell', 'fjord', 'svalbard'] },
-  { id: 'afrika', name: 'Safari i Afrika', text: 'Ørken, savanne, elv og jungel', strip: '🐪🦁🐊🐒',
-    biomes: ['sahara', 'savanne', 'elva', 'jungel'] },
-  { id: 'verden', name: 'Jorda rundt', text: 'Hav, Kina, Australia, Amerika og Sydpolen', strip: '🐬🐼🦘🦬🐧',
+  { id: 'afrika', name: 'Safari i Afrika', text: 'Kenya, Tanzania, Uganda og Rwanda', strip: '🐘🦛🦏🐆🦍',
+    biomes: ['mara', 'serengeti', 'victoria', 'rwanda'] },
+  { id: 'verden', name: 'Jorda rundt', text: 'Hav, Kina, Australia, Amerika og Sydpolen', strip: '🐬🎋🦘🦬🐧',
     biomes: ['hav', 'kina', 'australia', 'amerika', 'sydpolen'] }
 ];
 const DRIVERS = ['🧒', '👧', '🐻', '🐰', '🦊', '🐱', '🐸', '🐵'];
@@ -540,7 +547,7 @@ function build(ji, demo) {
     for (const id of b.animals) {
       const def = ANIMALS[id];
       const water = def.type === 'swim' || def.type === 'jump' || def.cover === 'ripple' || def.cover === 'eyes' || id === 'flamingo';
-      const count = def.type === 'fly' ? 4 : 5;
+      const count = def.type === 'fly' ? 4 : def.herd ? 3 : 5;
       for (let k = 0; k < count; k++) {
         let layer, wx, tries = 0;
         do {
@@ -560,6 +567,15 @@ function build(ji, demo) {
         if (!layer) continue;
         if (water && layer === 'fg' && k > 0 && !b.fw) { if (k > 1) continue; }
         mkAnimal(id, def, wx, layer, r);
+        if (def.herd && layer !== 'sky') {
+          // en flokk står sammen
+          const n = def.herd[0] + Math.floor(r() * (def.herd[1] - def.herd[0] + 1));
+          for (let h = 1; h < n; h++) {
+            const hx = wx + h * (layer === 'fg' ? 70 : 45) * def.big * (0.8 + r() * 0.5) * (layer === 'fg' ? 1 : 1.6);
+            if (layer === 'fg' && !water && (fgWaterW(hx) > 0.01 || inTunnel(hx) || bad(hx))) continue;
+            mkAnimal(id, def, hx, layer, r);
+          }
+        }
       }
     }
   }
@@ -587,7 +603,7 @@ function mkAnimal(id, def, wx, layer, r) {
   else y = water ? 566 + r() * 10 : 550 + r() * 8;
   const a = {
     id, def, e: def.e, name: def.name, type: def.type, layer, f, lx: wx * f, home: wx * f, y, size, water,
-    dir: r() < .5 ? -1 : 1, spd: 14 + r() * 22, ph: r() * TAU, react: 0, label: 0, show: 0, jt: 0, next: 1 + r() * 5,
+    dir: r() < .5 ? -1 : 1, spd: (14 + r() * 22) * (def.spd || 1), ph: r() * TAU, react: 0, label: 0, show: 0, jt: 0, next: 1 + r() * 5,
     vx: (r() < .5 ? -1 : 1) * (20 + r() * 30), flip: r() < .5, hopT: r() * 3
   };
   if (def.type === 'peek') a.show = 0;
@@ -1061,6 +1077,267 @@ function drawTrainLights(c, sxFront, amount, wagonsLit) {
   c.restore();
 }
 
+// ---------- Tegnede dyr ----------
+// Noen emoji viser bare hodet (løve, rev, bjørn, panda …) eller finnes ikke (gnu, struts, impala …).
+// Disse dyrene tegnes derfor med hele kroppen her. Alle ser mot venstre, føttene står i y = 0,
+// og de er tegnet i en boks på ca. 100 × 100.
+const VEC = {
+  love: { col: '#e2a640', belly: '#f3d08a', bl: 64, bh: 30, leg: 26, lw: 9, neck: [-6, -4], head: [13, 12], snout: [9, 7], snoutC: '#f3d08a',
+    ear: 'round', earC: '#c88a30', tail: 'tuft', tailC: '#7a3e1a', mane: '#a8561e', nose: '#5a3020' },
+  gepard: { col: '#eab84e', belly: '#fbecc0', bl: 62, bh: 21, leg: 33, lw: 5.5, neck: [-8, -5], head: [9, 8], snout: [5, 5], snoutC: '#fbecc0',
+    ear: 'round', earC: '#b88a30', spots: '#3a2a1a', tail: 'long', tears: true, nose: '#3a2a1a' },
+  hyene: { col: '#bca47c', belly: '#d8c8a0', bl: 54, bh: 27, leg: 27, lw: 7.5, slope: 0.2, neck: [-7, -3], head: [11, 10], snout: [9, 6], snoutC: '#5a4a3a',
+    ear: 'round', earC: '#6a5640', spots: '#5a4630', tail: 'bushy', tailC: '#4a3828', manes: '#4a3828', nose: '#222' },
+  gnu: { col: '#626a74', belly: '#7c828c', bl: 56, bh: 28, leg: 32, lw: 6, slope: 0.12, neck: [-7, -5], head: [9, 13], snout: [6, 8], snoutC: '#3a3a40',
+    ear: 'point', earC: '#4a4e56', horns: 'gnu', beard: '#24242a', manes: '#24242a', tail: 'tuft', tailC: '#24242a', nose: '#222', stripes: '#4a5058' },
+  impala: { col: '#c47a3e', belly: '#f6efe0', bl: 46, bh: 20, leg: 34, lw: 4.5, neck: [-9, -13], head: [7, 8], snout: [6, 5], snoutC: '#d88e50',
+    ear: 'point', earC: '#a8622e', horns: 'impala', tail: 'short', nose: '#2a2a30' },
+  vortesvin: { col: '#7c6c64', belly: '#8c7c72', bl: 48, bh: 27, leg: 17, lw: 7, neck: [-1, 5], head: [13, 11], snout: [10, 8], snoutC: '#8c7c72',
+    ear: 'point', earC: '#5a4a42', tusks: true, manes: '#3a2c24', tail: 'up', tailC: '#3a2c24', nose: '#3a2c24' },
+  rev: { col: '#e27a2e', belly: '#fff3e6', bl: 46, bh: 18, leg: 20, lw: 5, neck: [-7, -6], head: [9, 8], snout: [10, 5], snoutC: '#fff3e6',
+    ear: 'point', earC: '#3a2a20', tail: 'bushy', tailC: '#e27a2e', tailTip: '#ffffff', nose: '#222', socks: '#3a2a20' },
+  ulv: { col: '#8a909a', belly: '#dadee4', bl: 56, bh: 24, leg: 28, lw: 7, neck: [-7, -6], head: [11, 10], snout: [11, 6], snoutC: '#dadee4',
+    ear: 'point', earC: '#6a7078', tail: 'bushy', tailC: '#7a808a', nose: '#222' },
+  bjorn: { col: '#7c4a2a', belly: '#8c5a38', bl: 64, bh: 36, leg: 20, lw: 12, neck: [-3, -1], head: [14, 13], snout: [8, 7], snoutC: '#b8865a',
+    ear: 'round', earC: '#5a3420', tail: 'nub', nose: '#222' },
+  isbjorn: { col: '#f4f2e8', belly: '#e8e4d4', bl: 68, bh: 34, leg: 22, lw: 12, neck: [-12, -1], head: [12, 11], snout: [9, 7], snoutC: '#f4f2e8',
+    ear: 'round', earC: '#ddd8c8', tail: 'nub', nose: '#222', outline: '#b8b4a4' },
+  panda: { col: '#f6f6f2', belly: '#f6f6f2', bl: 58, bh: 34, leg: 20, lw: 12, neck: [-3, -2], head: [15, 14], snout: [7, 6], snoutC: '#f6f6f2',
+    ear: 'round', earC: '#222', legC: '#222', band: '#222', eyePatch: '#222', tail: 'nub', nose: '#222', outline: '#c8c8c0' },
+  sebra: { col: '#f8f8f4', belly: '#f8f8f4', bl: 56, bh: 27, leg: 32, lw: 7, neck: [-8, -9], head: [10, 9], snout: [9, 7], snoutC: '#2a2a2a',
+    ear: 'point', earC: '#2a2a2a', stripes: '#1e1e22', stripesN: 9, manes: '#1e1e22', tail: 'tuft', tailC: '#1e1e22', nose: '#111', outline: '#b8b8b0', legStripes: true },
+  sjiraff: { col: '#f0bb5a', belly: '#f6d38a', bl: 50, bh: 26, leg: 48, lw: 6, slope: 0.22, neck: [-14, -50], head: [8, 6.5], snout: [7, 5], snoutC: '#f6d38a',
+    ear: 'point', earC: '#d89a40', patches: '#a8622a', ossicones: true, manes: '#a8622a', tail: 'tuft', tailC: '#5a3018', nose: '#5a3018' },
+  elg: { col: '#5e3c24', belly: '#6e4a30', bl: 60, bh: 32, leg: 40, lw: 6.5, slope: 0.1, neck: [-8, -4], head: [12, 9], snout: [12, 9], snoutC: '#4e3020',
+    ear: 'point', earC: '#4e3020', legC: '#c4ac90', antlers: true, beard: '#4e3020', tail: 'nub', nose: '#2a1a10' },
+  vaskebjorn: { col: '#8c8c94', belly: '#b8b8be', bl: 44, bh: 22, leg: 16, lw: 6, neck: [-6, -3], head: [10, 9], snout: [8, 5], snoutC: '#f2f2ee',
+    ear: 'round', earC: '#5a5a62', eyePatch: '#26262c', mask: true, tail: 'bushy', tailC: '#8c8c94', tailRings: '#3a3a40', nose: '#222', legC: '#4a4a52' }
+};
+function vecDark(S) { return S._dark || (S._dark = rgb(shade(hex(S.col), 0.72))); }
+function drawQuad(c, S, t, moving) {
+  const L = S.leg, bl = S.bl, bh = S.bh, sl = S.slope || 0;
+  const by = -L - bh / 2 + 5;
+  const cs = Math.cos(sl), sn = Math.sin(sl);
+  const rot = (x, y) => [x * cs + y * sn, by - x * sn + y * cs];
+  const dark = vecDark(S), legC = S.legC || S.col, legFar = S.legC || dark;
+  const sw = moving ? 0.4 : 0;
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  const leg = (x, ph, col, far) => {
+    const [hx, hy] = rot(x, bh * 0.2);
+    const len = -hy;
+    const a = Math.sin(t + ph) * sw;
+    const fx = hx + Math.sin(a) * len, fy = hy + Math.cos(a) * len - (moving ? Math.max(0, Math.sin(t + ph)) * 3 : 0);
+    c.strokeStyle = col; c.lineWidth = S.lw;
+    c.beginPath(); c.moveTo(hx, hy); c.lineTo(fx, fy); c.stroke();
+    if (S.legStripes) { c.lineCap = 'butt'; c.strokeStyle = '#1e1e22'; c.lineWidth = S.lw; for (let k = 1; k < 4; k++) { const u = 0.15 + k * 0.2; c.beginPath(); c.moveTo(lerp(hx, fx, u), lerp(hy, fy, u)); c.lineTo(lerp(hx, fx, u + 0.06), lerp(hy, fy, u + 0.07)); c.stroke(); } c.lineCap = 'round'; }
+    if (S.socks) { c.strokeStyle = S.socks; c.beginPath(); c.moveTo(lerp(hx, fx, 0.6), lerp(hy, fy, 0.6)); c.lineTo(fx, fy); c.stroke(); }
+    if (S.outline && !far) { c.strokeStyle = S.outline; c.lineWidth = 1; }
+  };
+  // bein på andre siden
+  leg(-bl * 0.3 - 6, Math.PI, legFar, true); leg(bl * 0.3 + 6, 0, legFar, true);
+  // hale
+  const [tx, ty] = rot(bl * 0.47, -bh * 0.15);
+  const tc = S.tailC || S.col;
+  c.strokeStyle = tc; c.fillStyle = tc;
+  const wag = Math.sin(t * 0.5) * 3;
+  switch (S.tail) {
+    case 'tuft':
+      c.lineWidth = 2.5; c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo(tx + 14, ty + 4, tx + 12 + wag, ty + 22); c.stroke();
+      ell(c, tx + 12 + wag, ty + 24, 3.5, 5); c.fill(); break;
+    case 'long':
+      c.strokeStyle = S.col; c.lineWidth = 3; c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo(tx + 20, ty + 22, tx + 28 + wag, ty + 8); c.stroke();
+      c.strokeStyle = '#3a2a1a'; c.lineWidth = 3.4;
+      for (let k = 0; k < 3; k++) { const px = tx + 21 + k * 2.5 + wag * .6, py = ty + 16 - k * 3; c.beginPath(); c.moveTo(px - 1.5, py - 1); c.lineTo(px + 1.5, py + 1); c.stroke(); }
+      break;
+    case 'bushy':
+      c.save(); c.translate(tx + 3, ty + 2); c.rotate(0.55 + wag * 0.03);
+      ell(c, 13, 0, 15, 6.5); c.fill();
+      if (S.tailTip) { c.fillStyle = S.tailTip; ell(c, 25, 0, 4.5, 4.5); c.fill(); }
+      if (S.tailRings) { c.fillStyle = S.tailRings; for (let k = 0; k < 3; k++) c.fillRect(6 + k * 7, -6, 3, 12); }
+      c.restore(); break;
+    case 'nub': c.fillStyle = S.col; circ(c, tx + 1, ty, 5); c.fill(); break;
+    case 'short': c.fillStyle = S.col; ell(c, tx + 3, ty - 2, 4, 6); c.fill(); c.fillStyle = '#fff'; ell(c, tx + 4, ty, 2.5, 4); c.fill(); break;
+    case 'up':
+      c.lineWidth = 2; c.beginPath(); c.moveTo(tx, ty); c.lineTo(tx + 4, ty - 26); c.stroke();
+      ell(c, tx + 4, ty - 28, 2.5, 4); c.fill(); break;
+  }
+  // kropp
+  c.save(); c.translate(0, by); c.rotate(-sl);
+  ell(c, 0, 0, bl / 2, bh / 2);
+  c.fillStyle = S.col; c.fill();
+  if (S.outline) { c.strokeStyle = S.outline; c.lineWidth = 1.2; c.stroke(); }
+  c.save(); ell(c, 0, 0, bl / 2, bh / 2); c.clip();
+  if (S.belly !== S.col) { c.fillStyle = S.belly; ell(c, -2, bh * 0.34, bl * 0.4, bh * 0.28); c.fill(); }
+  if (S.spots) {
+    c.fillStyle = S.spots;
+    for (let i = 0; i < 18; i++) { circ(c, (hash(i * 3.7) - 0.5) * bl * 0.95, (hash(i * 5.3) - 0.6) * bh * 0.9, 1.6 + hash(i) * 1.4); c.fill(); }
+  }
+  if (S.stripes) {
+    const n = S.stripesN || 6, w = S.stripesN ? 3.2 : 2.2;
+    c.fillStyle = S.stripes;
+    for (let i = 0; i < n; i++) c.fillRect(-bl * 0.45 + i * bl * 0.9 / n, -bh / 2, w, S.stripesN ? bh * 0.85 : bh * 0.6);
+  }
+  if (S.patches) {
+    c.fillStyle = S.patches;
+    for (let i = 0; i < 14; i++) { rr(c, (hash(i * 2.3) - 0.5) * bl * 0.9 - 4, (hash(i * 4.1) - 0.55) * bh * 0.9 - 3, 7 + hash(i) * 3, 6 + hash(i * 9) * 3, 2.5); c.fill(); }
+  }
+  if (S.band) { c.fillStyle = S.band; ell(c, -bl * 0.2, -2, bl * 0.17, bh * 0.6); c.fill(); }
+  c.restore();
+  c.restore();
+  // hals og hode
+  const [nx, ny] = rot(-bl * 0.36, -bh * 0.12);
+  const hx = nx + S.neck[0], hy = ny + S.neck[1] - S.head[1] * 0.55;
+  if (S.mane) {
+    c.fillStyle = S.mane;
+    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; circ(c, hx + 3 + Math.cos(a) * S.head[1] * 1.15, hy + 2 + Math.sin(a) * S.head[1] * 1.2, S.head[1] * 0.55); c.fill(); }
+    circ(c, hx + 3, hy + 2, S.head[1] * 1.25); c.fill();
+  }
+  c.strokeStyle = S.col; c.lineWidth = Math.min(bh * 0.75, S.head[1] * 1.5);
+  c.beginPath(); c.moveTo(nx + 4, ny + 4); c.lineTo(hx + 2, hy + 2); c.stroke();
+  if (S.patches) {
+    c.fillStyle = S.patches;
+    for (let k = 1; k < 6; k++) { const u = k / 6; circ(c, lerp(nx + 4, hx + 2, u) + 1.5, lerp(ny + 4, hy + 2, u), 2.4); c.fill(); }
+  }
+  if (S.manes) { c.strokeStyle = S.manes; c.lineWidth = 3; c.beginPath(); c.moveTo(nx + 10, ny - bh * 0.32); c.lineTo(hx + S.head[0] * 0.4, hy - S.head[1] * 0.6); c.stroke(); }
+  drawHead(c, S, hx, hy);
+  // bein på denne siden
+  leg(-bl * 0.3, 0, legC, false); leg(bl * 0.3, Math.PI, legC, false);
+}
+function drawHead(c, S, hx, hy) {
+  const [rx, ry] = S.head;
+  const dark = vecDark(S);
+  // ører
+  const ex = hx + rx * 0.35, ey = hy - ry * 0.82;
+  c.fillStyle = S.earC || dark;
+  if (S.ear === 'round') { circ(c, ex, ey, ry * 0.38); c.fill(); c.fillStyle = S.col; circ(c, ex, ey + 1, ry * 0.2); c.fill(); }
+  else { c.beginPath(); c.moveTo(ex - ry * 0.32, ey + ry * 0.3); c.lineTo(ex + ry * 0.12, ey - ry * 0.75); c.lineTo(ex + ry * 0.42, ey + ry * 0.35); c.closePath(); c.fill(); }
+  // horn
+  if (S.horns === 'gnu') {
+    c.strokeStyle = '#c8c0b0'; c.lineWidth = 3.2;
+    c.beginPath(); c.moveTo(hx - 1, hy - ry * 0.75); c.quadraticCurveTo(hx - rx * 1.6, hy - ry * 0.8, hx - rx * 1.1, hy - ry * 1.55);
+    c.moveTo(hx + 2, hy - ry * 0.75); c.quadraticCurveTo(hx + rx * 1.5, hy - ry * 0.8, hx + rx * 1.2, hy - ry * 1.5); c.stroke();
+  } else if (S.horns === 'impala') {
+    c.strokeStyle = '#3a2a20'; c.lineWidth = 2.4;
+    c.beginPath(); c.moveTo(hx + 1, hy - ry * 0.7); c.bezierCurveTo(hx + rx * 1.2, hy - ry * 1.8, hx - rx * 0.6, hy - ry * 2.4, hx + rx * 0.5, hy - ry * 3.3); c.stroke();
+  }
+  if (S.ossicones) {
+    c.strokeStyle = S.col; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(hx + 1, hy - ry * 0.6); c.lineTo(hx + 1, hy - ry * 1.7); c.moveTo(hx + 4, hy - ry * 0.6); c.lineTo(hx + 5, hy - ry * 1.6); c.stroke();
+    c.fillStyle = '#5a3018'; circ(c, hx + 1, hy - ry * 1.75, 1.8); c.fill(); circ(c, hx + 5, hy - ry * 1.65, 1.8); c.fill();
+  }
+  if (S.antlers) {
+    c.fillStyle = '#e2d2b0'; c.strokeStyle = '#e2d2b0'; c.lineWidth = 3;
+    for (const dir of [-1, 1]) {
+      const ax = hx + 3 + dir * 2, ay = hy - ry * 0.8;
+      c.beginPath(); c.moveTo(ax, ay); c.lineTo(ax + dir * 7, ay - 5); c.stroke();
+      c.beginPath(); c.moveTo(ax + dir * 5, ay - 3); c.quadraticCurveTo(ax + dir * 18, ay - 4, ax + dir * 20, ay - 14);
+      c.lineTo(ax + dir * 16, ay - 12); c.lineTo(ax + dir * 15, ay - 18); c.lineTo(ax + dir * 11, ay - 11); c.lineTo(ax + dir * 8, ay - 15); c.lineTo(ax + dir * 7, ay - 6); c.closePath(); c.fill();
+    }
+  }
+  // hode
+  c.fillStyle = S.col; ell(c, hx, hy, rx, ry); c.fill();
+  if (S.outline) { c.strokeStyle = S.outline; c.lineWidth = 1; c.stroke(); }
+  // snute
+  const sx = hx - rx * 0.78, sy = hy + ry * 0.3;
+  c.fillStyle = S.snoutC || S.col; ell(c, sx, sy, S.snout[0], S.snout[1]); c.fill();
+  if (S.beard) { c.fillStyle = S.beard; c.beginPath(); c.moveTo(sx + 2, sy + S.snout[1] * 0.6); c.lineTo(sx + 6, sy + S.snout[1] + 9); c.lineTo(sx + 9, sy + S.snout[1] * 0.4); c.closePath(); c.fill(); }
+  if (S.tusks) {
+    c.strokeStyle = '#fffaf0'; c.lineWidth = 2.6;
+    c.beginPath(); c.moveTo(sx + 1, sy + 2); c.quadraticCurveTo(sx - 7, sy + 1, sx - 6, sy - 8); c.stroke();
+    c.fillStyle = '#5a4a42'; circ(c, hx - rx * 0.1, hy + ry * 0.05, 2.5); c.fill(); circ(c, sx + 5, sy - S.snout[1] * 0.9, 2); c.fill();
+  }
+  c.fillStyle = S.nose || '#222'; ell(c, sx - S.snout[0] * 0.8, sy - S.snout[1] * 0.35, 2.6, 2.2); c.fill();
+  // øye
+  const ox = hx - rx * 0.3, oy = hy - ry * 0.2;
+  if (S.mask) { c.fillStyle = S.eyePatch; ell(c, hx - rx * 0.25, oy + 1, rx * 0.75, ry * 0.26); c.fill(); }
+  else if (S.eyePatch) { c.fillStyle = S.eyePatch; c.save(); c.translate(ox, oy + 1); c.rotate(0.5); ell(c, 0, 0, rx * 0.26, ry * 0.32); c.fill(); c.restore(); }
+  c.fillStyle = S.eyePatch ? '#fff' : '#1a1a1a'; circ(c, ox, oy, 2); c.fill();
+  if (S.eyePatch) { c.fillStyle = '#1a1a1a'; circ(c, ox - 0.4, oy, 1.2); c.fill(); }
+  else { c.fillStyle = '#fff'; circ(c, ox - 0.6, oy - 0.7, 0.7); c.fill(); }
+  if (S.tears) { c.strokeStyle = '#2a1a10'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(ox - 0.5, oy + 2); c.quadraticCurveTo(ox - 2, oy + 6, sx - 1, sy + 1); c.stroke(); }
+  // munn
+  c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(sx - S.snout[0] * 0.6, sy + S.snout[1] * 0.45); c.quadraticCurveTo(sx, sy + S.snout[1] * 0.7, sx + S.snout[0] * 0.4, sy + S.snout[1] * 0.4); c.stroke();
+}
+function drawOstrich(c, t, moving) {
+  c.lineCap = 'round';
+  const sw = moving ? 0.55 : 0;
+  for (const [ph, col] of [[Math.PI, '#d0908a'], [0, '#eaa8a0']]) {
+    const a = Math.sin(t + ph) * sw;
+    c.strokeStyle = col; c.lineWidth = 4;
+    const kx = 2 + Math.sin(a) * 22, ky = -26;
+    c.beginPath(); c.moveTo(2, -50); c.lineTo(kx + 4, ky); c.lineTo(kx + Math.sin(a) * 22 - 2, -(moving ? Math.max(0, Math.sin(t + ph)) * 4 : 0)); c.stroke();
+  }
+  c.fillStyle = '#f4f4ee'; ell(c, 28, -64, 10, 9); c.fill();
+  c.fillStyle = '#2a2a2a'; ell(c, 6, -60, 25, 15); c.fill();
+  c.fillStyle = '#4a4a4a'; ell(c, 10, -62, 14, 7); c.fill();
+  c.strokeStyle = '#eab4aa'; c.lineWidth = 5;
+  const bob = moving ? Math.sin(t * 2) * 3 : 0;
+  c.beginPath(); c.moveTo(-14, -66); c.quadraticCurveTo(-24, -84, -20 + bob, -104); c.stroke();
+  c.fillStyle = '#9a9a9a'; ell(c, -22 + bob, -107, 6.5, 5.5); c.fill();
+  c.fillStyle = '#e8a060'; c.beginPath(); c.moveTo(-27 + bob, -108); c.lineTo(-34 + bob, -105); c.lineTo(-27 + bob, -103); c.closePath(); c.fill();
+  c.fillStyle = '#1a1a1a'; circ(c, -23 + bob, -108, 1.6); c.fill();
+}
+function drawKoala(c) {
+  c.fillStyle = '#9a9aa4'; ell(c, 2, -30, 22, 28); c.fill();
+  c.fillStyle = '#ece8e0'; ell(c, -4, -24, 12, 19); c.fill();
+  c.fillStyle = '#8a8a94'; ell(c, -16, -38, 6, 14); c.fill(); ell(c, -8, -4, 11, 5); c.fill(); ell(c, 14, -4, 11, 5); c.fill();
+  for (const x of [-24, 14]) { c.fillStyle = '#9a9aa4'; circ(c, x, -78, 12); c.fill(); c.fillStyle = '#f2eee8'; circ(c, x, -77, 7); c.fill(); }
+  c.fillStyle = '#9a9aa4'; circ(c, -5, -66, 20); c.fill();
+  c.fillStyle = '#2a2a30'; ell(c, -10, -61, 6, 8.5); c.fill();
+  circ(c, -18, -70, 2.2); c.fill(); circ(c, 2, -70, 2.2); c.fill();
+}
+function drawFrog(c, t) {
+  const g = '#4caf3a', d = '#3a8a2c';
+  c.fillStyle = d; ell(c, 12, -9, 13, 9); c.fill();
+  c.fillStyle = g; ell(c, 0, -15, 21, 14); c.fill();
+  c.fillStyle = '#cfe88a'; ell(c, -6, -10, 13, 7); c.fill();
+  c.fillStyle = d; ell(c, -15, -3, 7, 3.5); c.fill();
+  for (const x of [-13, 3]) {
+    c.fillStyle = g; circ(c, x, -28, 7.5); c.fill();
+    c.fillStyle = '#fff'; circ(c, x, -29, 5); c.fill();
+    c.fillStyle = '#1a1a1a'; circ(c, x - 1, -29, 2.6); c.fill();
+  }
+  c.strokeStyle = '#2a6a20'; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(-19, -16); c.quadraticCurveTo(-8, -10, 2, -16); c.stroke();
+}
+function drawVec(c, id, t, moving) {
+  if (VEC[id]) return drawQuad(c, VEC[id], t, moving);
+  if (id === 'struts') return drawOstrich(c, t, moving);
+  if (id === 'koala') return drawKoala(c);
+  if (id === 'frosk') return drawFrog(c, t);
+}
+// Tegner et dyr: tegnet med kode hvis det finnes, ellers emoji
+function drawCreature(c, a, x, y, size, flip, rot) {
+  const v = a.def.vec;
+  if (!v) return drawEmoji(c, a.e, x, y, size, flip, rot);
+  c.save(); c.translate(x, y);
+  if (rot) c.rotate(rot);
+  if (flip) c.scale(-1, 1);
+  const k = size / 100 * 1.3; c.scale(k, k);
+  const moving = a.type === 'walk' || (a.type === 'hop' && (a.hopT % 2.2) < 0.5);
+  drawVec(c, v, G.time * (a.def.spd ? 9 * Math.sqrt(a.def.spd) : 9) + a.ph, moving);
+  c.restore();
+}
+// Lite bilde av dyret til menyer og album
+const iconCache = {};
+function iconHTML(id) {
+  const d = ANIMALS[id];
+  if (!d.vec) return d.e;
+  if (!iconCache[id]) {
+    try {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+      const g = cv.getContext('2d');
+      const tall = d.vec === 'struts' || d.vec === 'impala' || d.vec === 'sjiraff' || d.vec === 'elg';
+      const s = tall ? 1.0 : 1.18;
+      g.translate(66, tall ? 122 : 110); g.scale(s, s);
+      drawVec(g, d.vec, 0, false);
+      iconCache[id] = cv.toDataURL('image/png');
+    } catch (e) { return d.name; }
+  }
+  return `<img class="vi" src="${iconCache[id]}" alt="">`;
+}
+
 // ---------- Tegning: dyr ----------
 function animalScreen(a) { return a.lx - G.train.x * a.f + FX; }
 function animalPose(a) {
@@ -1134,7 +1411,7 @@ function drawAnimal(c, a, sx) {
     let sz = a.size;
     if (a.type === 'fly' || a.type === 'flutter') sz *= 1 + Math.sin(G.time * 14 + a.ph) * 0.05;
     if (a.label > 0 && a.label > 2.3) sz *= 1 + (a.label - 2.3) * 0.6;
-    if (c.globalAlpha > 0) drawEmoji(c, a.e, sx + xo, a.y + yo, sz, flip, rot);
+    if (c.globalAlpha > 0) drawCreature(c, a, sx + xo, a.y + yo, sz, flip, rot);
     c.restore();
   }
   if (a.type === 'jump' && a.jt <= 0) {
@@ -1767,7 +2044,7 @@ function spot(a) {
   Speech.say(a.name);
   const n = first ? 8 : 4;
   for (let i = 0; i < n; i++) G.fx.push({ lx: a.lx, f: a.f, y: a.y - a.size * 0.6, vx: (Math.random() - .5) * 120, vy: -40 - Math.random() * 80, s: 18, e: first ? '⭐' : '✨', age: 0, life: 1.1 });
-  if (first) toast(`⭐ Ny i albumet: ${a.e} ${a.name}!`, 2.6);
+  if (first) toast(`⭐ Ny i albumet: ${iconHTML(a.id)} ${a.name}!`, 2.6);
   updateLook(a.id);
 }
 function tapAt(px, py) {
@@ -1804,7 +2081,7 @@ const $ = id => document.getElementById(id);
 let toastTimer = 0;
 function toast(text, sec) {
   const t = $('toast');
-  t.textContent = text; t.classList.remove('hidden');
+  t.innerHTML = text; t.classList.remove('hidden');
   t.style.animation = 'none'; void t.offsetWidth; t.style.animation = '';
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.add('hidden'), (sec || 2.5) * 1000);
@@ -1837,7 +2114,7 @@ function updatePlace() {
     if (seen.has(id)) continue; seen.add(id);
     const s = document.createElement('span');
     s.className = 'look' + (G.trip.has(id) ? ' seen' : '');
-    s.dataset.id = id; s.textContent = ANIMALS[id].e;
+    s.dataset.id = id; s.innerHTML = iconHTML(id);
     list.appendChild(s);
   }
 }
@@ -1916,7 +2193,7 @@ function buildAlbum() {
       tot++; if (seen) seenTot++;
       const cell = document.createElement('div');
       cell.className = 'album-cell' + (seen ? '' : ' unseen');
-      cell.innerHTML = `<span class="e">${a.e}</span><span class="n">${seen ? a.name : '???'}</span>`;
+      cell.innerHTML = `<span class="e">${iconHTML(id)}</span><span class="n">${seen ? a.name : '???'}</span>`;
       cell.onclick = () => {
         Snd.init();
         if (seen) { Speech.say(a.name); Snd.chime(false); } else Snd.boing();
@@ -1958,7 +2235,7 @@ function showEnd() {
   const ea = $('endAnimals'); ea.innerHTML = '';
   for (const id of ids) {
     if (!G.trip.has(id)) continue;
-    const s = document.createElement('span'); s.textContent = ANIMALS[id].e;
+    const s = document.createElement('span'); s.innerHTML = iconHTML(id);
     if (G.newSeen.has(id)) s.className = 'new';
     ea.appendChild(s);
   }
@@ -2021,7 +2298,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
 // For testing og ikon-tegning
 window.TG = {
-  G, ANIMALS, BIOMES, JOURNEYS, startJourney, setLever, horn, tapAt, spot, render, update,
+  G, ANIMALS, BIOMES, JOURNEYS, drawVec, iconHTML, startJourney, setLever, horn, tapAt, spot, render, update,
   step(sec) { const n = Math.ceil(sec * 30); for (let i = 0; i < n; i++) update(1 / 30); render(); },
   screenOf(a) { return [animalScreen(a) * scale, (a.y + yOff) * scale]; },
   drawTrainIcon(c, kind, driver, x, y, s) {

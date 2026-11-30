@@ -231,3 +231,6 @@ h2 { margin: 4px 0 12px; font-size: 30px; }
   h1 { margin-top: 38px; }
   .place b { display: none; }
 }
+
+/* Tegnede dyr (bilde i stedet for emoji) */
+img.vi { height: 1.15em; width: auto; vertical-align: -0.25em; }

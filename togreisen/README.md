@@ -6,7 +6,7 @@ Et togspill for barn der **selve reisen** er det viktigste. Du er lokfører og k
 | Reise | Landskap |
 |---|---|
 | 🇳🇴 Gjennom Norge | Oslo (byen) → Hamar (gården) → Trysil (skogen, med regn og regnbue) → Dovre (fjellet, med tunnel) → Geiranger (bro over fjorden, fossefall) → Svalbard (natt, snø og nordlys) |
-| 🦁 Safari i Afrika | Kairo (ørken og pyramider) → Serengeti (savanne og Kilimanjaro) → Okavango (elva) → Kongo (jungel med regn og tunnel) |
+| 🦁 Safari i Afrika | Rett inn på safari: Masai Mara i Kenya (løve, sjiraff, sebra, gnu, gepard, struts, vortesvin) → Serengeti i Tanzania med Kilimanjaro (elefant, neshorn, bøffel, hyene, impala, leopard) → Victoriasjøen i Uganda (flodhest, krokodille, flamingo, fiskeørn, frosk) → gorillaskogen i Rwanda (gorilla, ape, papegøye, kameleon, sommerfugl, slange). Mange dyr går i flokk. |
 | 🌍 Jorda rundt | Hawaii (bro over havet) → Kina (bambus og fjell) → Uluru (Australia) → Grand Canyon (Amerika) → Sydpolen (sørlys) |
 
 ## Slik spiller du
@@ -20,7 +20,8 @@ Et togspill for barn der **selve reisen** er det viktigste. Du er lokfører og k
 Dyrenavn og stasjoner leses høyt hvis enheten har en norsk stemme (iPhone og iPad har det). Lydknappen 🔊 skrur av både lyd og tale.
 
 ## Teknisk
-- `index.html`, `style.css` og `game.js`: ingen eksterne filer. Landskap og tog tegnes med kode, dyrene er emoji, og lyden lages med Web Audio.
+- `index.html`, `style.css` og `game.js`: ingen eksterne filer. Landskap og tog tegnes med kode, og lyden lages med Web Audio.
+- Dyrene er emoji når emojien viser hele dyret. Der emojien bare er et hode (løve, sebra, sjiraff, rev, bjørn, panda …) eller ikke finnes (gnu, struts, impala, hyene, vortesvin), er dyret tegnet med kode (`VEC` i `game.js`), med bein som går og hale.
 - `sw.js` lagrer spillet for offline-bruk og sletter bare sine egne `togreisen-`-cacher.
 - `tools/test.js` kjører alle reisene fra start til endestasjon i en nettleser (Playwright), og `tools/make-icons.js` tegner app-ikonene.
 
