@@ -14,6 +14,7 @@ Hvert spill ligger i sin egen mappe og er en selvstendig webapp (PWA) med egen s
 | 🔍 Finn fem feil | [`finnfeil/`](finnfeil/) | To bilder som er nesten like. Trykk der de er forskjellige og finn de fem feilene. 100 bilder som blir litt vanskeligere etter hvert – bare trykk Start. |
 | 🏗️ Byggeplassen | [`byggeplassen/`](byggeplassen/) | Rolig byggespill: velg hus, høyhus, låve, butikk eller fyrtårn. Grav hull, støp grunnmur, løft vegger med kran, mal og sett inn vinduer. Husene blir stående og blir til en gate. |
 | 🐠 Tegneakvariet | [`tegneakvariet/`](tegneakvariet/) | Laget for iPad: tegn en fisk, manet, krabbe eller sjøstjerne og slipp den ut i et stort akvarium der den svømmer, spiser og vokser. Rolig, uten tidspress og uten tekst. Støtter Apple Pencil, flere fingre og vipping. |
+| 🚂 Togreisen | [`togreisen/`](togreisen/) | Togspill om selve reisen: vær lokfører gjennom Norge, på safari i Kenya, Tanzania, Uganda og Rwanda, eller jorda rundt, se dyr og landskap, tut i fløyta og stopp på stasjonene. Dyrene du ser havner i et dyrealbum. |
 
 `index.html` i rota er en forside med lenker til alle spillene.
 
