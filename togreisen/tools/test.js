@@ -16,6 +16,8 @@ const serve = require('./serve');
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto('http://localhost:8131/index.html');
   await page.waitForTimeout(800);
+  // Husk alt spillet sier, så vi kan sjekke at det finnes et taleklipp (eller en plass i lista) for hver setning.
+  await page.evaluate(() => { window.__said = []; const say = TG.Speech.say.bind(TG.Speech); TG.Speech.say = t => { window.__said.push(t); say(t); }; });
   await page.screenshot({ path: path.join(out, 'tog-menu.png') });
   const results = [];
   const nJ = await page.evaluate(() => TG.JOURNEYS.length);
@@ -51,7 +53,24 @@ const serve = require('./serve');
   }
   console.log(JSON.stringify(results, null, 1));
   console.log('errors', errors);
-  const ok = !errors.length && results.every(r => r.state === 'end' && r.stops === r.stations && r.boarded === 3 && r.seen > 0);
+  // Tale: alt spillet sa skal stå i tools/phrases.json, og alle klipp i voice.js skal finnes og være med i sw.js.
+  const phrases = require('./phrases.json');
+  const said = [...new Set(await page.evaluate(() => window.__said))];
+  const keyOf = await page.evaluate(t => t.map(x => TG.voiceKey(x)), said);
+  const missing = said.filter((t, i) => phrases[keyOf[i]] !== t);
+  console.log('said', said.length, 'phrases; not in tools/phrases.json:', missing);
+  const root = path.join(__dirname, '..');
+  const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  const clips = await page.evaluate(() => [...TG.Clips.have]);
+  const badClips = clips.filter(k => !fs.existsSync(path.join(root, 'voice', k + '.mp3')) || !sw.includes(`'./voice/${k}.mp3'`));
+  if (fs.existsSync(path.join(root, 'voice'))) for (const f of fs.readdirSync(path.join(root, 'voice'))) if (!clips.includes(f.replace(/\.mp3$/, ''))) badClips.push('not in voice.js: ' + f);
+  console.log('voice clips', clips.length, 'problems:', badClips);
+  let clipPlays = true;
+  if (clips.length) {
+    clipPlays = await page.evaluate(async () => { TG.Speech.say('Alle om bord!'); await new Promise(r => setTimeout(r, 800)); return !!TG.Clips.src; });
+    console.log('clip plays:', clipPlays);
+  }
+  const ok = !missing.length && !badClips.length && clipPlays && !errors.length && results.every(r => r.state === 'end' && r.stops === r.stations && r.boarded === 3 && r.seen > 0);
   console.log(ok ? 'TESTS PASSED' : 'TESTS FAILED');
   await browser.close(); srv.close();
   process.exit(ok ? 0 : 1);
