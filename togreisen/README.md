@@ -28,3 +28,17 @@ Dyrenavn og stasjoner leses høyt hvis enheten har en norsk stemme (iPhone og iP
 ```bash
 node togreisen/tools/test.js
 ```
+
+## Tale
+Spillet sier navnene på dyrene, stasjonene og landskapene. Det bruker taleklipp i `voice/` når de finnes, ellers enhetens egen norske stemme (bare `nb`/`no`/`nn`, aldri en annen).
+
+Klippene lages med Piper og den norske stemmen «talesyntese», i rolig tempo for barn på 4–6 år:
+
+```sh
+pip install piper-tts                 # og ffmpeg
+node tools/phrases.js                 # lager lista over alt spillet kan si (tools/phrases.json)
+node tools/make-voice-piper.js        # lager klippene som mangler
+node tools/phrases.js                 # legger klippene inn i voice.js og sw.js
+```
+
+Ord som Piper uttaler feil (for eksempel Gepard, Elefant og Geiranger), rettes med lydskrift i ordlista i `tools/uttale.json`. Lytt gjennom nye klipp før de tas i bruk (se `CLAUDE.md`), og øk versjonen i `CACHE` i `sw.js`. Kjør `node tools/phrases.js` på nytt når spillet får nye dyr, stasjoner eller reiser.

@@ -391,7 +391,35 @@ const Snd = {
   }
 };
 
-// ---------- Tale (norsk stemme hvis enheten har det) ----------
+// ---------- Tale ----------
+// Taleklipp i voice/ (laget med Piper og en norsk stemme, se tools/make-voice-piper.js) spilles når de finnes.
+// Ellers leses teksten opp av enhetens egen norske stemme, hvis den har en.
+// Klippets navn regnes ut fra teksten, likt som i tools/phrases.js.
+const voiceKey = t => t.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a')
+  .replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+const Clips = {
+  have: new Set(window.TR_VOICE || []), buf: {}, src: null, n: 0,
+  has(text) { return this.have.has(voiceKey(text)); },
+  // Henter og dekoder klippet første gang det trengs, og husker det etterpå.
+  get(k) {
+    if (!this.buf[k]) {
+      this.buf[k] = fetch('voice/' + k + '.mp3')
+        .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+        .then(ab => new Promise((res, rej) => Snd.ctx.decodeAudioData(ab, res, rej)))
+        .catch(e => { delete this.buf[k]; throw e; });
+    }
+    return this.buf[k];
+  },
+  play(text, onFail) {
+    const id = ++this.n;
+    this.get(voiceKey(text)).then(b => {
+      if (id !== this.n || !Snd.ok()) return;
+      const s = Snd.ctx.createBufferSource(); s.buffer = b; s.connect(Snd.master); s.start();
+      this.src = s;
+    }).catch(() => { if (id === this.n) onFail(); });
+  },
+  stop() { this.n++; if (this.src) { try { this.src.stop(); } catch (e) { /* */ } this.src = null; } }
+};
 const Speech = {
   voice: null,
   find() {
@@ -400,6 +428,12 @@ const Speech = {
     this.voice = vs.find(v => /^(nb|no|nn)([-_]|$)/i.test(v.lang)) || null;
   },
   say(text) {
+    if (!Snd.on) return;
+    this.stop();
+    if (Snd.ctx && Clips.has(text)) { Clips.play(text, () => this.tts(text)); return; }
+    this.tts(text);
+  },
+  tts(text) {
     if (!Snd.on || !window.speechSynthesis) return;
     if (!this.voice) this.find();
     if (!this.voice) return;
@@ -410,7 +444,7 @@ const Speech = {
       speechSynthesis.speak(u);
     } catch (e) { /* ingen tale */ }
   },
-  stop() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* */ } }
+  stop() { Clips.stop(); try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* */ } }
 };
 if (window.speechSynthesis) { Speech.find(); try { speechSynthesis.addEventListener('voiceschanged', () => Speech.find()); } catch (e) { /* */ } }
 
@@ -2298,7 +2332,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 
 // For testing og ikon-tegning
 window.TG = {
-  G, ANIMALS, BIOMES, JOURNEYS, drawVec, iconHTML, startJourney, setLever, horn, tapAt, spot, render, update,
+  G, ANIMALS, BIOMES, JOURNEYS, Speech, Clips, voiceKey, drawVec, iconHTML, startJourney, setLever, horn, tapAt, spot, render, update,
   step(sec) { const n = Math.ceil(sec * 30); for (let i = 0; i < n; i++) update(1 / 30); render(); },
   screenOf(a) { return [animalScreen(a) * scale, (a.y + yOff) * scale]; },
   drawTrainIcon(c, kind, driver, x, y, s) {
