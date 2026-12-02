@@ -102,6 +102,13 @@ button { font: inherit; color: inherit; border: 0; cursor: pointer; touch-action
 .level canvas { width: 96px; height: 96px; }
 .level b { font-size: 18px; }
 .level .stars { font-size: 14px; letter-spacing: 1px; }
+/* stemme av/på: rund knapp oppe til høyre (til venstre for ✕ når den vises) */
+.voice-btn {
+  position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 50%;
+  background: #eee4ff; font-size: 22px; box-shadow: 0 3px 0 #b9a8e0;
+}
+.voice-btn.off { background: #eee; box-shadow: 0 3px 0 #bbb; }
+.voice-btn:active { transform: translateY(3px); box-shadow: none; }
 .back-link {
   position: absolute; left: 12px; top: 12px;
   background: #eee4ff; color: var(--ink); text-decoration: none; font-weight: 800; font-size: 16px;
