@@ -287,7 +287,35 @@ const Snd = {
   jingle() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, i === 5 ? 0.6 : 0.22, 'triangle', 0.16, null, i * 0.14)); }
 };
 
-// ---------- Stemme (bare hvis enheten har en norsk stemme) ----------
+// ---------- Stemme ----------
+// Taleklipp i voice/ (laget med Piper og en norsk stemme, se tools/make-voice-piper.js) spilles når de finnes.
+// Ellers leses teksten opp av enhetens egen norske stemme, hvis den har en.
+// Klippets navn regnes ut fra teksten, likt som i tools/phrases.js.
+const voiceKey = t => t.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a')
+  .replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+const Clips = {
+  have: new Set(window.BP_VOICE || []), buf: {}, src: null, n: 0,
+  has(text) { return this.have.has(voiceKey(text)); },
+  // Henter og dekoder klippet første gang det trengs, og husker det etterpå.
+  get(k) {
+    if (!this.buf[k]) {
+      this.buf[k] = fetch('voice/' + k + '.mp3')
+        .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+        .then(ab => new Promise((res, rej) => Snd.ctx.decodeAudioData(ab, res, rej)))
+        .catch(e => { delete this.buf[k]; throw e; });
+    }
+    return this.buf[k];
+  },
+  play(text, onFail) {
+    const id = ++this.n;
+    this.get(voiceKey(text)).then(b => {
+      if (id !== this.n || !Snd.ctx || !Snd.on) return;
+      const s = Snd.ctx.createBufferSource(); s.buffer = b; s.connect(Snd.master); s.start();
+      this.src = s;
+    }).catch(() => { if (id === this.n) onFail(); });
+  },
+  stop() { this.n++; if (this.src) { try { this.src.stop(); } catch (e) { /* */ } this.src = null; } }
+};
 const Voice = {
   on: store.get('voice', true), v: null,
   init() {
@@ -300,15 +328,23 @@ const Voice = {
     pick();
     if ('onvoiceschanged' in speechSynthesis) speechSynthesis.onvoiceschanged = pick;
   },
+  available() { return !!this.v || Clips.have.size > 0; },
   say(text) {
-    if (!this.on || !this.v || !Snd.on) return;
+    if (!this.on || !Snd.on) return;
+    text = text.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
+    this.stop();
+    if (Snd.ctx && Clips.has(text)) { Clips.play(text, () => this.tts(text)); return; }
+    this.tts(text);
+  },
+  tts(text) {
+    if (!this.v) return;
     try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\(.*?\)/g, ''));
+      const u = new SpeechSynthesisUtterance(text);
       u.voice = this.v; u.lang = this.v.lang; u.rate = 0.92; u.pitch = 1.1;
       speechSynthesis.speak(u);
     } catch (e) { /* ingen stemme */ }
-  }
+  },
+  stop() { Clips.stop(); try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* */ } }
 };
 
 // ---------- UI ----------
@@ -335,7 +371,7 @@ function show(id, v) { $(id).classList.toggle('hidden', !v); }
 function updateButtons() {
   $('muteBtn').textContent = Snd.on ? '🔊 Lyd på' : '🔇 Lyd av';
   $('voiceBtn').textContent = Voice.on ? '🗣️ Stemme på' : '🤐 Stemme av';
-  $('voiceBtn').classList.toggle('hidden', !Voice.v);
+  $('voiceBtn').classList.toggle('hidden', !Voice.available());
   const n = S.street.length;
   $('menuStreet').textContent = n ? `🏘️ Gata di har ${n} ${n === 1 ? 'bygg' : 'bygg'}` : '';
 }
@@ -1541,10 +1577,10 @@ document.querySelectorAll('.paint').forEach(el => el.addEventListener('click', (
 }));
 $('paintOk').addEventListener('click', () => { Snd.ding(); S.choice = 'ok'; });
 $('moreBtn').addEventListener('click', () => { Snd.init(); S.choice = 'more'; });
-$('pauseBtn').addEventListener('click', () => { S.paused = true; show('pause', true); try { speechSynthesis.cancel(); } catch (e) { /* */ } });
+$('pauseBtn').addEventListener('click', () => { S.paused = true; show('pause', true); Voice.stop(); });
 $('resumeBtn').addEventListener('click', () => { S.paused = false; show('pause', false); });
 $('muteBtn').addEventListener('click', () => { Snd.init(); Snd.setOn(!Snd.on); updateButtons(); });
-$('voiceBtn').addEventListener('click', () => { Voice.on = !Voice.on; store.set('voice', Voice.on); updateButtons(); });
+$('voiceBtn').addEventListener('click', () => { Voice.on = !Voice.on; store.set('voice', Voice.on); if (!Voice.on) Voice.stop(); updateButtons(); });
 function resetMachines() { S.m = newMachines(); tasks.length = 0; S.parts = []; S.critters = []; S.await = null; S.choice = null; }
 function restartBuild() {
   resetMachines();
@@ -1594,7 +1630,7 @@ function drawChoices() {
 
 // ---------- App-ikon (brukes av tools/make-icons.js) ----------
 window.BP = {
-  S, TYPES,
+  S, TYPES, Voice, Clips, voiceKey,
   drawIcon(g, size, maskable) {
     const sky = g.createLinearGradient(0, 0, 0, size); sky.addColorStop(0, '#7CC6F5'); sky.addColorStop(1, '#E3F5FF');
     g.fillStyle = sky; g.fillRect(0, 0, size, size);
