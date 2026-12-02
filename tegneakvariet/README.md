@@ -22,7 +22,21 @@ Et rolig tegnespill laget for iPad. Barna tegner sitt eget sjødyr, trykker ✅ 
 
 Akvariet lagres på enheten (opptil 30 dyr). Spillet virker uten nett.
 
+## Tale
+Spillet har fortsatt ingen tekst på skjermen, men en rolig norsk stemme sier noen få setninger, én om gangen:
+- første trykk i akvariet: «Hei! Trykk på fargestiften, og tegn et dyr!»
+- når tegnebordet åpnes eller man velger dyr: «Tegn en fisk!» (manet, krabbe, sjøstjerne)
+- ✅ på et tomt ark: «Tegn et dyr først!»
+- når dyret slippes ut: «Plask! Nå bor fisken din i akvariet.»
+- første gang et dyr spiser: «Nam, nam! Dyrene vokser når de spiser.» (bare hvis ingenting annet blir sagt)
+- når et dyr dras til 🌊: «Ha det! Nå svømmer den ut i havet.»
+
+Talen følger lydknappen 🔊/🔇. Taleklipp i `voice/` (laget med Piper og en norsk stemme) spilles når de finnes og står i `voice.js`; ellers brukes enhetens egen norske stemme (bare `nb`/`no`/`nn`), hvis den har en.
+- `node tools/phrases.js`: lager `tools/phrases.json` (alt spillet kan si), `voice.js` og klipplinjene i `sw.js`.
+- `node tools/make-voice-piper.js`: lager klippene som mangler. Uttale rettes i `tools/uttale.json`.
+- Nye klipp skal lyttes gjennom av eieren før de legges i `voice/`. Kjør så `node tools/phrases.js` og øk `CACHE` i `sw.js`.
+
 ## Utvikling
-- `node tegneakvariet/tools/test.js`: spilltest i en iPad-lignende nettleser (tegne, fylle, slippe ut, mate, pynte, lagring og offline). Skjermbilder havner i `tools/out/`.
+- `node tegneakvariet/tools/test.js`: spilltest i en iPad-lignende nettleser (tegne, fylle, slippe ut, mate, pynte, lagring, offline og tale). Skjermbilder havner i `tools/out/`.
 - `node tegneakvariet/tools/make-icons.js`: lager app-ikonene på nytt.
 - Øk `CACHE` i `sw.js` når du endrer filer, så enhetene får oppdateringen.
