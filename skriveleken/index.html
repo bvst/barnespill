@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Skriveleken</title>
+<meta name="description" content="Lær å skrive: følg streker og bokstaver med fingeren, skriv ord og navnet ditt.">
+<meta name="theme-color" content="#ffc93c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Skriveleken">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Meny -->
+<div id="menu" class="screen">
+  <div class="menu-top">
+    <a class="corner" href="../" aria-label="Alle spill">⬅︎</a>
+    <h1>Skriveleken</h1>
+    <button id="soundBtn" class="corner" aria-label="Lyd">🔊</button>
+  </div>
+  <div class="menu-main">
+    <div class="menu-hero">
+      <div id="menuPencil"></div>
+      <div class="jar" aria-label="Stjerner"><span>⭐</span><b id="jarCount">0</b></div>
+    </div>
+    <div class="acts">
+      <button class="act" data-act="streker"><span class="ic">🐝〰️🌷</span><span class="nm">Streker</span><span class="stars"></span></button>
+      <button class="act" data-act="store"><span class="ic abc">ABC</span><span class="nm">Store bokstaver</span><span class="stars"></span></button>
+      <button class="act" data-act="sma"><span class="ic abc">abc</span><span class="nm">Små bokstaver</span><span class="stars"></span></button>
+      <button class="act" data-act="ord"><span class="ic">🐱 <span class="abc">KATT</span></span><span class="nm">Skriv ord</span><span class="stars"></span></button>
+      <button class="act" data-act="navn"><span class="ic">✏️ 👧</span><span class="nm">Navnet mitt</span><span class="stars"></span></button>
+      <button class="act" data-act="tavle"><span class="ic">🖍️</span><span class="nm">Tavla</span><span class="stars"></span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Velg bokstav -->
+<div id="grid" class="screen hidden">
+  <div class="topbar">
+    <button class="corner homeBtn" aria-label="Hjem">🏠</button>
+    <h2 id="gridTitle">ABC</h2>
+    <span class="corner ghost"></span>
+  </div>
+  <div id="letterGrid" class="lgrid"></div>
+</div>
+
+<!-- Skriving -->
+<div id="play" class="screen hidden">
+  <div class="topbar">
+    <div class="tb-side">
+      <button class="corner homeBtn" aria-label="Hjem">🏠</button>
+      <button id="gridBtn" class="corner hidden" aria-label="Bokstaver">🔤</button>
+    </div>
+    <div id="progress" class="progress"></div>
+    <div class="tb-side right">
+      <button id="nameBtn" class="corner hidden" aria-label="Nytt navn">✎</button>
+      <button id="showBtn" class="corner" aria-label="Vis meg">👀</button>
+    </div>
+  </div>
+  <div id="stage" class="stage"></div>
+  <div id="answers" class="answers"></div>
+</div>
+
+<!-- Tavla -->
+<div id="tavle" class="screen hidden">
+  <div class="topbar">
+    <button class="corner homeBtn" aria-label="Hjem">🏠</button>
+    <div class="chalks">
+      <button class="chalkc sel" data-c="#ffffff" style="--c:#ffffff" aria-label="Hvit"></button>
+      <button class="chalkc" data-c="#ffe066" style="--c:#ffe066" aria-label="Gul"></button>
+      <button class="chalkc" data-c="#ff8fab" style="--c:#ff8fab" aria-label="Rosa"></button>
+      <button class="chalkc" data-c="#8ce99a" style="--c:#8ce99a" aria-label="Grønn"></button>
+      <button class="chalkc" data-c="#74c0fc" style="--c:#74c0fc" aria-label="Blå"></button>
+      <button class="chalkc erase" data-c="erase" aria-label="Viskelær">🧽</button>
+    </div>
+    <button id="wipeBtn" class="corner" aria-label="Visk ut alt">🗑️</button>
+  </div>
+  <div class="chalkboard"><canvas id="chalk"></canvas></div>
+</div>
+
+<!-- Feiring -->
+<div id="party" class="overlay hidden">
+  <canvas id="confetti"></canvas>
+  <div class="party-card">
+    <div class="big-star">⭐</div>
+    <div class="party-pen"></div>
+    <div id="partyStars" class="party-stars"></div>
+    <div class="row">
+      <button id="partyHome" class="pbtn" aria-label="Hjem">🏠</button>
+      <button id="moreBtn" class="pbtn go" aria-label="Mer">▶</button>
+    </div>
+  </div>
+</div>
+
+<script src="voice.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
