@@ -1,10 +1,11 @@
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
-const CACHE = 'dyrelopet-v8';
+const CACHE = 'dyrelopet-v9';
 const FILES = [
   './',
   './index.html',
   './barnelas.js',
   './style.css',
+  './voice.js',
   './game.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
