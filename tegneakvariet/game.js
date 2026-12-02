@@ -119,6 +119,95 @@ const sfx = {
   },
 };
 
+// ---------- Stemme ----------
+// Spillet har ingen tekst, men sier noen få, rolige setninger (én om gangen).
+// Taleklipp i voice/ (laget med Piper og en norsk stemme, se tools/make-voice-piper.js) spilles når de finnes.
+// Ellers leses teksten opp av enhetens egen norske stemme, hvis den har en.
+// Klippets navn regnes ut fra teksten, likt som i tools/phrases.js. Alt spillet kan si står i tools/phrases.json.
+const voiceKey = (t) => t.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a')
+  .replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+const Clips = {
+  have: new Set(window.TA_VOICE || []), buf: {}, src: null, n: 0,
+  has(text) { return this.have.has(voiceKey(text)); },
+  // Henter og dekoder klippet første gang det trengs, og husker det etterpå.
+  get(k) {
+    if (!this.buf[k]) {
+      this.buf[k] = fetch('voice/' + k + '.mp3')
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+        .then((ab) => new Promise((res, rej) => AU.ctx.decodeAudioData(ab, res, rej)))
+        .catch((e) => { delete this.buf[k]; throw e; });
+    }
+    return this.buf[k];
+  },
+  play(text, onFail) {
+    const id = ++this.n;
+    this.get(voiceKey(text)).then((b) => {
+      if (id !== this.n || !AU.ctx || !S.sound) return;
+      const s = AU.ctx.createBufferSource(); s.buffer = b; s.connect(AU.master); s.start();
+      s.onended = () => { if (this.src === s) this.src = null; };
+      this.src = s;
+    }).catch(() => { if (id === this.n) onFail(); });
+  },
+  stop() { this.n++; if (this.src) { try { this.src.stop(); } catch (e) { /* */ } this.src = null; } },
+};
+const Voice = {
+  v: null, count: 0, t: 0,
+  init() {
+    if (!('speechSynthesis' in window)) return;
+    const pick = () => {
+      const vs = speechSynthesis.getVoices() || [];
+      this.v = vs.find((v) => /^nb/i.test(v.lang)) || vs.find((v) => /^(no|nn)/i.test(v.lang)) || null;
+    };
+    pick();
+    if ('onvoiceschanged' in speechSynthesis) speechSynthesis.onvoiceschanged = pick;
+  },
+  // Snakker spillet nå? (et klipp spiller eller lastes, eller enhetens stemme leser opp)
+  busy() {
+    if (Clips.src || performance.now() - this.t < 600) return true;
+    try { return !!(window.speechSynthesis && speechSynthesis.speaking); } catch (e) { return false; }
+  },
+  // soft: en setning som ikke er viktig. Den sies bare når ingenting annet blir sagt.
+  say(text, soft) {
+    if (!S.sound) return false;
+    if (soft && this.busy()) return false;
+    text = text.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
+    this.stop();
+    this.count++; this.t = performance.now();
+    if (AU.ctx && Clips.has(text)) { Clips.play(text, () => this.tts(text)); return true; }
+    this.tts(text);
+    return true;
+  },
+  tts(text) {
+    if (!this.v) return;
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = this.v; u.lang = this.v.lang; u.rate = 0.92; u.pitch = 1.1;
+      speechSynthesis.speak(u);
+    } catch (e) { /* ingen stemme */ }
+  },
+  stop() { Clips.stop(); try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* */ } },
+};
+Voice.init();
+document.addEventListener('visibilitychange', () => { if (document.hidden) Voice.stop(); });
+// Navnene på dyrene i talen: «Tegn en fisk!» og «Plask! Nå bor fisken din i akvariet.» (leses også av tools/phrases.js)
+const KIND_WORDS = { fish: ['fisk', 'fisken din'], jelly: ['manet', 'maneten din'], crab: ['krabbe', 'krabben din'], star: ['sjøstjerne', 'sjøstjerna di'] };
+const SAY = {
+  welcome: 'Hei! Trykk på fargestiften, og tegn et dyr!',
+  empty: 'Tegn et dyr først!',
+  eat: 'Nam, nam! Dyrene vokser når de spiser.',
+  bye: 'Ha det! Nå svømmer den ut i havet.',
+  draw: (k) => `Tegn en ${KIND_WORDS[k][0]}!`,
+  release: (k) => `Plask! Nå bor ${KIND_WORDS[k][1]} i akvariet.`,
+};
+// Første trykk i akvariet gir en hilsen som forteller hva man kan gjøre (én gang, og bare hvis ingenting annet er sagt).
+// «Nam, nam!» sies første gang et dyr spiser.
+let welcomed = false, saidEat = false;
+function welcome() {
+  if (welcomed) return;
+  welcomed = true;
+  if (!S.drawing && !Voice.count) Voice.say(SAY.welcome);
+}
+
 let motionAsked = false;
 function unlockAll() {
   AU.unlock();
@@ -371,7 +460,7 @@ function addCreature(c) {
   if (alive.length >= MAX_CREATURES) sendAway(alive[0]);
   S.creatures.push(c);
 }
-function sendAway(c) { c.leaving = 0.001; c.held = false; sfx.bye(); S.dirty = true; }
+function sendAway(c) { c.leaving = 0.001; c.held = false; sfx.bye(); Voice.say(SAY.bye); S.dirty = true; }
 
 function happy(c) {
   c.happy = 1; c.jump = 1;
@@ -402,6 +491,7 @@ function tryEat(c, mx, my) {
     c.growth = Math.min(1.4, c.growth + 0.012);
     c.happy = Math.min(1, c.happy + 0.35);
     sfx.chomp(c.voice); S.dirty = true;
+    if (!saidEat && Voice.say(SAY.eat, true)) saidEat = true;
     if (c.eaten % 3 === 0) addPart('heart', mx, my - 10, 0, -40, 1.4, 16 * F);
     return;
   }
@@ -841,6 +931,7 @@ tank.addEventListener('pointerdown', (e) => {
     else { const d = hitDecor(x, y); if (d) { p.mode = 'decor'; p.target = d; p.ox = d.x - x; p.oy = d.y - y; } }
   }
   ptrs.set(e.pointerId, p);
+  welcome();
 });
 window.addEventListener('pointermove', (e) => {
   const p = ptrs.get(e.pointerId);
@@ -920,10 +1011,10 @@ function setIcons() {
   $('btnSound').textContent = S.sound ? '🔊' : '🔇';
 }
 function onTap(el, fn) {
-  el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); unlockAll(); fn(e); });
+  el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); unlockAll(); fn(e); welcome(); });
 }
 onTap($('btnNight'), () => { S.night = !S.night; setIcons(); sfx.magic(); S.dirty = true; });
-onTap($('btnSound'), () => { S.sound = !S.sound; AU.setOn(S.sound); setIcons(); sfx.click(); S.dirty = true; });
+onTap($('btnSound'), () => { S.sound = !S.sound; AU.setOn(S.sound); if (!S.sound) Voice.stop(); setIcons(); sfx.click(); S.dirty = true; });
 onTap($('btnDraw'), () => { sfx.magic(); openDraw(); });
 onTap($('btnDecor'), () => {
   const open = trayEl.classList.toggle('hidden') === false;
@@ -1017,7 +1108,7 @@ function buildKinds() {
     for (const [ex, ey] of EYES[k]) { x.beginPath(); x.arc(152 * ex, 108 * ey, 5, 0, TAU); x.fill(); }
     onTap(b, () => {
       D.kind = k; box.querySelectorAll('.kind').forEach((el) => el.classList.toggle('on', el === b));
-      drawGuide(); sfx.color(Object.keys(GUIDES).indexOf(k) + 3);
+      drawGuide(); sfx.color(Object.keys(GUIDES).indexOf(k) + 3); Voice.say(SAY.draw(k));
     });
     box.appendChild(b);
   }
@@ -1240,8 +1331,9 @@ function importPhoto(im) {
 
 onTap($('btnDone'), () => {
   const cv = trimCanvas(ink, 300);
-  if (!cv) { sfx.boop(); const b = $('btnDone'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; }
+  if (!cv) { sfx.boop(); Voice.say(SAY.empty); const b = $('btnDone'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; }
   const c = makeCreature(D.kind, cv, { data: cv.toDataURL('image/png') });
+  Voice.say(SAY.release(D.kind));
   if (c.state === 'walk') c.state = 'fall';
   c.x = clamp(W / 2 + rand(-100, 100) * F, c.w, W - c.w); c.y = clamp(H * 0.5, surfaceY + c.h, sandTop - c.h * 0.3);
   c.enter = 1;
@@ -1255,6 +1347,7 @@ function openDraw() {
   drawEl.classList.remove('hidden');
   $('btnDraw').classList.remove('pulse');
   layoutPaper(); refreshDone();
+  Voice.say(SAY.draw(D.kind));
 }
 function closeDraw() {
   S.drawing = false; D.strokes.clear();
@@ -1366,5 +1459,5 @@ buildKinds(); buildColors(); buildTray();
 resize();
 load().then(() => { setIcons(); for (const c of S.creatures) { c.x = clamp(c.x, 0, W); } });
 requestAnimationFrame(frame);
-window.TA = { S, D, drawIcon, save, sfx };
+window.TA = { S, D, drawIcon, save, sfx, Voice, Clips, voiceKey };
 })();
