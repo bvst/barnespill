@@ -2,6 +2,26 @@
 (function (RG) {
   'use strict';
 
+  // iPhone/iPad: Web Audio is silent when the device is in silent mode. Asking for "playback" (or, on
+  // older iOS, looping a silent audio file) makes the sound and the voice play anyway, like a video.
+  const playbackSession = (() => {
+    let el = null;
+    document.addEventListener('visibilitychange', () => { if (el && document.hidden) el.pause(); });
+    return function () {
+      try {
+        if (navigator.audioSession) { if (navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; return; }
+        if (!/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) || !('ontouchend' in document)) return;
+        if (!el) {
+          el = document.createElement('audio');
+          el.setAttribute('x-webkit-airplay', 'deny');
+          el.loop = true; el.preload = 'auto';
+          el.src = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+        }
+        const p = el.play(); if (p && p.catch) p.catch(() => {});
+      } catch (e) { /* sound is optional */ }
+    };
+  })();
+
   const A = {
     ctx: null,
     master: null,
@@ -13,9 +33,7 @@
       try {
         // iPhone/iPad: play game sound even when the device is in silent mode
         // (otherwise Web Audio is muted by the silent switch / silent mode).
-        if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
-          try { navigator.audioSession.type = 'playback'; } catch (e) { /* older iOS */ }
-        }
+        playbackSession();
         if (this.ctx && this.ctx.state === 'closed') { this.ctx = null; this.engine = null; }
         if (!this.ctx) {
           const AC = window.AudioContext || window.webkitAudioContext;
@@ -38,6 +56,7 @@
     setEnabled(on) {
       this.enabled = on;
       if (this.master) this.master.gain.value = on ? 0.6 : 0;
+      if (!on && RG.Voice) RG.Voice.stop();
     },
 
     tone(freq, dur, type, vol, slideTo, delay) {
@@ -129,6 +148,70 @@
   };
 
   RG.audio = A;
+
+  // ---------- Stemme ----------
+  // Voice clips in voice/ (made with Piper and a Norwegian voice, see tools/make-voice-piper.js) are played
+  // through the game's sound (so "Lyd" off also silences the voice). Without a clip the text is read by the
+  // device's own Norwegian voice (nb/no/nn only, never another language), if it has one.
+  // The clip's name is worked out from the text, the same way as in tools/phrases.js.
+  const voiceKey = (t) => t.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a')
+    .replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  const Clips = {
+    have: new Set(window.RP_VOICE || []), buf: {}, src: null, n: 0,
+    has(text) { return this.have.has(voiceKey(text)); },
+    // fetches and decodes a clip the first time it is needed, and keeps it
+    get(k) {
+      if (!this.buf[k]) {
+        this.buf[k] = fetch('voice/' + k + '.mp3')
+          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+          .then((ab) => new Promise((res, rej) => A.ctx.decodeAudioData(ab, res, rej)))
+          .catch((e) => { delete this.buf[k]; throw e; });
+      }
+      return this.buf[k];
+    },
+    play(text, onFail) {
+      const id = ++this.n;
+      this.get(voiceKey(text)).then((b) => {
+        if (id !== this.n || !A.ctx || !A.enabled) return;
+        const s = A.ctx.createBufferSource(); s.buffer = b; s.connect(A.master); s.start();
+        this.src = s;
+      }).catch(() => { if (id === this.n) onFail(); });
+    },
+    stop() { this.n++; if (this.src) { try { this.src.stop(); } catch (e) { /* */ } this.src = null; } },
+  };
+  const Voice = {
+    v: null,
+    init() {
+      if (!('speechSynthesis' in window)) return;
+      const pick = () => {
+        const vs = speechSynthesis.getVoices() || [];
+        this.v = vs.find((v) => /^nb/i.test(v.lang)) || vs.find((v) => /^(no|nn)/i.test(v.lang)) || null;
+      };
+      pick();
+      if ('onvoiceschanged' in speechSynthesis) speechSynthesis.onvoiceschanged = pick;
+    },
+    // Says one sentence; whatever was being said is stopped first.
+    say(text) {
+      if (!A.enabled || !text) return;
+      text = text.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
+      this.stop();
+      if (A.ctx && Clips.has(text)) { Clips.play(text, () => this.tts(text)); return; }
+      this.tts(text);
+    },
+    tts(text) {
+      if (!this.v) return;
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.voice = this.v; u.lang = this.v.lang; u.rate = 0.92; u.pitch = 1.1;
+        speechSynthesis.speak(u);
+      } catch (e) { /* no voice */ }
+    },
+    stop() { Clips.stop(); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* */ } },
+  };
+  Voice.init();
+  RG.voiceKey = voiceKey;
+  RG.Clips = Clips;
+  RG.Voice = Voice;
 
   // Re-enable sound on every tap, also during a race (taps on the game canvas
   // don't hit any menu button). touchend is the gesture iOS trusts most.

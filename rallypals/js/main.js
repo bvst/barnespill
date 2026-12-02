@@ -58,6 +58,8 @@
   function show(name) {
     game.screen = name;
     for (const k in screens) screens[k].classList.toggle('active', k === name);
+    if (RG.SAY.screens[name]) RG.Voice.say(RG.SAY.screens[name]);
+    else if (name !== 'results') RG.Voice.stop();
     if (name === 'chars') buildChars();
     if (name === 'vehicles') buildVehicles();
     if (name === 'tracks') buildTracks();
@@ -99,6 +101,7 @@
       card.addEventListener('click', () => {
         RG.audio.unlock(); RG.audio.click();
         save.character = ch.id; RG.save.write();
+        RG.Voice.say(RG.SAY.character(ch));
         grid.querySelectorAll('.card').forEach((x) => x.classList.remove('selected'));
         card.classList.add('selected');
       });
@@ -136,6 +139,7 @@
       card.addEventListener('click', () => {
         RG.audio.unlock(); RG.audio.click();
         save.vehicle = v.id; RG.save.write();
+        RG.Voice.say(RG.SAY.vehicle(v));
         grid.querySelectorAll('.card').forEach((x) => x.classList.remove('selected'));
         card.classList.add('selected');
       });
@@ -222,6 +226,7 @@
       onFinish: finishRace,
     });
     hideAll();
+    RG.Voice.say(RG.SAY.trackStart(RG.TRACKS[ti]));
     RG.audio.startEngine();
   }
 
@@ -240,11 +245,12 @@
     document.getElementById('res-stars').innerHTML = starsHtml(res.stars);
     let msg;
     const last = ti + 1 >= RG.TRACKS.length;
-    if (res.place === 1 && last) msg = 'Du er mester på alle banene!';
-    else if (res.place === 1) msg = 'Fantastisk kjørt!';
-    else if (res.place <= 3) msg = 'Flott løp!';
-    else msg = 'Godt forsøk! Kjør igjen for å vinne en stjerne.';
-    if (newBest && res.place <= 3) msg += ' Ny rekord!';
+    const M = RG.RESULT_MSG;
+    if (res.place === 1 && last) msg = M.champion;
+    else if (res.place === 1) msg = M.win;
+    else if (res.place <= 3) msg = M.podium;
+    else msg = M.other;
+    if (newBest && res.place <= 3) msg += M.record;
     document.getElementById('res-msg').textContent = msg;
 
     const list = document.getElementById('res-list');
@@ -263,6 +269,7 @@
     const next = document.getElementById('btn-next');
     next.hidden = ti + 1 >= RG.TRACKS.length;
     show('results');
+    RG.Voice.say(RG.SAY.result(res.place, msg));
   }
 
   function pause() {
