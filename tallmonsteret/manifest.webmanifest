@@ -1,0 +1,16 @@
+{
+  "name": "Tallmonsteret",
+  "short_name": "Tallmonsteret",
+  "description": "Et mattespill for barn: tell, mat monsteret, finn hvor det er flest, pluss og minus.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#c8f0ff",
+  "theme_color": "#5fd08a",
+  "lang": "no",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
