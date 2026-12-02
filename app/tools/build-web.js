@@ -40,6 +40,8 @@ for (const g of games) {
 }
 
 // Start page: the front page plus the app-only cards from web/home-extra.html.
+// The website's offline parts (service workers, manifest) are left out: the app has every file.
+home = home.replace(/\s*<!-- offline:start -->[\s\S]*?<!-- offline:end -->/g, '');
 const extra = fs.readFileSync(path.join(app, 'web/home-extra.html'), 'utf8');
 home = linkToIndex(home).replace(/(\s*<\/div>\s*<\/body>)/, `\n${extra.trim()}$1`);
 fs.writeFileSync(path.join(out, 'index.html'), home);

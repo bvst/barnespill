@@ -6,4 +6,5 @@
   - Enhetens egen talesyntese: velg bare stemmer med `lang` som begynner på `nb`, `no` eller `nn`.
   - Ingen her kan høre lyd. Nye taleklipp skal derfor sendes til eieren for gjennomlytting før de tas i bruk.
 - Hvert spill ligger i sin egen mappe med egen service worker. En service worker sletter bare cacher med sitt eget prefiks. Øk cache-versjonen når filer endres.
+- Uten nett: forsiden registrerer `<spill>/sw.js` for alle spillene som er lenket fra den, så alt lastes ned når forsiden åpnes én gang med nett. Spillets `sw.js` må derfor ligge rett i spillmappen og lagre **alle** filene spillet trenger (også lyd og taleklipp). Kjør `node rallypals/tools/site-test.js` etter at du har lagt til et spill.
 - Lyd: Web Audio på iPhone/iPad er stum i lydløs modus. Spillene ber derfor om `navigator.audioSession.type = 'playback'` (eller spiller en stille lydfil på eldre iOS) ved første trykk. Behold det i nye spill.

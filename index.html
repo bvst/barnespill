@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Barnespill</title>
 <meta name="theme-color" content="#FFB347">
+<!-- offline:start -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Barnespill">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<!-- offline:end -->
 <style>
   :root { --ink: #2b2140; }
   * { box-sizing: border-box; }
@@ -24,10 +32,17 @@
   a.game img { width: 84px; height: 84px; border-radius: 20px; }
   a.game b { font-size: 22px; display: block; }
   a.game span { font-size: 14px; opacity: .75; }
+  #offline {
+    display: table; margin: -8px auto 18px; padding: 8px 16px; border-radius: 18px;
+    background: rgba(255,255,255,.7); font-size: 15px; font-weight: 700; text-align: center;
+  }
+  #offline:empty { display: none; }
+  #offline.ok { background: #d6f5d0; }
 </style>
 </head>
 <body>
   <h1>Barnespill 🎮</h1>
+  <p id="offline"></p>
   <div class="games">
     <a class="game" href="dyrelopet/">
       <img src="dyrelopet/icons/icon-192.png" alt="">
@@ -74,5 +89,53 @@
       <div><b>Skriveleken</b><span>Lær å skrive bokstaver, ord og navnet ditt med fingeren!</span></div>
     </a>
   </div>
+<!-- offline:start -->
+<script>
+// Gjør alle spillene klare til bruk uten nett: forsiden registrerer sin egen
+// service worker og service workeren til hvert spill. Da lastes alt ned første
+// gang forsiden åpnes med nett – også i appen på Hjem-skjermen, som på iPhone/iPad
+// har sitt eget lager, atskilt fra Safari.
+(function () {
+  if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+  const el = document.getElementById('offline');
+  const games = [...document.querySelectorAll('a.game')].map((a) => a.getAttribute('href'));
+  const show = (text, ok) => { el.textContent = text; el.classList.toggle('ok', !!ok); };
+  const done = () => show('✈️ Alle spillene virker uten nett', true);
+  function whenActive(reg) {
+    return new Promise((resolve) => {
+      const w = reg.installing || reg.waiting;
+      if (!w) return resolve(!!reg.active);
+      w.addEventListener('statechange', () => {
+        if (w.state === 'activated') resolve(true);
+        if (w.state === 'redundant') resolve(!!reg.active);
+      });
+    });
+  }
+  window.addEventListener('load', async () => {
+    if (!navigator.onLine) {
+      // uten nett: ikke prøv å hente noe, bare vis hvor mange spill som er lagret
+      const regs = await navigator.serviceWorker.getRegistrations();
+      const scopes = regs.filter((r) => r.active).map((r) => r.scope);
+      const n = games.filter((g) => scopes.includes(new URL(g, location.href).href)).length;
+      if (n >= games.length) done();
+      else show(`Uten nett virker ${n} av ${games.length} spill. Åpne Barnespill én gang med nett for å laste ned resten.`);
+      return;
+    }
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+    let ready = 0, failed = 0;
+    show(`⏳ Laster ned spillene så de virker uten nett … 0 av ${games.length}`);
+    await Promise.all(games.map(async (g) => {
+      try {
+        const ok = await whenActive(await navigator.serviceWorker.register(g + 'sw.js'));
+        if (ok) ready++; else failed++;
+      } catch (e) { failed++; }
+      if (ready + failed < games.length) show(`⏳ Laster ned spillene så de virker uten nett … ${ready} av ${games.length}`);
+    }));
+    if (!failed) done();
+    else show(`${ready} av ${games.length} spill virker uten nett. Prøv igjen med bedre nett.`);
+  });
+})();
+</script>
+<!-- offline:end -->
 </body>
 </html>

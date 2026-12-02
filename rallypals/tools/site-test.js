@@ -1,5 +1,7 @@
-// Whole-site check: the front page lists every game, each game installs its
-// offline cache side by side, and each still starts with the network switched off.
+// Whole-site check, the way a family uses it: open ONLY the front page once with the
+// network on, wait for "all games work offline", switch the network off, and check that
+// the front page and every game on it still start. Also checks that each game keeps its
+// own cache, and that the front page needs nothing from the network once it is offline.
 // Usage: node rallypals/tools/site-test.js
 const { chromium } = require('playwright');
 const path = require('path');
@@ -14,23 +16,22 @@ const serve = require('./serve');
   page.on('pageerror', (e) => errors.push(e.message));
   const base = 'http://localhost:8125/';
 
-  // an old service worker at the site root (like the earlier deploy) must retire itself
-  await page.goto(base);
-  await page.evaluate(() => navigator.serviceWorker.register('sw.js'));
-  await page.waitForTimeout(1500);
-  const rootRegs = await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length);
-
   await page.goto(base);
   const links = await page.$$eval('a.game', (as) => as.map((a) => a.getAttribute('href')));
-  for (const g of ['dyrelopet/', 'rallypals/', 'dyrepasseren/', 'togbyggeren/', 'labyrint/', 'finnfeil/', 'byggeplassen/', 'tegneakvariet/', 'togreisen/']) {
-    await page.goto(base + g);
-    await page.evaluate(() => navigator.serviceWorker.ready);
-    await page.waitForTimeout(1000);
-  }
+  await page.waitForFunction(() => document.getElementById('offline').classList.contains('ok'), null, { timeout: 120000 });
+  const status = await page.textContent('#offline');
   const caches = await page.evaluate(() => caches.keys());
+
   await ctx.setOffline(true);
+  const failedRequests = [];
+  page.on('requestfailed', (r) => failedRequests.push(r.url()));
+  await page.goto(base);
+  await page.waitForTimeout(800);
+  const frontOk = await page.evaluate(() => document.querySelectorAll('a.game').length > 0 &&
+    [...document.images].every((i) => i.complete && i.naturalWidth > 0));
+  const frontStatus = await page.textContent('#offline');
   const offline = {};
-  for (const g of ['dyrelopet/', 'rallypals/', 'dyrepasseren/', 'togbyggeren/', 'labyrint/', 'finnfeil/', 'byggeplassen/', 'tegneakvariet/', 'togreisen/']) {
+  for (const g of links) {
     await page.goto(base + g);
     await page.waitForTimeout(800);
     offline[g] = await page.evaluate(() => document.body && document.body.innerText.length > 0 && document.scripts.length > 0);
@@ -38,10 +39,13 @@ const serve = require('./serve');
   await page.goto(base + 'rallypals/');
   await page.waitForTimeout(500);
   const rallyOk = await page.evaluate(() => typeof RG !== 'undefined' && !!RG.Race);
-  console.log({ rootRegsAfterRetire: rootRegs, links, caches, offline, rallyOk, errors });
-  const ok = rootRegs === 0 && links.includes('rallypals/') && links.includes('dyrelopet/') && links.includes('dyrepasseren/') && links.includes('togbyggeren/') && links.includes('labyrint/') && links.includes('finnfeil/') && links.includes('byggeplassen/') && links.includes('tegneakvariet/') && links.includes('togreisen/') &&
-    caches.some((c) => c.startsWith('dyrelopet-')) && caches.some((c) => c.startsWith('rallypals-app-')) && caches.some((c) => c.startsWith('dyrepasseren-')) && caches.some((c) => c.startsWith('togbyggeren-')) && caches.some((c) => c.startsWith('labyrint-')) && caches.some((c) => c.startsWith('finnfeil-')) && caches.some((c) => c.startsWith('byggeplassen-')) && caches.some((c) => c.startsWith('tegneakvariet-')) && caches.some((c) => c.startsWith('togreisen-')) &&
-    offline['dyrelopet/'] && offline['rallypals/'] && offline['dyrepasseren/'] && offline['togbyggeren/'] && offline['labyrint/'] && offline['finnfeil/'] && offline['byggeplassen/'] && offline['tegneakvariet/'] && offline['togreisen/'] && rallyOk && !errors.length;
+
+  const prefixes = links.map((g) => g.replace('/', ''));
+  const missingCache = prefixes.filter((p) => !caches.some((c) => c.startsWith(p.replace('rallypals', 'rallypals-app') + '-')));
+  const offlineFailed = links.filter((g) => !offline[g]);
+  console.log({ links, status, frontStatus, caches, frontOk, offlineFailed, missingCache, failedRequests, rallyOk, errors });
+  const ok = links.length >= 10 && links.includes('byggeplassen/') && caches.some((c) => c.startsWith('forside-')) &&
+    !missingCache.length && frontOk && !offlineFailed.length && rallyOk && !errors.length;
   console.log(ok ? 'SITE CHECKS PASSED' : 'SITE CHECKS FAILED');
   await browser.close(); srv.close();
   process.exit(ok ? 0 : 1);

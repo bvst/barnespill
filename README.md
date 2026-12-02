@@ -27,9 +27,20 @@ Mappen [`app/`](app/) pakker spillene som en app for iOS (TestFlight) og Android
 1. Lag en ny mappe, for eksempel `mittspill/`, med en egen `index.html`.
 2. For offline-bruk: legg en `sw.js` og en `manifest.webmanifest` i mappen, og bruk relative stier (`./`) slik at alt holder seg innenfor mappen.
    Alle spillene deler samme nettside, så en service worker må **bare slette sine egne cacher** (gi cachene et eget prefiks, f.eks. `mittspill-v1`), ellers sletter den offline-dataene til de andre spillene.
-3. Legg spillet til i tabellen over og i `index.html` i rota.
+   `sw.js` må ligge rett i spillmappen og lagre **alle** filene spillet trenger (også lyd og taleklipp) når den installeres. Forsiden registrerer den automatisk.
+3. Legg spillet til i tabellen over og i `index.html` i rota (som `<a class="game" href="mittspill/">`).
+4. Kjør `node rallypals/tools/site-test.js`. Testen åpner bare forsiden med nett, slår av nettet og sjekker at alle spillene starter.
 
 ## Publisering
-Med GitHub Pages (*Settings → Pages → Deploy from a branch*) blir forsiden `https://<bruker>.github.io/barnespill/`, og hvert spill får sin egen adresse, for eksempel `…/barnespill/dyrelopet/`. Åpne spillets adresse én gang med nett og legg det til på Hjem-skjermen.
+Med GitHub Pages (*Settings → Pages → Deploy from a branch*) blir forsiden `https://<bruker>.github.io/barnespill/`, og hvert spill får sin egen adresse, for eksempel `…/barnespill/dyrelopet/`.
+
+### Spille uten nett (fly, hytte, bil)
+1. Åpne forsiden i Safari (eller Chrome på Android) og legg den til på Hjem-skjermen: Del → *Legg til på Hjem-skjerm*.
+2. **Åpne Barnespill fra Hjem-skjermen én gang mens du har nett**, og vent til det står **«✈️ Alle spillene virker uten nett»** øverst. Da er alle spillene lastet ned (ca. 16 MB).
+3. Nå virker forsiden og alle spillene i flymodus.
+
+Appen på Hjem-skjermen har sitt eget lager, atskilt fra Safari. Det hjelper derfor ikke å ha åpnet spillene i Safari: steg 2 må gjøres i selve appen på Hjem-skjermen. Hver gang forsiden åpnes med nett, hentes nye spill og oppdateringer.
+
+Forsiden (`index.html`, `sw.js`, `manifest.webmanifest`, `icons/`) har sin egen service worker. Den lagrer forsiden og spillikonene og registrerer service workeren til hvert spill. Nytt app-ikon til forsiden lages med `node tools/make-front-icons.js`.
 
 Kjør lokalt: `python3 -m http.server` i rota, og åpne http://localhost:8000.
