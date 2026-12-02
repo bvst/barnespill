@@ -164,13 +164,26 @@
     return { theme, d, X, objs: placed.concat(extras), seed: n * 104729 + 7 };
   }
 
+  // Alle forandringer en plassert figur kan få, med vekt og tekst (brukes også av tools/phrases.js,
+  // som lager lista over alt spillet kan si).
+  function variants(p, d, X) {
+    const o = p.o, def = cap(o.name);
+    if (p.extra) return [{ kind: 'extra', w: 1, say: 'Det kom ' + o.indef + ' til!' }];
+    const v = [{ kind: 'missing', w: X ? X.miss : 3, say: def + ' er borte!' }];
+    if (o.cols) v.push({ kind: 'color', w: 3, cols: colorDiff(p.col).map((ck) => ({ ck, say: def + ' er ' + FF.COLORS[ck][o.g === 'n' ? 'n' : 'm'] + '!' })) });
+    if (o.detail) v.push({ kind: 'detail', w: 4, say: o.detail });
+    if (d > 0.15 && p.rr < 38) v.push({ kind: 'big', w: 2, say: def + ' er større!' });
+    if (d > 0.3 && o.flip) v.push({ kind: 'flip', w: 2, say: def + ' har snudd seg!' });
+    return v;
+  }
+
   // bygger et bilde med en tilfeldig forandring per figur
   function build(n, diff) {
     const L = layout(n, diff), rnd = Math.random;
     const items = [{ draw(g) { L.theme.bg(g, D.rng(L.seed)); } }];
     const objs = L.objs.slice().sort((a, b) => a.zone - b.zone || (a.y + a.rr * 0.6) - (b.y + b.rr * 0.6));
     objs.forEach((p, i) => {
-      const o = p.o, def = cap(o.name), col = p.col ? FF.COLORS[p.col].c : null;
+      const o = p.o, col = p.col ? FF.COLORS[p.col].c : null;
       const paint = (g, opt) => {
         g.save(); g.translate(p.x, p.y);
         const sc = p.s * (opt.big ? L.X.big : 1);
@@ -180,26 +193,22 @@
         g.restore();
       };
       const item = { id: 'o' + i, hit: [p.x, p.y, Math.max(16, p.rr)] };
+      const kinds = variants(p, L.d, L.X);
       if (p.extra) {
-        item.say = 'Det kom ' + o.indef + ' til!';
+        item.say = kinds[0].say;
         item.draw = (g, alt) => { if (alt) paint(g, {}); };
         items.push(item); return;
       }
-      const kinds = [['missing', L.X.miss]];
-      if (o.cols) kinds.push(['color', 3]);
-      if (o.detail) kinds.push(['detail', 4]);
-      if (L.d > 0.15 && p.rr < 38) kinds.push(['big', 2]);
-      if (L.d > 0.3 && o.flip) kinds.push(['flip', 2]);
-      let w = kinds.reduce((a, k) => a + k[1], 0) * rnd(), kind = 'missing';
-      for (const [k, kw] of kinds) { w -= kw; if (w <= 0) { kind = k; break; } }
-      const alt = {};
-      if (kind === 'missing') item.say = def + ' er borte!';
-      if (kind === 'detail') { alt.detail = true; item.say = o.detail; }
-      if (kind === 'big') { alt.big = true; item.say = def + ' er større!'; item.hit[2] = Math.max(16, p.rr * L.X.big); }
-      if (kind === 'flip') { alt.flip = true; item.say = def + ' har snudd seg!'; }
+      let w = kinds.reduce((a, k) => a + k.w, 0) * rnd(), v = kinds[0];
+      for (const k of kinds) { w -= k.w; if (w <= 0) { v = k; break; } }
+      const kind = v.kind, alt = {};
+      item.say = v.say;
+      if (kind === 'detail') alt.detail = true;
+      if (kind === 'big') { alt.big = true; item.hit[2] = Math.max(16, p.rr * L.X.big); }
+      if (kind === 'flip') alt.flip = true;
       if (kind === 'color') {
-        const opts = colorDiff(p.col), ck = opts[Math.floor(rnd() * opts.length)];
-        alt.col = FF.COLORS[ck].c; item.say = def + ' er ' + FF.COLORS[ck][o.g === 'n' ? 'n' : 'm'] + '!';
+        const c = v.cols[Math.floor(rnd() * v.cols.length)];
+        alt.col = FF.COLORS[c.ck].c; item.say = c.say;
       }
       item.draw = (g, a) => { if (a && kind === 'missing') return; paint(g, a ? alt : {}); };
       items.push(item);
@@ -209,6 +218,8 @@
 
   FF.TOTAL = TOTAL;
   FF.THEMES = THEMES;
+  FF.layout = layout;
+  FF.variants = variants;
   FF.DIFFS = DIFFS;
   // diff: 0 = lett (standard) … 3 = supervanskelig. De håndtegnede bildene 1–6 brukes bare på «Lett».
   FF.level = function (n, diff) {

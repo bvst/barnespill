@@ -17,6 +17,19 @@ To bilder som er nesten like. I det andre bildet er fem ting forandret – trykk
 
 All grafikk og lyd lages med kode, så spillet har ingen eksterne avhengigheter og virker offline etter første besøk (PWA – legg det til på Hjem-skjermen).
 
+## Tale
+Spillet snakker, så barn som ikke kan lese, får med seg hva som skjer. Bare én setning om gangen – en ny setning avbryter den forrige. Når lyden er slått av (🔇), er stemmen også av.
+
+- Når et bilde starter: «Finn fem feil! Trykk der bildene er forskjellige.» (første gang) eller «Finn fem nye feil!».
+- Når barnet finner en feil, leses teksten om feilen opp («Snømannen har ingen hatt!», «Måken er borte!»).
+- Når alle fem er funnet (etter at feilen er lest opp): «Du fant alle fem! Så flink du er!» (etter bilde 100: «Du klarte alle hundre bildene!»).
+- 💡 Hint: «Se der den gule ringen er!» Når hint-knappen begynner å blinke: «Trenger du hjelp? Trykk på lyspæra!» Mange bom på rad: «Rolig nå. Se nøye etter!»
+
+Taleklippene i `voice/` lages med Piper og den norske stemmen «talesyntese» (`tools/make-voice-piper.js`, uttale i `tools/uttale.json`). Finnes det ikke et klipp, brukes enhetens egen stemme, men bare en norsk (`nb`/`no`/`nn`). Nye klipp skal lyttes gjennom av eieren før de tas i bruk.
+
+- `tools/phrases.js` lager `tools/phrases.json` (alt spillet kan si, også alle feilene bilde 7–100 kan få), `voice.js` (klippene som finnes) og legger klippene inn i `sw.js`: `node tools/phrases.js && node tools/make-voice-piper.js && node tools/phrases.js` (kjøres fra `finnfeil/`).
+- `tools/test.js` sjekker at alt spillet sier, står i `phrases.json`, at klippene i `voice.js` finnes og er med i `sw.js`, og at et klipp faktisk spilles.
+
 ## Filer
 - `js/draw.js` – små tegnehjelpere (sirkler, stjerner, skyer, blomster …).
 - `js/scenes.js` – de seks håndtegnede bildene. Hver ting som kan bli en feil har `hit: [x, y, radius]`, en tekst (`say`) og `draw(g, alt)`, der `alt = true` tegner den forandrede utgaven.
