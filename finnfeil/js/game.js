@@ -28,12 +28,21 @@
     };
   })();
   let actx = null, soundOn = store.get('sound', true);
-  function tone(freq, t0, dur, type, vol) {
-    if (!soundOn) return;
+  // Lager (eller vekker) lydmotoren. Kalles ved hvert trykk, så den er klar før spillet snakker.
+  function audio() {
+    if (!soundOn) return null;
     try {
       playbackSession();
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       if (actx.state === 'suspended') actx.resume();
+    } catch (e) { /* ingen lyd */ }
+    return actx;
+  }
+  document.addEventListener('pointerdown', audio, true);
+  function tone(freq, t0, dur, type, vol) {
+    if (!soundOn) return;
+    try {
+      if (!audio()) return;
       const t = actx.currentTime + t0, o = actx.createOscillator(), gn = actx.createGain();
       o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
       gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.02); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -45,6 +54,93 @@
     miss() { tone(220, 0, 0.15, 'sine', 0.12); },
     win() { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.11, 0.3, 'triangle', 0.18)); },
     hint() { tone(660, 0, 0.12, 'sine', 0.1); tone(880, 0.1, 0.18, 'sine', 0.1); },
+  };
+
+  // ---------- stemme ----------
+  // Taleklipp i voice/ (laget med Piper og en norsk stemme, se tools/make-voice-piper.js) spilles når de finnes.
+  // Ellers leses teksten opp av enhetens egen norske stemme, hvis den har en. Bare én setning om gangen.
+  // Klippets navn regnes ut fra teksten, likt som i tools/phrases.js.
+  const voiceKey = (t) => t.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a')
+    .replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  const Clips = {
+    have: new Set(window.FF_VOICE || []), buf: {}, src: null, gain: null, n: 0,
+    has(text) { return this.have.has(voiceKey(text)); },
+    // Henter og dekoder klippet første gang det trengs, og husker det etterpå.
+    get(k) {
+      if (!this.buf[k]) {
+        this.buf[k] = fetch('voice/' + k + '.mp3')
+          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+          .then((ab) => new Promise((res, rej) => actx.decodeAudioData(ab, res, rej)))
+          .catch((e) => { delete this.buf[k]; throw e; });
+      }
+      return this.buf[k];
+    },
+    play(text, onFail, onEnd) {
+      const id = ++this.n;
+      this.get(voiceKey(text)).then((b) => {
+        if (id !== this.n || !actx || !soundOn) return onEnd();
+        if (!this.gain) { this.gain = actx.createGain(); this.gain.gain.value = 0.9; this.gain.connect(actx.destination); }
+        const s = actx.createBufferSource(); s.buffer = b; s.connect(this.gain);
+        s.onended = () => { if (this.src === s) { this.src = null; onEnd(); } };
+        this.src = s; s.start();
+      }).catch(() => { if (id === this.n) onFail(); });
+    },
+    stop() { this.n++; const s = this.src; this.src = null; if (s) { try { s.stop(); } catch (e) { /* */ } } },
+  };
+  const Voice = {
+    v: null, n: 0, busy: false, next: null, timer: 0,
+    init() {
+      if (!('speechSynthesis' in window)) return;
+      // Bare en norsk stemme (bokmål, eller norsk/nynorsk) – aldri en annen stemme som prøver å lese norsk.
+      const pick = () => {
+        const vs = speechSynthesis.getVoices() || [];
+        this.v = vs.find((v) => /^nb/i.test(v.lang)) || vs.find((v) => /^(no|nn)/i.test(v.lang)) || null;
+      };
+      pick();
+      if ('onvoiceschanged' in speechSynthesis) speechSynthesis.onvoiceschanged = pick;
+    },
+    clean: (t) => t.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '').replace(/\s+/g, ' ').trim(),
+    // Sier teksten nå (og avbryter det som blir sagt).
+    say(text) {
+      this.stop();
+      if (!soundOn) return;
+      text = this.clean(text);
+      const id = ++this.n, done = () => { if (id === this.n) this.done(); };
+      this.busy = true;
+      clearTimeout(this.timer); this.timer = setTimeout(done, 8000); // i tilfelle slutten aldri meldes
+      if (actx && Clips.has(text)) { Clips.play(text, () => this.tts(text, done), done); return; }
+      this.tts(text, done);
+    },
+    // Sier teksten når det som blir sagt nå, er ferdig.
+    sayAfter(text) { if (this.busy) this.next = text; else this.say(text); },
+    done() {
+      this.busy = false; clearTimeout(this.timer);
+      const t = this.next; this.next = null;
+      if (t) this.say(t);
+    },
+    tts(text, done) {
+      if (!this.v) return done();
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.voice = this.v; u.lang = this.v.lang; u.rate = 0.92; u.pitch = 1.1;
+        u.onend = u.onerror = done;
+        speechSynthesis.speak(u);
+      } catch (e) { done(); }
+    },
+    stop() {
+      this.n++; this.busy = false; this.next = null; clearTimeout(this.timer);
+      Clips.stop(); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* */ }
+    },
+  };
+  Voice.init();
+  const SAY = {
+    intro: 'Finn fem feil! Trykk der bildene er forskjellige.',
+    again: 'Finn fem nye feil!',
+    win: 'Du fant alle fem! Så flink du er!',
+    winAll: 'Du klarte alle hundre bildene!',
+    calm: 'Rolig nå. Se nøye etter!',
+    hint: 'Se der den gule ringen er!',
+    nudge: 'Trenger du hjelp? Trykk på lyspæra!',
   };
 
   // ---------- tegning ----------
@@ -88,10 +184,10 @@
   $('startBtn').onclick = () => start(curLevel());
   $('preview').onclick = () => start(curLevel());
   function updateSoundBtn() { $('soundBtn').textContent = soundOn ? '🔊' : '🔇'; }
-  $('soundBtn').onclick = () => { soundOn = !soundOn; store.set('sound', soundOn); updateSoundBtn(); if (soundOn) sfx.hint(); };
+  $('soundBtn').onclick = () => { soundOn = !soundOn; store.set('sound', soundOn); updateSoundBtn(); if (soundOn) sfx.hint(); else Voice.stop(); };
 
   // ---------- spill ----------
-  const st = { scene: null, level: 1, diffs: [], found: new Set(), marks: [], misses: [], pausedUntil: 0, hint: null, lastFind: 0, px: 1, base: [null, null], over: false };
+  const st = { scene: null, level: 1, diffs: [], found: new Set(), marks: [], misses: [], pausedUntil: 0, hint: null, lastFind: 0, px: 1, base: [null, null], over: false, nudged: false, intro: false };
   const cvs = [$('picA'), $('picB')];
 
   function pickDiffs(scene) {
@@ -107,7 +203,7 @@
   function start(n) {
     st.level = n; st.scene = FF.level(n, diff);
     st.diffs = pickDiffs(st.scene);
-    st.found = new Set(); st.marks = []; st.misses = []; st.hint = null; st.over = false;
+    st.found = new Set(); st.marks = []; st.misses = []; st.hint = null; st.over = false; st.nudged = false;
     st.lastFind = performance.now();
     $('menu').classList.add('hidden'); $('win').classList.add('hidden'); $('game').classList.remove('hidden');
     $('toast').classList.add('hidden');
@@ -116,6 +212,7 @@
     const f = $('found'); f.innerHTML = '';
     for (let k = 0; k < NUM; k++) { const s = document.createElement('span'); s.textContent = '⭐'; f.appendChild(s); }
     layout();
+    Voice.say(st.intro ? SAY.again : SAY.intro); st.intro = true;
   }
 
   function layout() {
@@ -159,7 +256,7 @@
     st.marks.push({ kind: 'miss', k, x, y, t: now });
     cvs[k].classList.remove('shake'); void cvs[k].offsetWidth; cvs[k].classList.add('shake');
     st.misses = st.misses.filter((t) => now - t < 3000); st.misses.push(now);
-    if (st.misses.length >= 4) { st.misses = []; st.pausedUntil = now + 1500; toast('Rolig nå – se nøye etter 👀'); }
+    if (st.misses.length >= 4) { st.misses = []; st.pausedUntil = now + 1500; toast('Rolig nå – se nøye etter 👀'); Voice.say(SAY.calm); }
   }
   cvs.forEach((c, k) => c.addEventListener('pointerdown', (e) => onTap(k, e)));
 
@@ -171,7 +268,7 @@
     sfx.found();
     const n = st.found.size, spans = $('found').children;
     spans[n - 1].classList.add('on', 'pop');
-    toast(d.say);
+    toast(d.say); Voice.say(d.say);
     if (e) burst(e.clientX, e.clientY, 18);
     $('hintBtn').classList.remove('nudge');
     if (n >= NUM) {
@@ -180,6 +277,7 @@
       if (st.level >= curLevel()) store.set('level', last ? 1 : st.level + 1);
       setTimeout(() => {
         sfx.win(); confetti();
+        Voice.sayAfter(last ? SAY.winAll : SAY.win);
         $('winTitle').textContent = last ? 'Du klarte alle ' + TOTAL + ' bildene!' : 'Du fant alle fem!';
         $('winText').textContent = last ? 'Nå kan du begynne på nytt med nye feil 🎉' : 'Bilde ' + st.level + ' av ' + TOTAL + ' – så flink du er!';
         $('win').classList.remove('hidden');
@@ -199,7 +297,7 @@
     const left = st.diffs.filter((d) => !st.found.has(d.id));
     if (!left.length) return;
     st.hint = { d: left[Math.floor(Math.random() * left.length)], t: performance.now() };
-    sfx.hint(); $('hintBtn').classList.remove('nudge'); st.lastFind = performance.now();
+    sfx.hint(); Voice.say(SAY.hint); $('hintBtn').classList.remove('nudge'); st.lastFind = performance.now();
   };
   $('backBtn').onclick = showMenu;
   $('menuBtn').onclick = showMenu;
@@ -207,7 +305,7 @@
   $('nextBtn').onclick = () => start(st.level >= TOTAL ? 1 : st.level + 1);
 
   function showMenu() {
-    st.scene = null;
+    st.scene = null; Voice.stop();
     $('game').classList.add('hidden'); $('win').classList.add('hidden'); $('menu').classList.remove('hidden');
     document.body.style.background = '';
     buildMenu();
@@ -217,7 +315,10 @@
   function frame(now) {
     requestAnimationFrame(frame);
     if (!st.scene) return;
-    if (!st.over && now - st.lastFind > 25000) $('hintBtn').classList.add('nudge');
+    if (!st.over && now - st.lastFind > 25000) {
+      $('hintBtn').classList.add('nudge');
+      if (!st.nudged) { st.nudged = true; Voice.say(SAY.nudge); }
+    }
     cvs.forEach((c, k) => {
       const g = c.getContext('2d');
       g.setTransform(1, 0, 0, 1, 0, 0);
@@ -299,5 +400,5 @@
   }
 
   // for testing
-  window.FFTEST = { st, start, setDiff: (i) => { diff = i; store.set('diff', i); buildMenu(); }, find, scenes: FF.SCENES, pickDiffs, drawScene, renderTo, store };
+  window.FFTEST = { st, start, setDiff: (i) => { diff = i; store.set('diff', i); buildMenu(); }, find, scenes: FF.SCENES, pickDiffs, drawScene, renderTo, store, Voice, Clips, voiceKey, SAY };
 })();

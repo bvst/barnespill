@@ -1,8 +1,11 @@
 // Spiller gjennom alle 100 bildene ved å trykke på feilene, sjekker at Start fortsetter der man slapp,
 // og at spillet virker offline. (tools/check-levels.js sjekker at hver feil faktisk synes.)
+// Sjekker også talen: alt spillet sier skal stå i tools/phrases.json, klippene i voice.js skal finnes
+// og være med i sw.js, og et klipp skal faktisk spilles (når det finnes klipp).
 // Bruk: node finnfeil/tools/test.js
 const { chromium, devices } = require('playwright');
 const path = require('path');
+const fs = require('fs');
 const serve = require('./serve');
 
 async function tapLogical(page, k, x, y) {
@@ -11,14 +14,19 @@ async function tapLogical(page, k, x, y) {
 }
 
 (async () => {
-  const srv = await serve(8133, path.join(__dirname, '..'));
+  const root = path.join(__dirname, '..');
+  const srv = await serve(8133, root);
   const browser = await chromium.launch();
   const problems = [];
+  const phrases = require('./phrases.json');
+  const said = new Set();
   for (const [label, opts] of [['landscape', { viewport: { width: 1024, height: 640 } }], ['phone-portrait', devices['iPhone 13']]]) {
     const ctx = await browser.newContext({ ...opts, serviceWorkers: 'allow' });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => problems.push(label + ': ' + e.message));
     await page.goto('http://localhost:8133/');
+    // Husk alt spillet sier, så vi kan sjekke at hver setning står i tools/phrases.json.
+    await page.evaluate(() => { window.__said = []; const V = FFTEST.Voice, say = V.say.bind(V); V.say = (t) => { window.__said.push(V.clean(t)); say(t); }; });
     const n = label === 'landscape' ? 100 : 3;
     await page.click('#startBtn');
     for (let i = 1; i <= n; i++) {
@@ -38,6 +46,24 @@ async function tapLogical(page, k, x, y) {
       if (i < n) await page.click('#nextBtn');
     }
     await page.click('#menuBtn');
+    (await page.evaluate(() => window.__said)).forEach((t) => said.add(t));
+    if (label === 'landscape') {
+      // alle feil-tekstene bildene kan få (ikke bare de fem som ble trukket) skal stå i lista
+      const all = await page.evaluate(() => { const s = new Set(); for (let d = 0; d < FF.DIFFS.length; d++) for (let n = 1; n <= FF.TOTAL; n++) for (let k = 0; k < 20; k++) FF.level(n, d).items.forEach((i) => i.say && s.add(FFTEST.Voice.clean(i.say))); return [...s]; });
+      all.forEach((t) => said.add(t));
+      // stemmen: et klipp spilles hvis det finnes klipp
+      const clips = await page.evaluate(() => [...FFTEST.Clips.have]);
+      const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+      const bad = clips.filter((k) => !fs.existsSync(path.join(root, 'voice', k + '.mp3')) || !sw.includes(`'./voice/${k}.mp3'`));
+      if (fs.existsSync(path.join(root, 'voice'))) for (const f of fs.readdirSync(path.join(root, 'voice'))) if (!clips.includes(f.replace(/\.mp3$/, ''))) bad.push('not in voice.js: ' + f);
+      console.log('voice clips', clips.length, 'problems:', bad);
+      if (bad.length) problems.push('voice clips: ' + bad.join(', '));
+      if (clips.length) {
+        const plays = await page.evaluate(async () => { FFTEST.Voice.say(FFTEST.SAY.intro); await new Promise((r) => setTimeout(r, 800)); const ok = !!FFTEST.Clips.src; FFTEST.Voice.stop(); return ok; });
+        console.log('clip plays:', plays);
+        if (!plays) problems.push('voice clip does not play');
+      }
+    }
     const saved = await page.evaluate(() => FFTEST.store.get('level', 1));
     const expect = n === 100 ? 1 : n + 1;
     if (saved !== expect) problems.push(`${label}: saved picture ${saved}, expected ${expect}`);
@@ -48,7 +74,9 @@ async function tapLogical(page, k, x, y) {
     await page.click('#backBtn');
     // hint
     await page.click('#startBtn');
+    await page.evaluate(() => { window.__said = []; const V = FFTEST.Voice, say = V.say.bind(V); V.say = (t) => { window.__said.push(V.clean(t)); say(t); }; });
     await page.click('#hintBtn');
+    (await page.evaluate(() => window.__said)).forEach((t) => said.add(t));
     if (!(await page.evaluate(() => !!FFTEST.st.hint))) problems.push(label + ': hint did not show');
     // offline
     await page.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready);
@@ -59,6 +87,12 @@ async function tapLogical(page, k, x, y) {
     if (!offlineOk) problems.push(label + ': offline reload failed');
     await ctx.close();
   }
+  // Tale: alt som ble sagt skal stå i tools/phrases.json (med samme nøkkel som spillet bruker).
+  const keyOf = (t) => t.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  const missing = [...said].filter((t) => phrases[keyOf(t)] !== t);
+  console.log('said/possible', said.size, 'texts; not in tools/phrases.json:', missing);
+  if (missing.length) problems.push('phrases missing from tools/phrases.json: ' + missing.join(' | '));
+  if (!said.size) problems.push('nothing was said');
   console.log(problems.length ? problems.join('\n') + '\nTESTS FAILED' : 'ALL TESTS PASSED');
   await browser.close(); srv.close();
   process.exit(problems.length ? 1 : 0);
