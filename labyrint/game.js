@@ -11,11 +11,29 @@ const LEVELS = [
   { n: 13, name: 'Vanskelig',      icon: '🦁', mix: 0.3 },
   { n: 19, name: 'Supervanskelig', icon: '🐉', mix: 0.45 },
 ];
-// Hvem som skal finne veien – og hva de leter etter
+// Hvem som skal finne veien – og hva de leter etter. Setningene leses opp (se tools/phrases.js).
 const THEMES = [
-  ['🐭', '🧀'], ['🐰', '🥕'], ['🐝', '🌻'], ['🐶', '🦴'], ['🐱', '🐟'],
-  ['🐵', '🍌'], ['🐻', '🍯'], ['🐢', '🍓'], ['🚗', '🏠'], ['🚀', '🌙'], ['🐞', '🌸'],
+  ['🐭', '🧀', 'Hjelp musa å finne osten!', 'Hurra! Musa fant osten!'],
+  ['🐰', '🥕', 'Hjelp kaninen å finne gulroten!', 'Hurra! Kaninen fant gulroten!'],
+  ['🐝', '🌻', 'Hjelp bia å finne blomsten!', 'Hurra! Bia fant blomsten!'],
+  ['🐶', '🦴', 'Hjelp hunden å finne beinet!', 'Hurra! Hunden fant beinet!'],
+  ['🐱', '🐟', 'Hjelp katten å finne fisken!', 'Hurra! Katten fant fisken!'],
+  ['🐵', '🍌', 'Hjelp apekatten å finne bananen!', 'Hurra! Apekatten fant bananen!'],
+  ['🐻', '🍯', 'Hjelp bjørnen å finne honningen!', 'Hurra! Bjørnen fant honningen!'],
+  ['🐢', '🍓', 'Hjelp skilpadden å finne jordbæret!', 'Hurra! Skilpadden fant jordbæret!'],
+  ['🚗', '🏠', 'Hjelp bilen å kjøre hjem!', 'Hurra! Bilen kom hjem!'],
+  ['🚀', '🌙', 'Hjelp raketten å fly til månen!', 'Hurra! Raketten kom til månen!'],
+  ['🐞', '🌸', 'Hjelp marihøna å finne blomsten!', 'Hurra! Marihøna fant blomsten!'],
 ];
+// Det spillet ellers sier (sjelden: verktøyene forklares bare første gang de brukes)
+const SAY = {
+  level: 'Hvor vanskelig skal labyrinten være?',
+  hint: 'Tegn veien med fingeren, fra den grønne pilen til den gule pilen.',
+  eraser: 'Viskelæret visker bort det du drar over.',
+  undo: 'Angre tar bort det siste du tegnet.',
+  clear: 'Alt er visket ut.',
+  solve: 'Her er den riktige veien.',
+};
 const COLORS = ['#e53935', '#1e88e5', '#43a047', '#8e24aa', '#fb8c00', '#ec407a'];
 const PEN_W = 0.28;     // strekbredde, i ruter
 const ERASER_W = 0.9;   // viskelærbredde, i ruter
@@ -148,6 +166,109 @@ function drawPreview(g, size, n, seed, opts = {}) {
   g.strokeStyle = '#5b3fa0'; g.lineWidth = Math.max(1.5, cs * (opts.wall ?? 0.16)); g.stroke();
 }
 
+// ---------- Lyd ----------
+// Lyden brukes bare til tale. iPhone/iPad: Web Audio er stum når enheten står på lydløs. Ved å be om
+// "avspilling" (eller spille en stille lydfil i løkke på eldre iOS) høres lyden likevel, slik som i en video.
+const playbackSession = (() => {
+  let el = null;
+  document.addEventListener('visibilitychange', () => { if (el && document.hidden) el.pause(); });
+  return function () {
+    try {
+      if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; }
+      if (!/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) || !('ontouchend' in document)) return;
+      if (!el) {
+        el = document.createElement('audio');
+        el.setAttribute('x-webkit-airplay', 'deny');
+        el.loop = true; el.preload = 'auto';
+        el.src = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+      }
+      const p = el.play(); if (p && p.catch) p.catch(() => {});
+    } catch (e) { /* lyd er valgfritt */ }
+  };
+})();
+const Snd = {
+  ctx: null, master: null,
+  // Kalles ved hvert trykk: lager (eller vekker) lyden, det må skje i et trykk.
+  init() {
+    playbackSession();
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AC();
+    } catch (e) { return; }
+    this.master = this.ctx.createGain(); this.master.gain.value = 0.9; this.master.connect(this.ctx.destination);
+  },
+};
+
+// ---------- Stemme ----------
+// Taleklipp i voice/ (laget med Piper og en norsk stemme, se tools/make-voice-piper.js) spilles når de finnes.
+// Ellers leses teksten opp av enhetens egen norske stemme, hvis den har en.
+// Klippets navn regnes ut fra teksten, likt som i tools/phrases.js.
+const voiceKey = t => t.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a')
+  .replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+const Clips = {
+  have: new Set(window.LB_VOICE || []), buf: {}, src: null, n: 0,
+  has(text) { return this.have.has(voiceKey(text)); },
+  // Henter og dekoder klippet første gang det trengs, og husker det etterpå.
+  get(k) {
+    if (!this.buf[k]) {
+      this.buf[k] = fetch('voice/' + k + '.mp3')
+        .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+        .then(ab => new Promise((res, rej) => Snd.ctx.decodeAudioData(ab, res, rej)))
+        .catch(e => { delete this.buf[k]; throw e; });
+    }
+    return this.buf[k];
+  },
+  play(text, onFail) {
+    const id = ++this.n;
+    this.get(voiceKey(text)).then(b => {
+      if (id !== this.n || !Snd.ctx || !Voice.on) return;
+      const s = Snd.ctx.createBufferSource(); s.buffer = b; s.connect(Snd.master); s.start();
+      this.src = s;
+    }).catch(() => { if (id === this.n) onFail(); });
+  },
+  stop() { this.n++; if (this.src) { try { this.src.stop(); } catch (e) { /* */ } this.src = null; } }
+};
+const Voice = {
+  on: store.get('labyrint-voice') !== 'off', v: null,
+  init() {
+    if (!('speechSynthesis' in window)) return;
+    const pick = () => {
+      const vs = speechSynthesis.getVoices() || [];
+      this.v = vs.find(v => /^nb/i.test(v.lang)) || vs.find(v => /^(no|nn)/i.test(v.lang)) || null;
+      updateVoiceBtn();
+    };
+    pick();
+    if ('onvoiceschanged' in speechSynthesis) speechSynthesis.onvoiceschanged = pick;
+  },
+  available() { return !!this.v || Clips.have.size > 0; },
+  say(text) {
+    if (!this.on) return;
+    text = text.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
+    this.stop();
+    if (Snd.ctx && Clips.has(text)) { Clips.play(text, () => this.tts(text)); return; }
+    this.tts(text);
+  },
+  tts(text) {
+    if (!this.v) return;
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = this.v; u.lang = this.v.lang; u.rate = 0.92; u.pitch = 1.1;
+      speechSynthesis.speak(u);
+    } catch (e) { /* ingen stemme */ }
+  },
+  stop() { Clips.stop(); try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* */ } }
+};
+// Hvert trykk vekker lyden (iOS krever et trykk). Første trykk på vanskelighetsvalget (uten å velge)
+// leser spørsmålet, siden spillet ikke kan snakke før barnet har trykket.
+let audioReady = false;
+document.addEventListener('pointerdown', (e) => {
+  Snd.init();
+  if (audioReady) return;
+  audioReady = true;
+  if (!dialog.classList.contains('hidden') && !e.target.closest('.level, #voiceBtn, a')) Voice.say(SAY.level);
+}, true);
+
 // ---------- tilstand ----------
 const board = document.getElementById('board');
 const mazeCanvas = document.getElementById('mazeCanvas');
@@ -163,6 +284,10 @@ let showSolution = false;
 let tool = 'pen', color = COLORS[0];
 let history = [];            // { kind: 'stroke', ... } eller { kind: 'clear' }
 const live = new Map();      // pointerId -> strek som tegnes nå
+let found = false;           // har barnet funnet veien i denne labyrinten?
+let hintTimer = 0;
+const told = new Set();      // verktøy som er forklart med tale (én gang hver)
+function explain(what) { if (!told.has(what)) { told.add(what); Voice.say(SAY[what]); } }
 let BW = 0, BH = 0, dpr = 1, ox = 0, oy = 0, cs = 1;
 
 function visibleStrokes() {
@@ -345,6 +470,25 @@ function endStroke(e) {
   history.push(s);
   if (!live.size) ring.classList.add('hidden');
   updateButtons();
+  if (s.tool === 'pen') checkFound();
+}
+
+// Har barnet tegnet hele veien? Labyrinten har bare én vei fra start til mål, så hvis det er blekk
+// midt i hver rute på den veien, har barnet funnet den. Da roses det (én gang per labyrint).
+function hasInk(c) {
+  const [x, y] = cellCenter(c), h = cs * 0.3;
+  const x0 = Math.max(0, Math.floor((x - h) * dpr)), y0 = Math.max(0, Math.floor((y - h) * dpr));
+  const w = Math.max(1, Math.min(drawCanvas.width - x0, Math.ceil(2 * h * dpr)));
+  const hh = Math.max(1, Math.min(drawCanvas.height - y0, Math.ceil(2 * h * dpr)));
+  const d = dctx.getImageData(x0, y0, w, hh).data;
+  for (let i = 3; i < d.length; i += 4) if (d[i] > 0) return true;
+  return false;
+}
+function checkFound() {
+  if (found || !maze || !hasInk(maze.goal) || !hasInk(maze.start)) return;
+  if (!solution(maze).every(hasInk)) return;
+  found = true;
+  Voice.say(theme[3]);
 }
 drawCanvas.addEventListener('pointerup', endStroke);
 drawCanvas.addEventListener('pointercancel', endStroke);
@@ -368,13 +512,16 @@ const swatches = COLORS.map((c, i) => {
   toolbar.insertBefore(b, eraserBtn);
   return b;
 });
-eraserBtn.addEventListener('click', () => { tool = 'eraser'; updateButtons(); });
-undoBtn.addEventListener('click', () => { history.pop(); redrawStrokes(); });
+eraserBtn.addEventListener('click', () => { tool = 'eraser'; updateButtons(); explain('eraser'); });
+undoBtn.addEventListener('click', () => { if (history.length) explain('undo'); history.pop(); redrawStrokes(); });
 clearBtn.addEventListener('click', () => {
-  if (visibleStrokes().length) { history.push({ kind: 'clear' }); redrawStrokes(); }
+  if (visibleStrokes().length) { history.push({ kind: 'clear' }); redrawStrokes(); explain('clear'); }
 });
-solveBtn.addEventListener('click', () => { showSolution = !showSolution; drawMaze(); updateButtons(); });
-document.getElementById('newBtn').addEventListener('click', openDialog);
+solveBtn.addEventListener('click', () => {
+  showSolution = !showSolution; drawMaze(); updateButtons();
+  if (showSolution) explain('solve');
+});
+document.getElementById('newBtn').addEventListener('click', () => { openDialog(); Voice.say(SAY.level); });
 
 function updateButtons() {
   swatches.forEach((b, i) => b.classList.toggle('on', tool === 'pen' && color === COLORS[i]));
@@ -409,10 +556,24 @@ const levelBtns = LEVELS.map((L, i) => {
 function openDialog() {
   levelBtns.forEach((b, i) => b.classList.toggle('current', i === level));
   closeBtn.classList.toggle('hidden', !maze);
+  voiceBtn.style.right = maze ? '62px' : '';
   dialog.classList.remove('hidden');
 }
 function closeDialog() { dialog.classList.add('hidden'); }
 closeBtn.addEventListener('click', closeDialog);
+const voiceBtn = document.getElementById('voiceBtn');
+function updateVoiceBtn() {
+  voiceBtn.textContent = Voice.on ? '🗣️' : '🤐';
+  voiceBtn.setAttribute('aria-label', Voice.on ? 'Stemme på' : 'Stemme av');
+  voiceBtn.classList.toggle('off', !Voice.on);
+  voiceBtn.classList.toggle('hidden', !Voice.available());
+}
+voiceBtn.addEventListener('click', () => {
+  Voice.on = !Voice.on; store.set('labyrint-voice', Voice.on ? 'on' : 'off');
+  if (Voice.on) Voice.say(SAY.level); else Voice.stop();
+  updateVoiceBtn();
+});
+updateVoiceBtn();
 dialog.addEventListener('click', (e) => { if (e.target === dialog && maze) closeDialog(); });
 
 function newMaze() {
@@ -425,8 +586,15 @@ function newMaze() {
   maze = makeMaze(cols, rows, L.mix);
   let t; do { t = THEMES[Math.floor(Math.random() * THEMES.length)]; } while (t === theme);
   theme = t;
-  history = []; live.clear(); showSolution = false;
+  history = []; live.clear(); showSolution = false; found = false;
   layout();
+  // Si hvem som skal finne hva. Har barnet ikke begynt å tegne etter en stund, forklares det hvordan.
+  Voice.say(theme[2]);
+  clearTimeout(hintTimer);
+  const m = maze;
+  hintTimer = setTimeout(() => {
+    if (maze === m && !history.length && !live.size && dialog.classList.contains('hidden')) Voice.say(SAY.hint);
+  }, 9000);
 }
 
 let lastLandscape = null;
@@ -443,7 +611,8 @@ if (window.ResizeObserver) new ResizeObserver(onResize).observe(board);
 
 // for verktøy (app-ikon og test)
 window.LAB = {
-  drawPreview, makeMaze, solution,
+  drawPreview, makeMaze, solution, cellCenter, Voice, Clips, voiceKey, SAY, THEMES, Snd,
+  get found() { return found; }, get theme() { return theme; },
   get maze() { return maze; }, get history() { return history; }, get level() { return level; },
 };
 

@@ -5,6 +5,7 @@ const FILES = [
   './index.html',
   './barnelas.js',
   './style.css',
+  './voice.js',
   './game.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
