@@ -107,6 +107,28 @@ const TRACKS = [
 ];
 const trackLegs = T => T.legs.map(l => Object.assign({}, DEFS[l.id], l));
 
+// ---------- Det spillet sier ----------
+// tools/phrases.js leser denne delen (fra DEFS hit) for å lage lista over alt spillet kan si.
+// Talen tar bort emoji og (…), og ingen mellomrom før skilletegn.
+const speechText = t => t.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}]/gu, '')
+  .replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').replace(/\s+([.,!?])/g, '$1').trim();
+const SAY = {
+  menu: 'Velg bane – og bytt dyr underveis!',
+  jump: 'Trykk på skjermen for å hoppe!',
+  ability: A => 'Trykk på den runde knappen for ' + A.ability + '!',
+  // Kortet før hver etappe: hvem som løper, superkraften og oppgaven.
+  intro: (A, leg) => {
+    const task = speechText(A.task);
+    return (leg > 0 ? 'Bra løpt! Nå er det ' + A.def + ' sin tur!' : 'Først løper ' + A.def + '!') +
+      ' Superkraften heter ' + A.ability + '. ' + speechText(A.abilityDesc) + ' ' + task + (/[.!?]$/.test(task) ? '' : '.');
+  },
+  task: 'Hurra! Oppgave klart!',
+  swap: 'Bytt dyr!',
+  goal: 'I mål!',
+  end: 'Hurra! Alle dyrene kom i mål!',
+  record: 'Hurra! Ny rekord!'
+};
+
 // ---------- Tegning av dyr ----------
 function leg(c, x, y, l1, l2, a1, a2, w, col) {
   const kx = x + Math.sin(a1) * l1, ky = y + Math.cos(a1) * l1;
@@ -439,11 +461,75 @@ const Snd = (() => {
   return {
     init, sfx,
     get muted() { return muted; },
+    get ctx() { return ctx; },
+    get master() { return master; },
     setMuted(m) { muted = m; store.set('mute', m); if (master) master.gain.value = m ? 0 : 0.8; },
     musicStart() { if (!ctx || timer) return; next = ctx.currentTime + 0.05; timer = setInterval(sched, 90); },
     musicStop() { clearInterval(timer); timer = null; }
   };
 })();
+
+// ---------- Stemme ----------
+// Taleklipp i voice/ (laget med Piper og en norsk stemme, se tools/make-voice-piper.js) spilles når de finnes.
+// Ellers leses teksten opp av enhetens egen norske stemme, hvis den har en (bare nb/no/nn).
+// Klippets navn regnes ut fra teksten, likt som i tools/phrases.js.
+const voiceKey = t => t.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a')
+  .replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+const Clips = {
+  have: new Set(window.DL_VOICE || []), buf: {}, src: null, n: 0,
+  has(text) { return this.have.has(voiceKey(text)); },
+  // Henter og dekoder klippet første gang det trengs, og husker det etterpå.
+  get(k) {
+    if (!this.buf[k]) {
+      this.buf[k] = fetch('voice/' + k + '.mp3')
+        .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+        .then(ab => new Promise((res, rej) => Snd.ctx.decodeAudioData(ab, res, rej)))
+        .catch(e => { delete this.buf[k]; throw e; });
+    }
+    return this.buf[k];
+  },
+  play(text, onFail) {
+    const id = ++this.n;
+    this.get(voiceKey(text)).then(b => {
+      if (id !== this.n || !Snd.ctx || Snd.muted) return;
+      const s = Snd.ctx.createBufferSource(); s.buffer = b; s.connect(Snd.master); s.start();
+      this.src = s;
+      s.onended = () => { if (this.src === s) this.src = null; };
+    }).catch(() => { if (id === this.n) onFail(); });
+  },
+  stop() { this.n++; if (this.src) { try { this.src.stop(); } catch (e) { /* */ } this.src = null; } }
+};
+const Voice = {
+  on: store.get('voice', true), v: null,
+  init() {
+    if (!('speechSynthesis' in window)) return;
+    const pick = () => {
+      const vs = speechSynthesis.getVoices() || [];
+      this.v = vs.find(v => /^nb/i.test(v.lang)) || vs.find(v => /^(no|nn)/i.test(v.lang)) || null;
+      updateVoiceBtn();
+    };
+    pick();
+    if ('onvoiceschanged' in speechSynthesis) speechSynthesis.onvoiceschanged = pick;
+  },
+  available() { return !!this.v || Clips.have.size > 0; },
+  say(text) {
+    this.stop();
+    if (!this.on || Snd.muted) return;
+    text = speechText(text);
+    if (!text) return;
+    if (Snd.ctx && Clips.has(text)) { Clips.play(text, () => this.tts(text)); return; }
+    this.tts(text);
+  },
+  tts(text) {
+    if (!this.v) return;
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = this.v; u.lang = this.v.lang; u.rate = 0.92; u.pitch = 1.1;
+      speechSynthesis.speak(u);
+    } catch (e) { /* ingen stemme */ }
+  },
+  stop() { Clips.stop(); try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) { /* */ } }
+};
 
 // ---------- Baneoppbygging ----------
 function buildLevel(A, seed) {
@@ -582,6 +668,7 @@ function showIntro() {
       '<br>Nå er det ' + A.def + ' sin tur!';
   } else prev.classList.add('hidden');
   sizeCanvas($('introAnimal'));
+  Voice.say(SAY.intro(A, game.leg));
 }
 
 function beginLeg() {
@@ -604,7 +691,9 @@ function finishLeg() {
   game.finishTimer = 2.2;
   Snd.sfx.finish();
   confetti(p.x + 60, p.y - 120);
-  addFloat(p.x + 40, p.y - 140, game.leg < game.legs.length - 1 ? 'Bytt dyr!' : 'I mål!', '#ff7b2e', 44);
+  const last = game.leg >= game.legs.length - 1;
+  addFloat(p.x + 40, p.y - 140, last ? 'I mål!' : 'Bytt dyr!', '#ff7b2e', 44);
+  Voice.say(last ? SAY.goal : SAY.swap);
 }
 
 function nextAfterFinish() {
@@ -634,9 +723,11 @@ function showEnd() {
   const rec = $('endRecord');
   const legs = game.results.map((r, i) => Math.min(r.time, best && best.legs ? best.legs[i] || Infinity : Infinity));
   if (!best || total < best.total) {
+    Voice.say(best ? SAY.record : SAY.end);
     rec.textContent = best ? '🎉 Ny rekord på ' + game.track.name + '! (forrige: ' + fmtTotal(best.total) + ')' : '🎉 Din første rekord på ' + game.track.name + '!';
     store.set(bestKey(), { total, legs });
   } else {
+    Voice.say(SAY.end);
     rec.textContent = 'Rekord på ' + game.track.name + ': ' + fmtTotal(best.total);
     store.set(bestKey(), { total: best.total, legs });
   }
@@ -654,12 +745,14 @@ function showMenu() {
   $('best-egen').textContent = eb ? '🏆 ' + fmtTotal(eb.total) : 'Velg dyr og rekkefølge';
   game.leg = 0; prepareLeg();
   for (const cv of document.querySelectorAll('canvas.parade')) sizeCanvas(cv);
+  Voice.say(SAY.menu);
 }
 
 function pauseGame() {
   if (game.state !== 'running' && game.state !== 'countdown') return;
   game.prevState = game.state; game.state = 'paused';
   Snd.musicStop();
+  Voice.stop();
   ui.pause.classList.remove('hidden');
   updateMuteBtn();
 }
@@ -669,7 +762,11 @@ function resumeGame() {
   game.state = game.prevState;
   Snd.init(); Snd.musicStart();
 }
-function updateMuteBtn() { $('muteBtn').textContent = Snd.muted ? '🔇 Lyd av' : '🔊 Lyd på'; }
+function updateMuteBtn() { $('muteBtn').textContent = Snd.muted ? '🔇 Lyd av' : '🔊 Lyd på'; updateVoiceBtn(); }
+function updateVoiceBtn() {
+  $('voiceBtn').textContent = Voice.on ? '🗣️ Stemme på' : '🤐 Stemme av';
+  $('voiceBtn').classList.toggle('hidden', !Voice.available());
+}
 
 function hideAll() { for (const k of ['menu', 'intro', 'pause', 'end', 'pick']) ui[k].classList.add('hidden'); showHud(false); }
 
@@ -773,7 +870,10 @@ function updateHud() {
   // hint
   if (game.hintTimer > 0 && (game.state === 'running' || game.state === 'countdown')) {
     ui.hint.classList.remove('hidden');
-    setText(ui.hint, 'hint', game.leg === 0 && game.hintTimer > 3 ? '👆 Trykk på skjermen for å hoppe!' : '⭐ Trykk på ' + A.abilityIcon + ' for ' + A.ability + '!');
+    const first = game.leg === 0 && game.hintTimer > 3;
+    const txt = first ? '👆 Trykk på skjermen for å hoppe!' : '⭐ Trykk på ' + A.abilityIcon + ' for ' + A.ability + '!';
+    if (hudCache.hint !== txt) Voice.say(first ? SAY.jump : SAY.ability(A));
+    setText(ui.hint, 'hint', txt);
   } else ui.hint.classList.add('hidden');
 }
 
@@ -1022,6 +1122,7 @@ function updatePlayer(dt, p, A, L) {
           Snd.sfx.task();
           ui.hudTask.classList.add('done');
           addFloat(p.x + 40, p.y - 160, 'Oppgave klart! ⭐⭐⭐', '#f08c00', 32);
+          Voice.say(SAY.task);
           confetti(p.x + 40, p.y - 100);
         }
       }
@@ -1495,7 +1596,14 @@ $('resumeBtn').addEventListener('click', resumeGame);
 $('quitBtn').addEventListener('click', showMenu);
 $('againBtn').addEventListener('click', () => startGame());
 $('menuBtn').addEventListener('click', showMenu);
-$('muteBtn').addEventListener('click', () => { Snd.setMuted(!Snd.muted); updateMuteBtn(); });
+$('muteBtn').addEventListener('click', () => { Snd.init(); Snd.setMuted(!Snd.muted); if (Snd.muted) Voice.stop(); updateMuteBtn(); });
+$('voiceBtn').addEventListener('click', () => { Voice.on = !Voice.on; store.set('voice', Voice.on); if (!Voice.on) Voice.stop(); updateVoiceBtn(); });
+// Første trykk: start lyden (AudioContext og iOS-avspilling), og les menyen hvis ingen knapp ble trykket.
+document.addEventListener('pointerdown', function first(e) {
+  document.removeEventListener('pointerdown', first, true);
+  Snd.init();
+  if (game.state === 'menu' && !(e.target.closest && e.target.closest('button, a'))) Voice.say(SAY.menu);
+}, true);
 window.addEventListener('keydown', e => {
   if (e.repeat) return;
   const k = e.key;
@@ -1503,7 +1611,7 @@ window.addEventListener('keydown', e => {
   else if (k === 'ArrowRight' || k === 'Shift' || k === 'x' || k === 'Enter') { if (game.state === 'running') useAbility(); else if (game.state === 'intro') beginLeg(); }
   else if (k === 'p' || k === 'Escape') { if (game.state === 'paused') resumeGame(); else pauseGame(); }
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseGame(); Voice.stop(); } });
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('dblclick', e => e.preventDefault());
 window.addEventListener('resize', resize);
@@ -1513,6 +1621,7 @@ window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 fontFam = getComputedStyle(document.body).fontFamily || 'sans-serif';
 resize();
 makeThumbs();
+Voice.init();
 showMenu();
 requestAnimationFrame(frame);
 
@@ -1521,5 +1630,5 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 }
 
 // for testing
-window.DyreLop = { game, ANIMALS, DEFS, TRACKS, trackLegs, drawAnimal, jump, useAbility, update, render, startGame, beginLeg, buildLevel };
+window.DyreLop = { game, ANIMALS, DEFS, TRACKS, trackLegs, drawAnimal, jump, useAbility, update, render, startGame, beginLeg, buildLevel, updateHud, pauseGame, resumeGame, Snd, Voice, Clips, voiceKey, speechText, SAY };
 })();
