@@ -15,6 +15,7 @@ Hvert spill ligger i sin egen mappe og er en selvstendig webapp (PWA) med egen s
 | 🏗️ Byggeplassen | [`byggeplassen/`](byggeplassen/) | Rolig byggespill: velg hus, høyhus, låve, butikk eller fyrtårn. Grav hull, støp grunnmur, løft vegger med kran, mal og sett inn vinduer. Husene blir stående og blir til en gate. |
 | 🐠 Tegneakvariet | [`tegneakvariet/`](tegneakvariet/) | Laget for iPad: tegn en fisk, manet, krabbe eller sjøstjerne og slipp den ut i et stort akvarium der den svømmer, spiser og vokser. Rolig, uten tidspress og uten tekst. Støtter Apple Pencil, flere fingre og vipping. |
 | 🚂 Togreisen | [`togreisen/`](togreisen/) | Togspill om selve reisen: vær lokfører gjennom Norge, på safari i Kenya, Tanzania, Uganda og Rwanda, eller jorda rundt, se dyr og landskap, tut i fløyta og stopp på stasjonene. Dyrene du ser havner i et dyrealbum. |
+| 👾 Tallmonsteret | [`tallmonsteret/`](tallmonsteret/) | Mattespill for 4–6 år: tell, mat monsteret med akkurat riktig antall, finn hvor det er flest, pluss og minus med ting man ser, og mønstre og tallrekker. Alt leses opp, og hvert spill tilpasser nivået til barnet. |
 
 `index.html` i rota er en forside med lenker til alle spillene.
 

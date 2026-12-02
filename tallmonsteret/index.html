@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Tallmonsteret</title>
+<meta name="description" content="Et mattespill for barn: tell, mat monsteret, finn hvor det er flest, pluss og minus, og hva som kommer nå.">
+<meta name="theme-color" content="#5fd08a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tallmonsteret">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Meny -->
+<div id="menu" class="screen">
+  <div class="menu-top">
+    <a class="corner" href="../" aria-label="Alle spill">⬅︎</a>
+    <h1>Tallmonsteret</h1>
+    <button id="soundBtn" class="corner" aria-label="Lyd">🔊</button>
+  </div>
+  <div class="menu-main">
+    <div class="menu-hero">
+      <div id="menuMonster"></div>
+      <div class="jar" aria-label="Stjerner"><span>⭐</span><b id="jarCount">0</b></div>
+    </div>
+    <div class="acts">
+      <button class="act" data-act="telle"><span class="ic">🍎🍎🍎</span><span class="nm">Telle</span><span class="stars"></span></button>
+      <button class="act" data-act="mate"><span class="ic">😋🍪</span><span class="nm">Mat monsteret</span><span class="stars"></span></button>
+      <button class="act" data-act="flest"><span class="ic">🎈🎈🎈 🎈</span><span class="nm">Hvor er det flest?</span><span class="stars"></span></button>
+      <button class="act" data-act="regne"><span class="ic">2 + 1</span><span class="nm">Pluss og minus</span><span class="stars"></span></button>
+      <button class="act" data-act="neste"><span class="ic">1 2 3 ?</span><span class="nm">Hva kommer nå?</span><span class="stars"></span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Spill -->
+<div id="play" class="screen hidden">
+  <div class="topbar">
+    <button id="homeBtn" class="corner" aria-label="Hjem">🏠</button>
+    <div id="progress" class="progress"></div>
+    <button id="repeatBtn" class="corner" aria-label="Hør igjen">👂</button>
+  </div>
+  <div id="stage" class="stage"></div>
+  <div id="answers" class="answers"></div>
+</div>
+
+<!-- Feiring -->
+<div id="party" class="overlay hidden">
+  <canvas id="confetti"></canvas>
+  <div class="party-card">
+    <div class="big-star">⭐</div>
+    <div class="party-mon"></div>
+    <div id="partyStars" class="party-stars"></div>
+    <div class="row">
+      <button id="partyHome" class="pbtn" aria-label="Hjem">🏠</button>
+      <button id="moreBtn" class="pbtn go" aria-label="Mer">▶</button>
+    </div>
+  </div>
+</div>
+
+<script src="voice.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
