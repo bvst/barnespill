@@ -34,3 +34,17 @@ Spillet er en installerbar webapp (PWA) uten eksterne avhengigheter. All grafikk
 - `tools/test.js`: spiller gjennom et helt bygg automatisk og tar skjermbilder (`node tools/test.js hus`)
 
 Kjør lokalt: `python3 -m http.server` i rota av repoet, og åpne http://localhost:8000/byggeplassen/.
+
+## Tale
+Spillet forteller hva som skjer. Det bruker taleklipp i `voice/` når de finnes, ellers enhetens egen norske stemme (bare `nb`/`no`/`nn`). Knappen «Stemme på/av» slår talen av og på.
+
+Klippene lages med Piper og den norske stemmen «talesyntese», i rolig tempo for barn på 4–6 år:
+
+```sh
+pip install piper-tts                 # og ffmpeg
+node tools/phrases.js                 # lager lista over alt spillet sier (tools/phrases.json)
+node tools/make-voice-piper.js        # lager klippene som mangler
+node tools/phrases.js                 # legger klippene inn i voice.js og sw.js
+```
+
+Ord som Piper uttaler feil, rettes med lydskrift i ordlista i `tools/uttale.json`. Der kan et klipp også få en annen opplesing enn teksten på skjermen. Lytt gjennom nye klipp før de tas i bruk (se `CLAUDE.md`), og øk versjonen i `CACHE` i `sw.js`. `node tools/test.js [hus|hoyhus|lave|butikk|fyrtarn]` sjekker at alt spillet sier står i `tools/phrases.json`.
