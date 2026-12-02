@@ -24,6 +24,44 @@
   // shown on the track cards (the English keys are used as CSS classes)
   RG.LEVEL_NAMES = { Easy: 'Lett', Medium: 'Middels', Hard: 'Vanskelig', Expert: 'Ekspert' };
 
+  // What the game says out loud (Norwegian voice, see the "Stemme" part of js/audio.js).
+  // Written for children who can't read yet: short and calm. tools/phrases.js builds the list of
+  // voice clips from this, so every sentence the game can say must come from here.
+  RG.SAY = {
+    screens: { chars: 'Velg hvem som skal kjøre!', vehicles: 'Hva vil du kjøre?', tracks: 'Velg en bane!' },
+    animal: { Rev: 'reven', 'Bjørn': 'bjørnen', Katt: 'katten', Frosk: 'frosken', Pingvin: 'pingvinen', Kanin: 'kaninen', 'Enhjørning': 'enhjørningen', Robot: 'roboten' },
+    character: (c) => c.name + ', ' + RG.SAY.animal[c.animal] + '!',
+    vehicle: (v) => v.name + '! ' + v.desc + '.',
+    trackStart: (t) => t.name + ', gjør deg klar!', // one sentence: it must end before "Kjør!" (3.5 s)
+    go: 'Kjør!',
+    // tutorial hints: text on screen -> what is said
+    hints: {
+      'Gjør deg klar! Grønn KJØR kjører. Rød STOPP bremser.': null, // the track name + "Gjør deg klar!" is said instead
+      'Bilen kjører av seg selv. Du bare styrer!': 'Kjør! Bilen kjører av seg selv. Du bare styrer.',
+      'Hold inne den grønne KJØR-knappen!': 'Kjør! Hold inne den grønne knappen!',
+      'Trykk på pilene for å svinge!': 'Trykk på pilene for å svinge!',
+      'Supert! Kjør over de gule pilene, så går det fort!': 'Supert! Kjør over de gule pilene, så går det fort!',
+      'Hold deg på veien. I gresset går det sakte!': 'Hold deg på veien. I gresset går det sakte!',
+      'Står du fast? Hold inne røde STOPP for å rygge.': 'Står du fast? Hold inne den røde knappen for å rygge.',
+    },
+    splash: 'Plask!',
+    numbers: ['null', 'en', 'to', 'tre', 'fire', 'fem', 'seks', 'sju', 'åtte', 'ni'],
+    lap: (n) => 'Runde ' + RG.SAY.numbers[n] + '!',
+    lastLap: 'Siste runde!',
+    finish: 'Mål!',
+    wrongWay: 'Feil vei! Snu!',
+    places: ['', 'Første', 'Andre', 'Tredje', 'Fjerde', 'Femte'],
+    result: (place, msg) => RG.SAY.places[place] + ' plass! ' + msg,
+  };
+  // the message on the results screen (also said out loud)
+  RG.RESULT_MSG = {
+    champion: 'Du er mester på alle banene!',
+    win: 'Fantastisk kjørt!',
+    podium: 'Flott løp!',
+    other: 'Godt forsøk! Kjør igjen for å vinne en stjerne.',
+    record: ' Ny rekord!',
+  };
+
   RG.charById = (id) => RG.CHARACTERS.find((c) => c.id === id) || RG.CHARACTERS[0];
   RG.vehById = (id) => RG.VEHICLES.find((v) => v.id === id) || RG.VEHICLES[0];
 

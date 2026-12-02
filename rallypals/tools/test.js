@@ -76,13 +76,19 @@ const serve = require('./serve');
   const shortcutOk = sc[0].finished && sc[1].finished && sc[0].time < sc[1].time && sc[1].carsUsingShortcuts > 0;
   console.log('Shortcuts work:', shortcutOk);
 
-  // 3. Click through the menus and start a race on track 1.
+  // Remember everything the game says, to check that each sentence is in tools/phrases.json (and has a clip).
+  await page.evaluate(() => { window.__said = []; const say = RG.Voice.say.bind(RG.Voice); RG.Voice.say = (t) => { window.__said.push(t); say(t); }; });
+
+  // 3. Click through the menus (every driver and vehicle, so each is said) and start a race on track 1.
   await page.click('[data-action=play]');
   await page.waitForTimeout(300);
   await page.screenshot({ path: path.join(outDir, '02-chars.png') });
+  const nChars = await page.$$eval('#char-grid .card', (c) => c.length);
+  for (let i = 1; i <= nChars; i++) await page.click('#char-grid .card:nth-child(' + i + ')');
   await page.click('#char-grid .card:nth-child(7)');
   await page.click('[data-action=to-vehicles]');
   await page.waitForTimeout(300);
+  for (let i = 4; i >= 1; i--) await page.click('#veh-grid .card:nth-child(' + i + ')');
   await page.screenshot({ path: path.join(outDir, '03-vehicles.png') });
   await page.click('[data-action=to-tracks]');
   await page.waitForTimeout(300);
@@ -106,6 +112,66 @@ const serve = require('./serve');
   });
   await page.waitForTimeout(500);
   await page.screenshot({ path: path.join(outDir, '07-results.png') });
+
+  // 3b. Speech in races: play every other track from the results screen ("Neste bane"), drive the wrong
+  //     way on one and into the sea on the beach track, so those sentences are said too.
+  for (let ti = 1; ti < geo.length; ti++) {
+    await page.click('#btn-next');
+    await page.waitForTimeout(100);
+    await page.evaluate((ti) => {
+      const r = RG.game.race;
+      let n = 0;
+      while (r.state === 'countdown') { r.step(1 / 120, { steer: 0 }); n++; }
+      const p = r.player;
+      if (ti === 1) { // turn around and drive the wrong way
+        const s = r.T.s[p.idx];
+        p.angle = Math.atan2(-s.ty, -s.tx);
+        for (let k = 0; k < 120 * 2; k++) r.step(1 / 120, { steer: 0, gas: true });
+      }
+      if (r.T.sea.length) { // drive into the sea
+        for (let k = 0; k < 120 * 2; k++) r.step(1 / 120, { steer: 0, gas: true });
+        p.x = 1800; p.y = 2600; p.idx = r.T.nearestIdx(800, 2300);
+        r.trackPos(p); r.items(p);
+      }
+      r.playerControl = function (car, input, dt) { this.aiControl(car, dt); };
+      while (!r.ended && n < 120 * 400) { r.step(1 / 120, { steer: 0 }); n++; }
+    }, ti);
+  }
+  await page.waitForTimeout(300);
+  const speech = { fail: [] };
+  {
+    const phrases = require('./phrases.json');
+    const said = [...new Set(await page.evaluate(() => window.__said))];
+    const clean = await page.evaluate((t) => t.map((x) => x.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim()), said);
+    const keys = await page.evaluate((t) => t.map((x) => RG.voiceKey(x)), clean);
+    const missing = [...new Set(clean.filter((t, i) => phrases[keys[i]] !== t))];
+    console.log('Speech: said', said.length, 'of', Object.keys(phrases).length, 'sentences; not in tools/phrases.json:', missing);
+    for (const t of ['Feil vei! Snu!', 'Plask!', 'Siste runde!', 'Mål!', 'Runde to!', 'Velg en bane!']) if (!clean.includes(t)) speech.fail.push('not said: ' + t);
+    if (missing.length) speech.fail.push('phrases missing');
+    const root = path.join(__dirname, '..');
+    const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+    const clips = await page.evaluate(() => [...RG.Clips.have]);
+    const bad = clips.filter((k) => !fs.existsSync(path.join(root, 'voice', k + '.mp3')) || !sw.includes(`'./voice/${k}.mp3'`));
+    if (fs.existsSync(path.join(root, 'voice'))) for (const f of fs.readdirSync(path.join(root, 'voice'))) if (!clips.includes(f.replace(/\.mp3$/, ''))) bad.push('not in voice.js: ' + f);
+    if (!sw.includes("'./voice.js'")) bad.push('voice.js not in sw.js');
+    console.log('Voice clips:', clips.length, 'problems:', bad);
+    if (bad.length) speech.fail.push('voice clips');
+    if (clips.length) {
+      const plays = await page.evaluate(async () => { RG.Voice.say('Velg en bane!'); await new Promise((r) => setTimeout(r, 800)); return !!RG.Clips.src; });
+      console.log('Clip plays:', plays);
+      if (!plays) speech.fail.push('clip does not play');
+    }
+    // sound off silences the voice too
+    const mutedOk = await page.evaluate(async () => {
+      RG.audio.setEnabled(false); RG.Clips.src = null; RG.Voice.say('Velg en bane!');
+      await new Promise((r) => setTimeout(r, 800));
+      const ok = !RG.Clips.src; RG.audio.setEnabled(true); return ok;
+    });
+    if (!mutedOk) speech.fail.push('voice plays with sound off');
+    if (!said.length) speech.fail.push('nothing was said');
+    console.log('Speech works:', !speech.fail.length, speech.fail);
+  }
+  await page.evaluate(() => RG.Voice.stop());
 
   // later tracks, in-race view
   // 2c. Ocean track: everyone jumps the ramp, nobody falls in by accident,
@@ -259,7 +325,7 @@ const serve = require('./serve');
   console.log('Errors:', errors.length ? errors : 'none');
   await browser.close();
   srv.close();
-  const allOk = geo.every((g) => g.ok) && sims.every((s) => s.finished) && shortcutOk && oceanOk && stuntOk && offlineOk && !errors.length;
+  const allOk = geo.every((g) => g.ok) && sims.every((s) => s.finished) && shortcutOk && oceanOk && stuntOk && offlineOk && !speech.fail.length && !errors.length;
   console.log(allOk ? 'ALL CHECKS PASSED' : 'SOME CHECKS FAILED');
   process.exit(allOk ? 0 : 1);
 })();

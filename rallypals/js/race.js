@@ -99,7 +99,10 @@
         this.count -= dt;
         const c = Math.ceil(this.count);
         if (c < this.lastBeep && c >= 1 && c <= 3) { this.lastBeep = c; RG.audio.beep(false); }
-        if (this.count <= 0) { this.state = 'racing'; this.goTimer = 1.2; RG.audio.beep(true); }
+        if (this.count <= 0) {
+          this.state = 'racing'; this.goTimer = 1.2; RG.audio.beep(true);
+          if (!this.tut) this.say(RG.SAY.go); // on the tutorial track the first hint starts with "Kjør!"
+        }
       } else {
         this.time += dt;
       }
@@ -121,6 +124,12 @@
       if (!this.demo) {
         this.wrongWay(dt);
         if (this.tut) this.tutorial(dt);
+        const ht = this.hint && this.hint.text;
+        if (ht !== this.lastHint) {
+          this.lastHint = ht;
+          // each hint is said when it appears, but the same one at most every 20 s
+          if (ht) this.say(ht in RG.SAY.hints ? RG.SAY.hints[ht] : ht, 20);
+        }
         if (this.msg) { this.msg.t -= dt; if (this.msg.t <= 0) this.msg = null; }
         if (this.player.finished) {
           this.endTimer += dt;
@@ -496,6 +505,7 @@
       if (car.isPlayer) {
         RG.audio.splash();
         this.msg = { text: 'Plask!', t: 1.4 };
+        this.say(RG.SAY.splash);
       }
     }
 
@@ -513,6 +523,7 @@
         if (car.isPlayer && !car.finished && car.lap > 1 && car.lap <= this.laps) {
           RG.audio.lap();
           this.msg = { text: car.lap === this.laps ? 'Siste runde!' : 'Runde ' + car.lap, t: 2 };
+          this.say(car.lap === this.laps ? RG.SAY.lastLap : RG.SAY.lap(car.lap));
         }
       }
       if (!car.finished && car.lap > this.laps) {
@@ -523,6 +534,7 @@
           const place = this.finishOrder.length;
           RG.audio.fanfare(place <= 3);
           this.msg = { text: 'MÅL!', t: 3.5, big: true };
+          this.say(RG.SAY.finish);
           this.hint = null;
           this.confetti();
         }
@@ -546,7 +558,19 @@
       const s = this.T.s[p.idx];
       const dot = p.vx * s.tx + p.vy * s.ty;
       const face = Math.cos(p.angle) * s.tx + Math.sin(p.angle) * s.ty;
+      const was = this.wrongT;
       if (dot < -40 && face < -0.3) this.wrongT += dt; else this.wrongT = Math.max(0, this.wrongT - dt * 2);
+      if (was <= 0.7 && this.wrongT > 0.7) this.say(RG.SAY.wrongWay, 8); // "Feil vei! Snu!" appears on screen
+    }
+
+    // Says something out loud, but only in the race being played (not the demo behind the menus or
+    // races the tests simulate). again: seconds before the same sentence may be said again.
+    say(text, again) {
+      if (this.demo || !text || !RG.Voice || !RG.game || RG.game.race !== this) return;
+      const saidAt = this.saidAt || (this.saidAt = {});
+      if (again && saidAt[text] != null && this.time - saidAt[text] < again) return;
+      saidAt[text] = this.time;
+      RG.Voice.say(text);
     }
 
     tutorial(dt) {

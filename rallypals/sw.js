@@ -9,6 +9,7 @@ const FILES = [
   './barnelas.js',
   './manifest.webmanifest',
   './css/style.css',
+  './voice.js',
   './js/util.js',
   './js/data.js',
   './js/art.js',
