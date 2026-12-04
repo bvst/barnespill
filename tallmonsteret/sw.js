@@ -1,10 +1,11 @@
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
 // Sletter bare sine egne gamle cacher (prefiks "tallmonsteret-"), så de andre spillene beholder sine.
 // Øk versjonen i CACHE når filer endres.
-const CACHE = 'tallmonsteret-v2';
+const CACHE = 'tallmonsteret-v3';
 const FILES = [
   './',
   './index.html',
+  './barnelas.js',
   './style.css',
   './voice.js',
   './voice/hei_jeg_er_tallmonsteret_trykk_pa_en_lek.mp3',

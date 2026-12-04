@@ -18,6 +18,7 @@ Et rolig stellespill for barn fra omtrent 3–6 år. Det har ingen tid og ingen 
 
 - **Kile:** trykk på dyret, så fniser det.
 - **Stjerner:** når et dyr har fått alt det trenger, danser det, og man får en stjerne ⭐. Stjernene låser opp ny pynt.
+- **Hva mangler?** Knappene som er helt ferdige blir grønne med en hake ✅. De andre har en gul, oransje eller rød ring, og en grå bit viser hvor mye som mangler. Øverst fylles en stjerne en fjerdedel for hvert behov som er ferdig, og når den er full, får man stjernen. Den samme stjernen vises på kortene i dyreparken. Dyret ønsker seg det som mangler helt til stjernen er tjent, og et behov som er fylt helt opp holder seg fullt i fem minutter.
 - Etter noen minutter (også mens spillet er lukket) blir dyrene sultne, skitne, lekne og trøtte igjen. Alt lagres på enheten.
 
 ## Lyd og tale

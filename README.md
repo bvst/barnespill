@@ -20,6 +20,16 @@ Hvert spill ligger i sin egen mappe og er en selvstendig webapp (PWA) med egen s
 
 `index.html` i rota er en forside med lenker til alle spillene.
 
+## Barnelås: så barna ikke faller ut av spillet
+Alle spillene laster `barnelas.js` (originalen er `tools/barnelas.js`, kopieres ut med `node tools/sync-barnelas.js`):
+- **«Alle spill» må holdes inne** i under ett sekund (en grønn ring fylles). Et vanlig trykk gjør ingenting.
+- **Knapper virker selv om fingeren sklir litt.** Før trodde nettleseren da at barnet ville rulle, og trykket ble borte.
+- **Liggende skjerm** og **tilbake-knappen gjør ingenting** på Android. På iPhone/iPad kan en nettside verken låse skjermen eller stoppe sveipet hjem: bruk *Guidet tilgang* (under) eller appen.
+
+### Lås telefonen/nettbrettet til ett spill
+- **iPhone/iPad – Guidet tilgang:** Innstillinger → Tilgjengelighet → Guidet tilgang → slå på og velg en kode. Åpne Barnespill, og trykk tre ganger på sideknappen (eller Hjem-knappen) → *Valg* → slå av **Bevegelse** (da snur ikke skjermen seg) → *Start*. Nå kommer ikke barnet ut av appen, og skjermen står fast. Trykk tre ganger igjen og skriv koden for å avslutte.
+- **Android – Fest app:** Innstillinger → Sikkerhet → Fest app (navnet varierer litt) → slå på. Åpne Barnespill, gå til oversikten over åpne apper, trykk på app-ikonet øverst og velg *Fest*. Slå av *Autorotering*: Barnespill ber selv om liggende skjerm.
+
 ## App med «spill sammen» over Bluetooth
 Mappen [`app/`](app/) pakker spillene som en app for iOS (TestFlight) og Android, slik at to enheter kan spille sammen over Bluetooth uten internett. Se [`app/README.md`](app/README.md).
 

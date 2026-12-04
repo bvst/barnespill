@@ -56,6 +56,12 @@ og åpne den. Android spør om å tillate installasjon fra den appen du åpnet f
 
 Prøv begge veier (iPad som vert og Pixel som vert) og test i flymodus.
 
+## Barnelås i appen
+- Skjermen står alltid liggende (iOS: `Info.plist` og `BarnespillViewController` i `SceneDelegate.swift`; Android: `screenOrientation` i `AndroidManifest.xml`).
+- iOS: sveip opp fra bunnen eller ned fra toppen må gjøres to ganger før man kommer ut.
+- Android: status- og navigasjonslinja er skjult (et sveip viser dem bare en kort stund), og tilbake gjør ingenting (`MainActivity.java`).
+- For full lås: bruk *Guidet tilgang* (iOS) eller *Fest app* (Android), se `../README.md`.
+
 ## Slik virker koblingen
 
 - Verten er en BLE-«periferienhet» med én tjeneste (`6E1D0001-…`). Den andre enheten leter etter

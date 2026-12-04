@@ -42,7 +42,12 @@ function decay(sec, skipId) {
     if (a.id === skipId) continue;
     const st = S.animals[a.id];
     if (now < st.hold) continue;
-    for (const n of DP.NEEDS) st.needs[n.id] = Math.max(0, st.needs[n.id] - sec / (n.min * 60));
+    for (const n of DP.NEEDS) {
+      // et behov som nettopp er fylt helt opp, holder seg fullt en stund, så haken ikke forsvinner
+      // med en gang barnet går til et annet dyr
+      if (st.fullUntil && now < st.fullUntil[n.id]) continue;
+      st.needs[n.id] = Math.max(0, st.needs[n.id] - sec / (n.min * 60));
+    }
     if (st.celebrated && NEED_IDS.some((n) => st.needs[n] < 0.9)) st.celebrated = false;
   }
 }
@@ -51,10 +56,15 @@ A.setMuted(!S.sound);
 
 function wishOf(id) {
   const st = S.animals[id];
-  let best = null, v = 0.85;
+  // Før stjernen er tjent ønsker dyret seg alt som ikke er helt fullt, så barnet ser hva som mangler.
+  let best = null, v = st.celebrated ? 0.85 : 0.99;
   for (const n of NEED_IDS) if (st.needs[n] < v) { v = st.needs[n]; best = n; }
   return best;
 }
+// Et behov er ferdig når det er fullt (eller nesten, rett etter at stjernen er gitt).
+function needDone(id, n) { const st = S.animals[id]; return st.needs[n] >= 0.99 || (st.celebrated && st.needs[n] >= 0.9); }
+// Hvor nær stjernen dyret er: 0–1 i fjerdedeler (ett behov = én fjerdedel).
+function starProgress(id) { return S.animals[id].celebrated ? 1 : NEED_IDS.filter((n) => needDone(id, n)).length / NEED_IDS.length; }
 function allHappy(id) { const st = S.animals[id]; return NEED_IDS.every((n) => st.needs[n] >= 0.99); }
 function itemUnlocked(it) { return S.stars >= it.stars; }
 
@@ -148,11 +158,16 @@ function roundButton(x, y, r, ch, opt) {
   c.save();
   c.fillStyle = 'rgba(0,0,0,.15)'; ell(c, x, y + r * 0.1, r, r); c.fill();
   c.fillStyle = opt.bg || 'rgba(255,255,255,.92)'; ell(c, x, y, r, r); c.fill();
-  if (opt.ring != null) {
-    c.lineWidth = r * 0.16; c.strokeStyle = 'rgba(0,0,0,.08)'; c.beginPath(); c.arc(x, y, r * 0.9, 0, TAU); c.stroke();
+  if (opt.done) {
+    // ferdig: grønn knapp med full grønn ring
+    c.fillStyle = '#C9F2C2'; ell(c, x, y, r, r); c.fill();
+    c.lineWidth = r * 0.18; c.strokeStyle = '#22A045'; c.beginPath(); c.arc(x, y, r * 0.9, 0, TAU); c.stroke();
+  } else if (opt.ring != null) {
+    // ikke ferdig: tydelig grå bit for det som mangler, og aldri grønn før den er helt full
+    c.lineWidth = r * 0.18; c.strokeStyle = 'rgba(60,40,80,.18)'; c.beginPath(); c.arc(x, y, r * 0.9, 0, TAU); c.stroke();
     const v = opt.ring;
-    c.strokeStyle = v > 0.66 ? '#3FBF5F' : v > 0.33 ? '#FFB020' : '#FF6B5B';
-    c.beginPath(); c.arc(x, y, r * 0.9, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.03, v)); c.stroke();
+    c.strokeStyle = v > 0.66 ? '#FFC21A' : v > 0.33 ? '#FF9A2E' : '#FF5B4B';
+    c.beginPath(); c.arc(x, y, r * 0.9, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.03, Math.min(0.94, v))); c.stroke();
   }
   if (opt.active) { c.lineWidth = r * 0.12; c.strokeStyle = '#FF8A3D'; c.beginPath(); c.arc(x, y, r * 1.06, 0, TAU); c.stroke(); }
   c.globalAlpha = opt.dim ? 0.35 : 1;
@@ -162,6 +177,50 @@ function roundButton(x, y, r, ch, opt) {
     c.fillStyle = '#FF4D6D'; ell(c, x + r * 0.72, y - r * 0.72, r * 0.3, r * 0.3); c.fill();
     text('!', x + r * 0.72, y - r * 0.7, r * 0.4, '#fff');
   }
+  if (opt.done) checkBadge(x + r * 0.72, y - r * 0.72, r * 0.36);
+}
+// Grønt merke med hake: «dette er ferdig»
+function checkBadge(x, y, r) {
+  c.save();
+  c.fillStyle = '#fff'; ell(c, x, y, r * 1.18, r * 1.18); c.fill();
+  c.fillStyle = '#22A045'; ell(c, x, y, r, r); c.fill();
+  c.strokeStyle = '#fff'; c.lineWidth = r * 0.34; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(x - r * 0.48, y + r * 0.02); c.lineTo(x - r * 0.12, y + r * 0.38); c.lineTo(x + r * 0.5, y - r * 0.36); c.stroke();
+  c.restore();
+}
+// Stjerne som fylles nedenfra, en fjerdedel for hvert behov som er ferdig.
+// Når den er helt full, får man stjernen. Fjerdedelene har like mye areal (ikke lik høyde),
+// ellers ville den siste fjerdedelen bare vært den lille spissen øverst.
+const STAR_LEVELS = (() => {
+  // høyden (fra bunnen, r = 1) der arealet under er k av hele stjernen
+  const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 0.45 : 1; pts.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
+  const width = (y) => { const xs = []; for (let i = 0; i < 10; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % 10]; if ((y1 <= y) !== (y2 <= y)) xs.push(x1 + (y - y1) / (y2 - y1) * (x2 - x1)); } xs.sort((a, b) => a - b); let w = 0; for (let i = 0; i + 1 < xs.length; i += 2) w += xs[i + 1] - xs[i]; return w; };
+  const N = 400, y0 = -1, y1 = Math.sin(0.3 * Math.PI), cum = [0];
+  for (let i = 1; i <= N; i++) cum.push(cum[i - 1] + width(y1 - (i - 0.5) / N * (y1 - y0)));
+  return (k) => { const want = k * cum[N]; let i = 0; while (i < N && cum[i] < want) i++; return y1 - i / N * (y1 - y0); };
+})();
+function progressStar(x, y, r, k, t) {
+  c.save();
+  const full = k >= 1;
+  const sc = full ? 1 + Math.sin(t * 6) * 0.06 : 1;
+  c.translate(x, y); c.scale(sc, sc);
+  c.fillStyle = 'rgba(0,0,0,.14)'; starPath(0, r * 0.08, r); c.fill();
+  c.fillStyle = '#ECE6F2'; starPath(0, 0, r); c.fill();
+  if (k > 0) {
+    c.save(); starPath(0, 0, r); c.clip();
+    const top = STAR_LEVELS(Math.min(1, k)) * r;
+    c.fillStyle = '#FFC800'; c.fillRect(-r * 1.2, top, r * 2.4, r * 2);
+    c.restore();
+  }
+  // streker mellom fjerdedelene, så man ser hvor mange som mangler
+  if (!full) {
+    c.save(); starPath(0, 0, r); c.clip();
+    c.strokeStyle = '#fff'; c.lineWidth = Math.max(2, r * 0.07);
+    for (let i = 1; i < 4; i++) { const yy = STAR_LEVELS(i / 4) * r; c.beginPath(); c.moveTo(-r * 1.2, yy); c.lineTo(r * 1.2, yy); c.stroke(); }
+    c.restore();
+  }
+  c.strokeStyle = '#E89B00'; c.lineWidth = Math.max(2.5, r * 0.1); c.lineJoin = 'round'; starPath(0, 0, r); c.stroke();
+  c.restore();
 }
 function starPill(x, y, h) {
   const w = h * 2.2;
@@ -274,6 +333,8 @@ function drawPark(t) {
     else if (happy && Math.random() < 0.04) addPart({ type: 'heart', x: ax + rnd(-40, 40), y: gy - h * 0.6, vy: -50, life: 1.6, size: 14 });
     c.fillStyle = 'rgba(255,255,255,.85)'; roundRect(x + 10, y + 10, Math.min(w * 0.5, 150), Math.min(34, h * 0.13), 14); c.fill();
     text(a.name, x + 10 + Math.min(w * 0.5, 150) / 2, y + 10 + Math.min(34, h * 0.13) / 2 + 1, Math.min(22, h * 0.08), '#2b2140');
+    const pr = Math.min(34, h * 0.13) * 0.85;
+    progressStar(x + 10 + pr * 1.05, y + 10 + Math.min(34, h * 0.13) + pr * 1.35, pr, starProgress(a.id), t);
     hits.push({ rect: [x, y, w, h], fn: () => { A.sfx.pop(); startCare(a.id); } });
   }
 }
@@ -315,6 +376,7 @@ function act(type, dur, extra) { care.action = Object.assign({ type, t: 0, dur }
 function setNeed(n, v) {
   const st = S.animals[care.id];
   st.needs[n] = clamp(v, 0, 1);
+  if (st.needs[n] >= 0.99) { st.fullUntil = st.fullUntil || {}; st.fullUntil[n] = Date.now() + 5 * 60 * 1000; }
   dirtySave = true;
   if (!st.celebrated && allHappy(care.id)) {
     st.celebrated = true; st.hold = Date.now() + 2 * 60 * 1000;
@@ -685,6 +747,8 @@ function drawCare(dt) {
   roundButton(safe.left + 16 + hr, safe.top + 14 + hr, hr, '🏠', { k: 0.95 });
   hit(safe.left + 16 + hr, safe.top + 14 + hr, hr * 1.4, () => { A.sfx.click(); A.stopVoice(); goPark(); });
   starPos = starPill(W - safe.right - 16, safe.top + 14 + hr, hr * 1.6);
+  // hvor nær stjernen dette dyret er
+  if (!care.night) progressStar(W / 2, safe.top + 14 + hr * 1.1, hr * 1.45, starProgress(care.id), care.t);
 
   // verktøylinje
   const tb = L.tb;
@@ -698,8 +762,9 @@ function drawCare(dt) {
     const isWish = wish === m.id && care.mode !== m.id;
     const y = ty - (isWish ? Math.abs(Math.sin(care.t * 4)) * r * 0.18 : 0);
     const ring = m.id === 'pynt' ? null : st.needs[m.id];
+    const done = m.id !== 'pynt' && needDone(care.id, m.id);
     const badge = m.id === 'pynt' && DP.ITEMS.some((it) => it.stars > S.seenStars && it.stars <= S.stars);
-    roundButton(x, y, r, m.icon, { ring, active: care.mode === m.id, badge, k: 0.95 });
+    roundButton(x, y, r, m.icon, { ring, done, active: care.mode === m.id, badge, k: 0.95 });
     hit(x, y, Math.max(r * 1.15, gap / 2), () => setMode(m.id));
   });
 }
