@@ -22,7 +22,7 @@ Et løpespill for barn. Du velger en bane, løper rett frem gjennom fire etapper
 
 - Dyrene løper opp og ned bakker. De får fart nedover og mister litt fart oppover.
 - **Ekstra fart:** regnbuepiler på bakken og ⭐ i lufta.
-- Løper du på en hindring, mister du fart. Du kan ikke tape, så spillet passer for små barn.
+- **Hindringer** (steiner, busker, stokker og snøfonner) lyser rødt og har en rød varseltrekant ⚠️ over seg. Løper du på en, sier det «Au!», dyret blir svimmelt med stjerner rundt hodet, det kommer en skilpadde 🐢 (nå går det sakte), og kanten av skjermen blinker rødt. Du mister fart, men du kan ikke tape, så spillet passer for små barn.
 - **Tid:** du ser tiden for hvert dyr og totaltiden mens du spiller. På slutten får du en tabell med tid og stjerner per dyr. Rekorden lagres på enheten, én for hver bane.
 
 ## Kontroller

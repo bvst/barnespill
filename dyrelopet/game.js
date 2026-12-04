@@ -527,7 +527,7 @@ function sizeCanvas(cv) {
 // ---------- Spilltilstand ----------
 const game = {
   state: 'menu', prevState: null, leg: 0, track: TRACKS[0], legs: trackLegs(TRACKS[0]), results: [], level: null, p: null,
-  t: 0, countdown: 0, finishTimer: 0, legTime: 0, camX: 0, camY: 0, shake: 0,
+  t: 0, countdown: 0, finishTimer: 0, legTime: 0, camX: 0, camY: 0, shake: 0, hurt: 0,
   particles: [], floats: [], hintTimer: 0, seed: 1
 };
 
@@ -842,6 +842,7 @@ function update(dt) {
     if (f.life <= 0) game.floats.splice(i, 1);
   }
   if (game.shake > 0) game.shake -= dt;
+  if (game.hurt > 0) game.hurt = Math.max(0, game.hurt - dt);
 
   // kamera
   if (game.p) {
@@ -929,12 +930,15 @@ function updatePlayer(dt, p, A, L) {
         game.shake = 0.2;
         addFloat(o.x, o.top - 30, A.power === 'smash' ? 'KNUS!' : A.power === 'slide' ? 'Svisj!' : 'Vroom!', '#e8590c', 30);
       } else if (p.y > o.top + 6 && p.invuln <= 0) {
-        o.hit = true;
-        p.vx *= 0.35; p.invuln = 1.2; p.stumble = 0.5; p.boost = 0;
-        game.shake = 0.3;
+        o.hit = true; o.hitT = 0.6;
+        p.vx *= 0.35; p.invuln = 1.2; p.stumble = 0.7; p.boost = 0;
+        game.shake = 0.3; game.hurt = 0.7;
+        const snowHit = o.type === 'snofonn' || o.type === 'snostein';
+        chips(o.x, o.top + o.h / 2, snowHit ? '#ffffff' : o.type === 'stokk' ? '#8B5A2B' : o.type === 'busk' ? '#7C8C3A' : '#8E949C', 6);
         Snd.sfx.hit();
         if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) { /* */ }
-        addFloat(p.x + 20, p.y - 100, 'Oi!', '#e03131', 30);
+        addFloat(p.x + 20, p.y - 110, 'Au!', '#e03131', 44);
+        addFloat(p.x + 20, p.y - 170, '🐢', '#e03131', 50);   // skilpadde = nå går det sakte
       }
     }
   }
@@ -1155,7 +1159,16 @@ function drawObstacle(o, L) {
   const gy = L.ground(o.x);
   ctx.save(); ctx.translate(o.x, gy + 4);
   const w = o.w, h = o.h;
-  if (o.hit) ctx.globalAlpha = 0.75;
+  const ahead = !o.hit && o.x > game.p.x;
+  if (o.hit) {
+    ctx.globalAlpha = 0.6;
+    if (o.hitT > 0) { o.hitT -= 1 / 60; ctx.rotate(Math.sin(o.hitT * 40) * 0.12 * o.hitT); }
+  } else {
+    // rødt, pulserende lys rundt hindringen, så den skiller seg ut fra bakken
+    ctx.shadowColor = 'rgba(230,30,30,' + (0.75 + Math.sin(game.t * 8) * 0.25) + ')';
+    ctx.shadowBlur = 16;
+  }
+  if (ahead) warnSign(0, -h - 46 + Math.sin(game.t * 6 + o.seed * 6) * 5);
   switch (o.type) {
     case 'stein':
     case 'snostein':
@@ -1187,6 +1200,21 @@ function drawObstacle(o, L) {
       ctx.fillStyle = '#A9C7EC'; ell(ctx, -w * 0.15, -h * 0.75, 3, 3); ctx.fill();
       break;
   }
+  ctx.restore();
+}
+
+// Rød varseltrekant med «!» over hindringer som ligger foran dyret
+function warnSign(x, y) {
+  ctx.save();
+  ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  ctx.translate(x, y);
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(25, 18); ctx.lineTo(-25, 18); ctx.closePath();
+  ctx.lineJoin = 'round'; ctx.lineWidth = 10; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.fill();
+  ctx.lineWidth = 6; ctx.strokeStyle = '#e03131'; ctx.stroke();
+  ctx.fillStyle = '#e03131';
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-3.5, -12, 7, 18, 3.5) : ctx.rect(-3.5, -12, 7, 18); ctx.fill();
+  ell(ctx, 0, 11, 4, 4); ctx.fill();
   ctx.restore();
 }
 
@@ -1278,6 +1306,23 @@ function drawPlayer(p, A) {
   const sneaking = A.power === 'sneak' && p.active > 0;
   if (sneaking && Math.random() < 0.5) game.particles.push({ x: p.x - 30 + Math.random() * 60, y: p.y - Math.random() * 60, vx: -60, vy: -30, life: 0.5, max: 0.5, r: 2 + Math.random() * 2, col: '#E5DBFF', g: 0, type: 'star' });
   draw(0, sneaking ? 0.4 : blink ? 0.45 : 1);
+  // svimmel etter å ha truffet en hindring: stjerner som går rundt hodet
+  if (p.invuln > 0) {
+    const hy = p.y - A.hitH * A.size - 18, k = Math.min(1, p.invuln / 0.4);
+    ctx.save(); ctx.globalAlpha = k;
+    for (let i = 0; i < 3; i++) {
+      const a = game.t * 7 + i * TAU / 3;
+      const sx = p.x + Math.cos(a) * 40, sy = hy + Math.sin(a) * 11;
+      ctx.fillStyle = '#ffd43b'; ctx.strokeStyle = '#e8590c'; ctx.lineWidth = 2;
+      starShape(sx, sy, 13); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+function starShape(x, y, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  ctx.closePath();
 }
 
 function drawParticles() {
@@ -1330,6 +1375,13 @@ function render() {
   drawParticles();
   for (const f of game.floats) drawText(f.text, f.x, f.y, f.size, f.color, clamp(f.life / f.max * 2, 0, 1));
   ctx.restore();
+  // rød kant rundt skjermen rett etter at dyret traff en hindring
+  if (game.hurt > 0) {
+    const a = Math.min(1, game.hurt / 0.7) * 0.8;
+    const g = ctx.createRadialGradient(viewW / 2, viewH / 2, Math.min(viewW, viewH) * 0.25, viewW / 2, viewH / 2, Math.max(viewW, viewH) * 0.7);
+    g.addColorStop(0, 'rgba(224,49,49,0)'); g.addColorStop(1, 'rgba(224,49,49,' + a + ')');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, viewW, viewH);
+  }
   // nedtelling
   if (game.state === 'countdown') {
     const n = Math.ceil(game.countdown);
