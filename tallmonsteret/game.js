@@ -439,17 +439,39 @@ async function countAlong(items, gen, intro) {
     await Promise.all([Speech.say(numText(i + 1)), wait(650)]);
   }
 }
+// Trykk på ting i en boks: virker med en gang fingeren treffer (ikke først når den slippes),
+// og et trykk ved siden av (i mellomrommet mellom tingene) går til den nærmeste tingen.
+// fn(it) får bare ting der ok(it) er sann. Et klikk (tastatur, tester) virker også.
+function tapItems(items, ok, fn) {
+  const box = items[0] && items[0].parentElement;
+  if (!box) return;
+  const near = (x, y) => {
+    let best = null, bd = Infinity;
+    for (const it of items) {
+      if (!ok(it)) continue;
+      const r = it.getBoundingClientRect();
+      const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+      if (d < bd && d < Math.max(r.width, r.height) * 0.95) { bd = d; best = it; }
+    }
+    return best;
+  };
+  box.addEventListener('pointerdown', (e) => {
+    if (e.isPrimary === false) return;
+    const it = near(e.clientX, e.clientY);
+    if (it) { e.preventDefault(); fn(it); }
+  });
+  items.forEach((it) => it.addEventListener('click', () => { if (ok(it)) fn(it); }));
+}
 // Barnet kan trykke på tingene for å telle selv: hver ting får et tall.
 function tapToCount(items) {
   let k = 0;
-  items.forEach((it) => it.addEventListener('pointerdown', () => {
-    if (it.classList.contains('counted') || it.classList.contains('gone')) return;
+  tapItems(items, (it) => !it.classList.contains('counted') && !it.classList.contains('gone'), (it) => {
     k++;
     it.classList.add('counted');
     it.appendChild(el('span', 'badge', String(k)));
     Snd.tick(k - 1);
     Speech.say(numText(Math.min(k, 10)));
-  }));
+  });
 }
 function bindAnswers(onPick) {
   answers.querySelectorAll('.ans').forEach((b) => b.addEventListener('click', () => {
@@ -503,8 +525,8 @@ const MAKERS = {
     const q = feedQ(t, n);
     Speech.say(auto ? [q] : [q, T.feedDone], true);
     mon.addEventListener('click', () => Speech.repeat());
-    items.forEach((it) => it.addEventListener('click', () => {
-      if (G.lock || it.classList.contains('eaten')) return;
+    tapItems(items, (it) => !it.classList.contains('eaten'), (it) => {
+      if (G.lock) return;
       Snd.init();
       if (auto && eaten.length >= n) return;
       it.classList.add('eaten');
@@ -520,7 +542,7 @@ const MAKERS = {
         G.lock = true;
         setTimeout(() => { if (gen === G.gen) { mon.mood('happy', 1500); correct([T.yum], gen); } }, 700);
       }
-    }));
+    });
     if (!auto) {
       const done = el('button', 'ans done', '✔');
       done.setAttribute('aria-label', 'Ferdig');
