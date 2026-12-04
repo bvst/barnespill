@@ -45,6 +45,8 @@ home = home.replace(/\s*<!-- offline:start -->[\s\S]*?<!-- offline:end -->/g, ''
 const extra = fs.readFileSync(path.join(app, 'web/home-extra.html'), 'utf8');
 home = linkToIndex(home).replace(/(\s*<\/div>\s*<\/body>)/, `\n${extra.trim()}$1`);
 fs.writeFileSync(path.join(out, 'index.html'), home);
+// Barnelåsen til startsiden (spillene har sin egen kopi i mappen sin).
+fs.copyFileSync(path.join(repo, 'barnelas.js'), path.join(out, 'barnelas.js'));
 fs.rmSync(path.join(out, 'home-extra.html'));
 
 fs.copyFileSync(

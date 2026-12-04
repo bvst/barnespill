@@ -1,8 +1,9 @@
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
-const CACHE = 'tegneakvariet-v2';
+const CACHE = 'tegneakvariet-v3';
 const FILES = [
   './',
   './index.html',
+  './barnelas.js',
   './style.css',
   './game.js',
   './manifest.webmanifest',

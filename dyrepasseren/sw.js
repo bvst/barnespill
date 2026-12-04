@@ -1,10 +1,11 @@
 // Service worker: lagrer hele spillet (og eventuelle taleklipp i voice/) på enheten slik at det virker uten nett.
 // Øk versjonen i CACHE når du endrer filene, slik at enhetene henter den nye versjonen.
 // Flere spill deler samme nettside, så den sletter bare sine egne cacher (prefiks "dyrepasseren-").
-const CACHE = 'dyrepasseren-v4';
+const CACHE = 'dyrepasseren-v5';
 const FILES = [
   './',
   './index.html',
+  './barnelas.js',
   './style.css',
   './manifest.webmanifest',
   './js/data.js',

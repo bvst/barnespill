@@ -1,10 +1,11 @@
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
 // Sletter bare sine egne gamle cacher (prefiks "skriveleken-"), så de andre spillene beholder sine.
 // Øk versjonen i CACHE når filer endres.
-const CACHE = 'skriveleken-v2';
+const CACHE = 'skriveleken-v3';
 const FILES = [
   './',
   './index.html',
+  './barnelas.js',
   './style.css',
   './voice.js',
   './voice/hei_jeg_er_blyanten_trykk_paa_en_lek.mp3',
