@@ -63,6 +63,11 @@
         <b>▶ Kattebanen 🦁</b>
         <span id="best-katt" class="track-best"></span>
       </button>
+      <button id="track-egen" class="track egen">
+        <canvas id="parade-egen" class="parade"></canvas>
+        <b>🎨 Velg selv</b>
+        <span id="best-egen" class="track-best">Velg dyr og rekkefølge</span>
+      </button>
     </div>
     <div class="howto">
       <div>👆 <b>Trykk på skjermen</b> for å hoppe</div>
@@ -70,6 +75,19 @@
       <div>🌈 Løp over <b>regnbuepilene</b> for ekstra fart</div>
     </div>
     <p id="rotateHint" class="rotate">🔄 Snu skjermen på tvers for best plass</p>
+  </div>
+</div>
+
+<!-- Velg dyr og rekkefølge selv -->
+<div id="pick" class="overlay hidden">
+  <div class="card pick-card">
+    <h2>Velg dyr 🎨</h2>
+    <div id="pickSlots" class="slots"></div>
+    <div id="pickAnimals" class="animals"></div>
+    <div class="row">
+      <button id="pickBack" class="mid-btn">🏠 Meny</button>
+      <button id="pickGo" class="big-btn">Løp! ▶</button>
+    </div>
   </div>
 </div>
 
