@@ -506,7 +506,7 @@ const canvas = $('game'), ctx = canvas.getContext('2d');
 const ui = {
   hud: $('hud'), hudIcon: $('hudIcon'), hudName: $('hudName'), hudLeg: $('hudLeg'), hudTotal: $('hudTotal'), hudTask: $('hudTask'),
   progress: $('progress'), hint: $('hint'), ability: $('abilityBtn'), abilityIcon: $('abilityIcon'), abilityLabel: $('abilityLabel'),
-  menu: $('menu'), intro: $('intro'), pause: $('pause'), end: $('end')
+  menu: $('menu'), intro: $('intro'), pause: $('pause'), end: $('end'), pick: $('pick')
 };
 
 let W = 0, H = 0, DPR = 1, scale = 1, viewW = 0, viewH = 0;
@@ -650,6 +650,8 @@ function showMenu() {
     const b = getBest(T);
     $('best-' + T.id).textContent = b ? '🏆 ' + fmtTotal(b.total) : '4 dyr';
   }
+  const eb = pickIds.length && getBest(customTrack(pickIds));
+  $('best-egen').textContent = eb ? '🏆 ' + fmtTotal(eb.total) : 'Velg dyr og rekkefølge';
   game.leg = 0; prepareLeg();
   for (const cv of document.querySelectorAll('canvas.parade')) sizeCanvas(cv);
 }
@@ -669,7 +671,58 @@ function resumeGame() {
 }
 function updateMuteBtn() { $('muteBtn').textContent = Snd.muted ? '🔇 Lyd av' : '🔊 Lyd på'; }
 
-function hideAll() { for (const k of ['menu', 'intro', 'pause', 'end']) ui[k].classList.add('hidden'); showHud(false); }
+function hideAll() { for (const k of ['menu', 'intro', 'pause', 'end', 'pick']) ui[k].classList.add('hidden'); showHud(false); }
+
+// ---------- Velg selv: barnet velger dyr og rekkefølge (1–4 dyr, samme dyr kan velges flere ganger) ----------
+const PICK_MAX = 4;
+let pickIds = (store.get('egen', []) || []).filter(id => DEFS[id]).slice(0, PICK_MAX);
+function customTrack(ids) {
+  // rekorden lagres for hver rekkefølge for seg
+  return { id: 'egen-' + ids.join('-'), name: 'din bane', icon: '🎨', legs: ids.map(id => ({ id })) };
+}
+function showPick() {
+  game.state = 'pick';
+  hideAll(); ui.pick.classList.remove('hidden');
+  const grid = $('pickAnimals');
+  if (!grid.children.length) {
+    for (const A of ANIMALS) {
+      const b = document.createElement('button');
+      b.className = 'animal';
+      b.innerHTML = '<img src="' + THUMBS[A.id] + '" alt="">' + A.name;
+      b.addEventListener('pointerdown', e => { e.preventDefault(); pickAdd(A.id); });
+      b.addEventListener('click', e => { if (e.detail === 0) pickAdd(A.id); });  // tastatur
+      grid.appendChild(b);
+    }
+  }
+  renderSlots();
+}
+function pickAdd(id) {
+  Snd.init();
+  if (pickIds.length >= PICK_MAX) { Snd.sfx.hit(); return; }
+  pickIds.push(id); Snd.sfx.collect();
+  renderSlots();
+}
+function renderSlots() {
+  const row = $('pickSlots');
+  row.innerHTML = '';
+  for (let i = 0; i < PICK_MAX; i++) {
+    const id = pickIds[i];
+    const d = document.createElement('div');
+    d.className = 'slot' + (id ? ' full' : i === pickIds.length ? ' next' : '');
+    d.innerHTML = '<span class="num">' + (i + 1) + '</span>' + (id ? '<img src="' + THUMBS[id] + '" alt="' + DEFS[id].name + '">' : '');
+    // trykk på et dyr i rekka for å ta det bort
+    if (id) d.addEventListener('pointerdown', e => { e.preventDefault(); pickIds.splice(i, 1); Snd.sfx.jump(); renderSlots(); });
+    row.appendChild(d);
+  }
+  $('pickGo').disabled = !pickIds.length;
+  store.set('egen', pickIds);
+}
+function startCustom() {
+  if (!pickIds.length) return;
+  game.track = customTrack(pickIds);
+  game.legs = trackLegs(game.track);
+  startGame();
+}
 function showHud(on) {
   for (const el of [ui.hud, ui.progress, ui.ability]) el.classList.toggle('hidden', !on);
   if (!on) ui.hint.classList.add('hidden');
@@ -1418,7 +1471,10 @@ function frame(now) {
   last = now;
   update(dt);
   if (game.p) { render(); updateHud(); }
-  if (game.state === 'menu') for (const T of TRACKS) renderPreview($('parade-' + T.id), T.legs.map(l => l.id), true);
+  if (game.state === 'menu') {
+    for (const T of TRACKS) renderPreview($('parade-' + T.id), T.legs.map(l => l.id), true);
+    renderPreview($('parade-egen'), pickIds.length ? pickIds : ['kanin', 'love', 'pingvin'], !!pickIds.length);
+  }
   if (game.state === 'intro') renderPreview($('introAnimal'), [game.legs[game.leg].id], true);
   requestAnimationFrame(frame);
 }
@@ -1431,6 +1487,9 @@ canvas.addEventListener('pointerdown', onPress);
 ui.ability.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); useAbility(); });
 $('pauseBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); pauseGame(); });
 for (const T of TRACKS) $('track-' + T.id).addEventListener('click', () => startGame(T.id));
+$('track-egen').addEventListener('click', () => { Snd.init(); showPick(); });
+$('pickGo').addEventListener('click', startCustom);
+$('pickBack').addEventListener('click', showMenu);
 $('goBtn').addEventListener('click', beginLeg);
 $('resumeBtn').addEventListener('click', resumeGame);
 $('quitBtn').addEventListener('click', showMenu);

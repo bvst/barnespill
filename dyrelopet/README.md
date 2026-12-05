@@ -20,6 +20,9 @@ Et løpespill for barn. Du velger en bane, løper rett frem gjennom fire etapper
 | 3 – Savannen i solnedgang | Gepard | **Turbo** | Samle 25 lyn ⚡ |
 | 4 – Natt | Leopard | **Snik**: nesten usynlig, sniker seg gjennom hindringer | Samle 20 kjøttbein 🍖 |
 
+### 🎨 Velg selv
+Velg 1–4 dyr i den rekkefølgen du vil. Trykk på et dyr for å sette det i neste ledige plass, og trykk på et dyr i rekka for å ta det bort. Samme dyr kan velges flere ganger. Hvert dyr løper i sin egen verden. Valget huskes, og rekorden lagres for hver rekkefølge.
+
 - Dyrene løper opp og ned bakker. De får fart nedover og mister litt fart oppover.
 - **Ekstra fart:** regnbuepiler på bakken og ⭐ i lufta.
 - **Hindringer** (steiner, busker, stokker og snøfonner) lyser rødt og har en rød varseltrekant ⚠️ over seg. Løper du på en, sier det «Au!», dyret blir svimmelt med stjerner rundt hodet, det kommer en skilpadde 🐢 (nå går det sakte), og kanten av skjermen blinker rødt. Du mister fart, men du kan ikke tape, så spillet passer for små barn.
