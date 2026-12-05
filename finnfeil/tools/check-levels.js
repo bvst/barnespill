@@ -1,4 +1,4 @@
-// Sjekker alle 100 bildene: at hvert bilde alltid har fem feil som ikke overlapper, og at hver
+// Sjekker alle 100 bildene på alle vanskelighetsgradene: at hvert bilde alltid har fem feil som ikke overlapper, og at hver
 // mulige feil faktisk synes (pikslene endrer seg inne i ringen, og ingen andre steder).
 // Bruk: node finnfeil/tools/check-levels.js [mappe-for-oversiktsbilder]
 const { chromium } = require('playwright');
@@ -15,12 +15,14 @@ const serve = require('./serve');
     const out = [];
     const px = 1.5, W = 400, H = 300;
     const draw = (sc, ids) => { const c = document.createElement('canvas'); FFTEST.renderTo(c, sc, new Set(ids), px); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data; };
+    for (let diff = 0; diff < FF.DIFFS.length; diff++)
     for (let n = 1; n <= FF.TOTAL; n++) {
-      for (let rep = 0; rep < 6; rep++) {
-        const sc = FF.level(n);
+      for (let rep = 0; rep < (diff ? 3 : 6); rep++) {
+        const sc = FF.level(n, diff);
+        const tag = FF.DIFFS[diff].name + ' bilde ' + n;
         const cands = sc.items.filter((i) => i.hit);
-        for (let t = 0; t < 20; t++) if (FFTEST.pickDiffs(sc).length < 5) { out.push(`bilde ${n}: færre enn 5 feil`); break; }
-        if (rep > 1 && n <= 6) continue;
+        for (let t = 0; t < 20; t++) if (FFTEST.pickDiffs(sc).length < 5) { out.push(`${tag}: færre enn 5 feil`); break; }
+        if (rep > 1 && n <= 6 && !diff) continue;
         const a = draw(sc, []);
         cands.forEach((it) => {
           const b = draw(sc, [it.id]);
@@ -31,7 +33,8 @@ const serve = require('./serve');
             const p = i / 4, x = (p % (W * px)) / px, y = Math.floor(p / (W * px)) / px;
             if (Math.hypot(x - hx, y - hy) <= hr + 10) inside++; else outside++;
           }
-          if (inside < 60 * px * px || outside > 8) out.push(`bilde ${n} ${it.id} (${it.say}): inne=${inside} ute=${outside}`);
+          // På «Vanskelig» og «Supervanskelig» kan feilene være litt mindre, men de må fortsatt synes.
+          if (inside < (diff >= 2 ? 40 : 60) * px * px || outside > 8) out.push(`${tag} ${it.id} (${it.say}): inne=${inside} ute=${outside}`);
         });
       }
     }

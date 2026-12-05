@@ -1,5 +1,5 @@
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
-const CACHE = 'finnfeil-v3';
+const CACHE = 'finnfeil-v4';
 const FILES = [
   './',
   './index.html',
