@@ -17,6 +17,7 @@ Hvert spill ligger i sin egen mappe og er en selvstendig webapp (PWA) med egen s
 | 🚂 Togreisen | [`togreisen/`](togreisen/) | Togspill om selve reisen: vær lokfører gjennom Norge, på safari i Kenya, Tanzania, Uganda og Rwanda, eller jorda rundt, se dyr og landskap, tut i fløyta og stopp på stasjonene. Dyrene du ser havner i et dyrealbum. |
 | 👾 Tallmonsteret | [`tallmonsteret/`](tallmonsteret/) | Mattespill for 4–6 år: tell, mat monsteret med akkurat riktig antall, finn hvor det er flest, pluss og minus med ting man ser, og mønstre og tallrekker. Alt leses opp, og hvert spill tilpasser nivået til barnet. |
 | ✏️ Skriveleken | [`skriveleken/`](skriveleken/) | Lær å skrive for 4–6 år: følg streker og bokstaver med fingeren i riktig retning, store og små bokstaver A–Å, skriv ord og navnet ditt, og en fri tavle. Alt leses opp, og hjelpen blir mindre etter hvert. |
+| 🌍 Jorda og sola | [`jordogsola/`](jordogsola/) | Hvorfor blir det morgen, dag, kveld og natt, og hvorfor har vi sommer og vinter i Norge? Snurr jorda foran sola og se hvordan det ser ut hjemme, flytt jorda rundt sola gjennom året, og se midnattssol og mørketid i Nord-Norge. Alt leses opp. |
 
 `index.html` i rota er en forside med lenker til alle spillene.
 

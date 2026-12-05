@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Jorda og sola</title>
+<meta name="description" content="Et spill for barn om hvorfor det blir morgen, dag, kveld og natt, og hvorfor vi har sommer og vinter i Norge.">
+<meta name="theme-color" content="#14204a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jorda og sola">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+<script src="barnelas.js"></script>
+</head>
+<body>
+
+<!-- Meny -->
+<div id="menu" class="screen">
+  <div class="menu-top">
+    <a class="corner" href="../" aria-label="Alle spill">⬅︎</a>
+    <h1>Jorda og sola</h1>
+    <button id="soundBtn" class="corner" aria-label="Lyd">🔊</button>
+  </div>
+  <div class="menu-main">
+    <div class="menu-hero">
+      <canvas id="heroCanvas" aria-label="Sola og jorda"></canvas>
+      <div class="jar" aria-label="Stjerner"><span>⭐</span><b id="jarCount">0</b></div>
+    </div>
+    <div class="acts">
+      <button class="act" data-act="dag"><span class="ic">🌅🌙</span><span class="nm">Dag og natt</span><span class="sub">Snurr jorda</span></button>
+      <button class="act" data-act="aar"><span class="ic">❄️🌸☀️🍂</span><span class="nm">Årstidene</span><span class="sub">Jorda rundt sola</span></button>
+      <button class="act" data-act="lek"><span class="ic">⭐❓</span><span class="nm">Lek og svar</span><span class="stars"></span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Utforsk og lek -->
+<div id="play" class="screen hidden">
+  <div class="topbar">
+    <button id="homeBtn" class="corner" aria-label="Hjem">🏠</button>
+    <div id="title" class="title"></div>
+    <div id="progress" class="progress"></div>
+    <button id="repeatBtn" class="corner" aria-label="Hør igjen">👂</button>
+  </div>
+  <div id="stage" class="stage">
+    <canvas id="space"></canvas>
+    <div id="panel" class="panel">
+      <div id="phase" class="phase"></div>
+      <canvas id="win"></canvas>
+      <div id="hours" class="hours" aria-label="Lyse og mørke timer"></div>
+    </div>
+    <div id="question" class="question hidden"></div>
+    <div id="controls" class="controls">
+      <div id="seasons" class="chips">
+        <button class="chip" data-season="vinter">❄️ <span>Vinter</span></button>
+        <button class="chip" data-season="var">🌸 <span>Vår</span></button>
+        <button class="chip" data-season="sommer">☀️ <span>Sommer</span></button>
+        <button class="chip" data-season="host">🍂 <span>Høst</span></button>
+      </div>
+      <div id="places" class="chips">
+        <button class="chip" data-place="sor" data-short="Sør">🏠 <span>Sør-Norge</span></button>
+        <button class="chip" data-place="nord" data-short="Nord">🏠 <span>Nord-Norge</span></button>
+      </div>
+      <button id="playBtn" class="chip round" aria-label="Spill av">▶</button>
+    </div>
+    <div id="answers" class="answers hidden"></div>
+  </div>
+</div>
+
+<!-- Feiring -->
+<div id="party" class="overlay hidden">
+  <canvas id="confetti"></canvas>
+  <div class="party-card">
+    <div class="big-star">⭐</div>
+    <div id="partyStars" class="party-stars"></div>
+    <div class="row">
+      <button id="partyHome" class="pbtn" aria-label="Hjem">🏠</button>
+      <button id="moreBtn" class="pbtn go" aria-label="Mer">▶</button>
+    </div>
+  </div>
+</div>
+
+<script src="voice.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
