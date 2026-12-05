@@ -21,7 +21,7 @@ Med 🏠 **Sør-Norge** (Oslo) og 🏠 **Nord-Norge** (Tromsø) kan barnet se fo
 
 ## Tale
 Spillet bruker taleklipp i `voice/` når de er tatt i bruk (lista i `voice.js`), og ellers enhetens egen norske stemme (bare stemmer med `lang` nb/no/nn).
-Klippene lages med Piper sin norske stemme:
+Klippene er laget med Piper sin norske stemme, lyttet gjennom og tatt i bruk. Nye klipp lages slik:
 ```
 pip install piper-tts      # og ffmpeg
 node tools/phrases.js && node tools/make-voice-piper.js
