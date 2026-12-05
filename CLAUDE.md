@@ -4,6 +4,7 @@
 - **Tale må lages med en norsk stemme.** Bruk aldri en engelsk (eller annen) stemme som blir bedt om å snakke norsk: da blir uttalen dansk-aktig. Dette skjedde med de første ElevenLabs-klippene i Dyrepasseren, og de måtte fjernes.
   - ElevenLabs: velg en stemme fra stemmebiblioteket med språk `no` (for eksempel Mia Starset, `uNsWM1StCcpydKYOjKyu`), og sett `language_code: 'no'`. Se `dyrepasseren/tools/make-voice.js`.
   - Enhetens egen talesyntese: velg bare stemmer med `lang` som begynner på `nb`, `no` eller `nn`.
+  - Det samme gjelder andre språk: thailandske ord i «Hos Yai i Thailand» sies med en thailandsk stemme (Piper `th_TH-tsync2-medium`, eller enhetens stemme med `lang` som begynner på `th`), aldri med den norske.
   - Ingen her kan høre lyd. Nye taleklipp skal derfor sendes til eieren for gjennomlytting før de tas i bruk.
 - Hvert spill ligger i sin egen mappe med egen service worker. En service worker sletter bare cacher med sitt eget prefiks. Øk cache-versjonen når filer endres.
 - Uten nett: forsiden registrerer `<spill>/sw.js` for alle spillene som er lenket fra den, så alt lastes ned når forsiden åpnes én gang med nett. Spillets `sw.js` må derfor ligge rett i spillmappen og lagre **alle** filene spillet trenger (også lyd og taleklipp). Kjør `node rallypals/tools/site-test.js` etter at du har lagt til et spill.
