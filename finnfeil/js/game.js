@@ -64,8 +64,23 @@
   // ---------- meny ----------
   const TOTAL = FF.TOTAL;
   const curLevel = () => Math.min(TOTAL, Math.max(1, store.get('level', 1) | 0));
+  // vanskelighetsgrad: 0 = lett … 3 = supervanskelig (se FF.DIFFS i levels.js)
+  let diff = Math.max(0, Math.min(FF.DIFFS.length - 1, store.get('diff', 0) | 0));
+  function buildDiffs() {
+    const row = $('diffs');
+    row.innerHTML = '';
+    FF.DIFFS.forEach((X, i) => {
+      const b = document.createElement('button');
+      b.className = 'diff' + (i === diff ? ' on' : '');
+      b.innerHTML = '<span class="e">' + X.emoji + '</span><span>' + X.name + '</span>';
+      b.setAttribute('aria-pressed', i === diff);
+      b.onclick = () => { if (diff === i) return; diff = i; store.set('diff', diff); sfx.hint(); buildMenu(); };
+      row.appendChild(b);
+    });
+  }
   function buildMenu() {
-    const n = curLevel(), sc = FF.level(n);
+    buildDiffs();
+    const n = curLevel(), sc = FF.level(n, diff);
     renderTo($('preview'), sc, new Set(), 2);
     $('levelText').textContent = n === 1 ? 'Bilde 1 av ' + TOTAL : 'Du er på bilde ' + n + ' av ' + TOTAL;
     $('levelBar').style.width = ((n - 1) / TOTAL * 100) + '%';
@@ -90,14 +105,14 @@
   }
 
   function start(n) {
-    st.level = n; st.scene = FF.level(n);
+    st.level = n; st.scene = FF.level(n, diff);
     st.diffs = pickDiffs(st.scene);
     st.found = new Set(); st.marks = []; st.misses = []; st.hint = null; st.over = false;
     st.lastFind = performance.now();
     $('menu').classList.add('hidden'); $('win').classList.add('hidden'); $('game').classList.remove('hidden');
     $('toast').classList.add('hidden');
     document.body.style.background = st.scene.bg;
-    $('levelNo').textContent = n + '/' + TOTAL;
+    $('levelNo').textContent = FF.DIFFS[diff].emoji + ' ' + n + '/' + TOTAL;
     const f = $('found'); f.innerHTML = '';
     for (let k = 0; k < NUM; k++) { const s = document.createElement('span'); s.textContent = '⭐'; f.appendChild(s); }
     layout();
@@ -284,5 +299,5 @@
   }
 
   // for testing
-  window.FFTEST = { st, start, find, scenes: FF.SCENES, pickDiffs, drawScene, renderTo, store };
+  window.FFTEST = { st, start, setDiff: (i) => { diff = i; store.set('diff', i); buildMenu(); }, find, scenes: FF.SCENES, pickDiffs, drawScene, renderTo, store };
 })();

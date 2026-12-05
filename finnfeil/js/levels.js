@@ -115,21 +115,36 @@
     return ['red', 'blue', 'green', 'yellow', 'purple', 'orange', 'pink'].filter((k) => !bad.includes(k));
   }
 
-  // plasserer figurene (alltid likt for samme bildenummer)
-  function layout(n) {
+  // Vanskelighetsgrader. «Lett» er slik spillet alltid har vært: det blir gradvis vanskeligere
+  // fra bilde 1 til 100. De andre legger til flere og mindre figurer, og færre feil der noe
+  // bare er borte (de er lettest å se).
+  //   add: flere figurer, sc: figurstørrelse, dMin: minst så vanskelig som bilde (7 + dMin * 93),
+  //   miss: hvor ofte noe er borte, big: hvor mye større en figur blir
+  const DIFFS = [
+    { id: 'lett', name: 'Lett', emoji: '🐣', add: 0, sc: 1, dMin: 0, miss: 3, big: 1.35 },
+    { id: 'middels', name: 'Middels', emoji: '🦊', add: 3, sc: 0.92, dMin: 0.5, miss: 2, big: 1.3 },
+    { id: 'vanskelig', name: 'Vanskelig', emoji: '🦁', add: 6, sc: 0.82, dMin: 1, miss: 1.2, big: 1.27 },
+    { id: 'super', name: 'Supervanskelig', emoji: '🐉', add: 10, sc: 0.72, dMin: 1, miss: 0.6, big: 1.25 },
+  ];
+
+  // plasserer figurene (alltid likt for samme bildenummer og vanskelighetsgrad)
+  function layout(n, diff) {
     measure();
-    const theme = THEMES[ORDER[(n - 7) % ORDER.length]];
-    const r = D.rng(n * 7919 + 13);
-    const d = Math.min(1, (n - 7) / 93); // 0 = lett, 1 = vanskelig
-    const target = 8 + Math.round(d * 5) + 2; // + 2 plasser til ting som kommer til
+    const X = DIFFS[diff];
+    const theme = THEMES[ORDER[(((n - 7) % ORDER.length) + ORDER.length) % ORDER.length]];
+    const r = D.rng(n * 7919 + 13 + diff * 7151);
+    const d = Math.max(X.dMin, Math.min(1, Math.max(0, (n - 7) / 93))); // 0 = lett, 1 = vanskelig
+    const target = 8 + Math.round(d * 5) + 2 + X.add; // + 2 plasser til ting som kommer til
     const placed = [], count = {};
     const totalW = theme.zones.reduce((a, z) => a + z.w, 0);
-    for (let tries = 0; tries < 900 && placed.length < target; tries++) {
+    for (let tries = 0; tries < 900 + X.add * 150 && placed.length < target; tries++) {
       let pick = r() * totalW, zone = theme.zones[0];
       for (const z of theme.zones) { pick -= z.w; if (pick <= 0) { zone = z; break; } }
       const key = zone.objs[Math.floor(r() * zone.objs.length)], o = O[key];
       if ((count[key] || 0) >= (o.max || 2)) continue;
-      const s = (0.92 + r() * 0.28) * (1 - 0.1 * d) * (o.r > 50 ? 0.88 : 1), rr = o.r * s;
+      let s = (0.92 + r() * 0.28) * (1 - 0.1 * d) * (o.r > 50 ? 0.88 : 1) * (o.r > 40 ? Math.max(X.sc, 0.86) : X.sc); // store figurer (hus, sandslott) krympes mindre, ellers blir småtingene på dem for små
+      if (X.sc < 1) s = Math.max(s, 16 / o.r); // små figurer blir ikke så små at feilen nesten ikke synes
+      const rr = o.r * s;
       let y0, y1;
       if (zone.kind === 'sky') { y0 = zone.top + rr; y1 = zone.bottom - rr; }
       else if (zone.kind === 'fixed') { y0 = zone.y0; y1 = zone.y1; }
@@ -146,19 +161,19 @@
     }
     // de to siste plassene blir «ting som kommer til» i bilde 2
     const extras = placed.splice(placed.length - 2, 2).map((p) => Object.assign(p, { extra: true }));
-    return { theme, d, objs: placed.concat(extras), seed: n * 104729 + 7 };
+    return { theme, d, X, objs: placed.concat(extras), seed: n * 104729 + 7 };
   }
 
   // bygger et bilde med en tilfeldig forandring per figur
-  function build(n) {
-    const L = layout(n), rnd = Math.random;
+  function build(n, diff) {
+    const L = layout(n, diff), rnd = Math.random;
     const items = [{ draw(g) { L.theme.bg(g, D.rng(L.seed)); } }];
     const objs = L.objs.slice().sort((a, b) => a.zone - b.zone || (a.y + a.rr * 0.6) - (b.y + b.rr * 0.6));
     objs.forEach((p, i) => {
       const o = p.o, def = cap(o.name), col = p.col ? FF.COLORS[p.col].c : null;
       const paint = (g, opt) => {
         g.save(); g.translate(p.x, p.y);
-        const sc = p.s * (opt.big ? 1.35 : 1);
+        const sc = p.s * (opt.big ? L.X.big : 1);
         g.scale((p.flip !== !!opt.flip ? -1 : 1) * sc, sc);
         g.translate(-o.cx, -o.cy); g.scale(o.k || 1, o.k || 1);
         o.draw(g, opt.col || col, !!opt.detail);
@@ -170,7 +185,7 @@
         item.draw = (g, alt) => { if (alt) paint(g, {}); };
         items.push(item); return;
       }
-      const kinds = [['missing', 3]];
+      const kinds = [['missing', L.X.miss]];
       if (o.cols) kinds.push(['color', 3]);
       if (o.detail) kinds.push(['detail', 4]);
       if (L.d > 0.15 && p.rr < 38) kinds.push(['big', 2]);
@@ -180,7 +195,7 @@
       const alt = {};
       if (kind === 'missing') item.say = def + ' er borte!';
       if (kind === 'detail') { alt.detail = true; item.say = o.detail; }
-      if (kind === 'big') { alt.big = true; item.say = def + ' er større!'; item.hit[2] = Math.max(16, p.rr * 1.35); }
+      if (kind === 'big') { alt.big = true; item.say = def + ' er større!'; item.hit[2] = Math.max(16, p.rr * L.X.big); }
       if (kind === 'flip') { alt.flip = true; item.say = def + ' har snudd seg!'; }
       if (kind === 'color') {
         const opts = colorDiff(p.col), ck = opts[Math.floor(rnd() * opts.length)];
@@ -189,13 +204,16 @@
       item.draw = (g, a) => { if (a && kind === 'missing') return; paint(g, a ? alt : {}); };
       items.push(item);
     });
-    return { id: 'gen' + n, name: L.theme.name, emoji: L.theme.emoji, bg: L.theme.page, items };
+    return { id: 'gen' + n + '-' + diff, name: L.theme.name, emoji: L.theme.emoji, bg: L.theme.page, items };
   }
 
   FF.TOTAL = TOTAL;
   FF.THEMES = THEMES;
-  FF.level = function (n) {
-    if (n <= FF.SCENES.length) return FF.SCENES[n - 1];
-    return build(n);
+  FF.DIFFS = DIFFS;
+  // diff: 0 = lett (standard) … 3 = supervanskelig. De håndtegnede bildene 1–6 brukes bare på «Lett».
+  FF.level = function (n, diff) {
+    diff = Math.max(0, Math.min(DIFFS.length - 1, diff | 0));
+    if (!diff && n <= FF.SCENES.length) return FF.SCENES[n - 1];
+    return build(n, diff);
   };
 })();
