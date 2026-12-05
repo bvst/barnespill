@@ -20,7 +20,9 @@ const key = (t) => t.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'o').repl
 const phrases = {};
 const add = (t) => { t = speechText(t); phrases[key(t)] = t; };
 add(SAY.menu);
-for (const T of TRACKS) trackLegs(T).forEach((A, i) => add(SAY.intro(A, i)));
+add(SAY.pick);
+// Med «Velg selv» kan alle dyrene løpe først eller senere, så hvert dyr får begge introene.
+for (const A of Object.values(DEFS)) { add(SAY.intro(A, 0)); add(SAY.intro(A, 1)); add(SAY.name(A)); }
 add(SAY.jump);
 for (const A of Object.values(DEFS)) add(SAY.ability(A));
 [SAY.task, SAY.swap, SAY.goal, SAY.end, SAY.record].forEach(add);

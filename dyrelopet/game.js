@@ -114,6 +114,9 @@ const speechText = t => t.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}
   .replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').replace(/\s+([.,!?])/g, '$1').trim();
 const SAY = {
   menu: 'Velg bane – og bytt dyr underveis!',
+  // «Velg selv»: barnet velger dyr og rekkefølge, og hører navnet på dyret det trykker på.
+  pick: 'Trykk på dyrene som skal løpe, i den rekkefølgen du vil!',
+  name: A => A.name + '.',
   jump: 'Trykk på skjermen for å hoppe!',
   ability: A => 'Trykk på den runde knappen for ' + A.ability + '!',
   // Kortet før hver etappe: hvem som løper, superkraften og oppgaven.
@@ -780,6 +783,7 @@ function customTrack(ids) {
 function showPick() {
   game.state = 'pick';
   hideAll(); ui.pick.classList.remove('hidden');
+  Voice.say(SAY.pick);
   const grid = $('pickAnimals');
   if (!grid.children.length) {
     for (const A of ANIMALS) {
@@ -797,6 +801,7 @@ function pickAdd(id) {
   Snd.init();
   if (pickIds.length >= PICK_MAX) { Snd.sfx.hit(); return; }
   pickIds.push(id); Snd.sfx.collect();
+  Voice.say(SAY.name(DEFS[id]));
   renderSlots();
 }
 function renderSlots() {
