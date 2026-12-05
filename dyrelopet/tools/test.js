@@ -66,8 +66,23 @@ fs.mkdirSync(out, { recursive: true });
     await page.screenshot({ path: `${out}/${track}-end.png` });
     await page.click('#menuBtn');
   }
+  // «Velg selv»: skjermen sier hva barnet skal gjøre, og navnet på dyret det trykker på. Pingvinen løper først.
+  await page.click('#track-egen');
+  await page.waitForTimeout(150);
+  await page.evaluate(() => { while (document.querySelector('#pickSlots .slot.full')) document.querySelector('#pickSlots .slot.full').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
+  await page.click('#pickAnimals .animal:nth-child(4)');
+  await page.click('#pickAnimals .animal:nth-child(2)');
+  await page.click('#pickGo');
+  await page.waitForTimeout(150);
+  await page.click('#goBtn');
+  await runLeg();
+  await page.waitForTimeout(150);
+  await page.click('#goBtn');
+  await runLeg();
+  await page.waitForTimeout(150);
+  await page.click('#menuBtn');
   const want = await page.evaluate(() => {
-    const D = DyreLop, S = D.SAY, w = [S.menu, S.jump, S.task, S.swap, S.goal, S.end, S.record];
+    const D = DyreLop, S = D.SAY, w = [S.menu, S.jump, S.task, S.swap, S.goal, S.end, S.record, S.pick, S.name(D.DEFS.pingvin), S.name(D.DEFS.kanin), S.intro(D.DEFS.pingvin, 0), S.intro(D.DEFS.kanin, 1)];
     for (const T of D.TRACKS) D.trackLegs(T).forEach((A, i) => { w.push(S.intro(A, i)); w.push(S.ability(A)); });
     return w.map(D.speechText);
   });
