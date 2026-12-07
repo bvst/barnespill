@@ -190,13 +190,14 @@ const Voice = {
 Voice.init();
 document.addEventListener('visibilitychange', () => { if (document.hidden) Voice.stop(); });
 // Navnene på dyrene i talen: «Tegn en fisk!» og «Plask! Nå bor fisken din i akvariet.» (leses også av tools/phrases.js)
-const KIND_WORDS = { fish: ['fisk', 'fisken din'], jelly: ['manet', 'maneten din'], crab: ['krabbe', 'krabben din'], star: ['sjøstjerne', 'sjøstjerna di'] };
+const KIND_WORDS = { fish: ['fisk', 'fisken din'], jelly: ['manet', 'maneten din'], crab: ['krabbe', 'krabben din'], star: ['sjøstjerne', 'sjøstjerna di'], free: ['', 'tegningen din'] };
 const SAY = {
   welcome: 'Hei! Trykk på fargestiften, og tegn et dyr!',
   empty: 'Tegn et dyr først!',
   eat: 'Nam, nam! Dyrene vokser når de spiser.',
   bye: 'Ha det! Nå svømmer den ut i havet.',
-  draw: (k) => `Tegn en ${KIND_WORDS[k][0]}!`,
+  // fri tegning (ingen hjelpestrek): barnet tegner hva det vil
+  draw: (k) => k === 'free' ? 'Tegn hva du vil!' : `Tegn en ${KIND_WORDS[k][0]}!`,
   release: (k) => `Plask! Nå bor ${KIND_WORDS[k][1]} i akvariet.`,
 };
 // Første trykk i akvariet gir en hilsen som forteller hva man kan gjøre (én gang, og bare hvis ingenting annet er sagt).
@@ -407,7 +408,7 @@ function resize() {
 }
 
 // ---------------------------------------------------------------- sjødyr
-const BASE_SIZE = { fish: 170, jelly: 150, crab: 135, star: 120 };
+const BASE_SIZE = { fish: 170, jelly: 150, crab: 135, star: 120, free: 190 };
 function makeCreature(kind, img, o) {
   o = o || {};
   const c = {
@@ -464,7 +465,7 @@ function sendAway(c) { c.leaving = 0.001; c.held = false; sfx.bye(); Voice.say(S
 
 function happy(c) {
   c.happy = 1; c.jump = 1;
-  if (c.kind === 'fish' || c.kind === 'star') c.spin = 1;
+  if (c.kind === 'fish' || c.kind === 'star' || c.kind === 'free') c.spin = 1;
   if (c.kind === 'jelly') { c.pulse = 1; c.vy -= 40 * F; }
   sfx.happy(c.voice);
   for (let i = 0; i < 3; i++) addPart('heart', c.x + rand(-c.w * 0.3, c.w * 0.3), c.y - c.h * 0.4, rand(-15, 15), rand(-50, -30), 1.6, rand(12, 20) * F);
@@ -520,7 +521,8 @@ function updateCreature(c, dt) {
 
   const slow = S.night ? 0.6 : 1, hp = holdPoint(), b = bounds(c);
 
-  if (c.kind === 'fish') {
+  if (c.kind === 'fish' || c.kind === 'free') {
+    // fri tegning svever rundt som en fisk
     let tx = c.tx, ty = c.ty, sp = (34 + 22 * c.speed) * F * slow;
     if (hp) { const a = c.id * 2.4 + T * 0.4; tx = hp.x + Math.cos(a) * 90 * F; ty = hp.y + Math.sin(a) * 60 * F; sp *= 1.5; }
     else {
@@ -609,6 +611,12 @@ function drawCreature(c) {
       const u = (i + 0.5) / N, dy = Math.sin(c.phase - u * 4) * amp * Math.pow(1 - u, 1.6);
       g.drawImage(img, i * srcW, 0, Math.min(srcW + 1, iw - i * srcW), ih, -w / 2 + i * sw, -h / 2 + dy, sw + 0.8, h);
     }
+  } else if (c.kind === 'free') {
+    // fri tegning: speilvendes ikke (den kan være hva som helst, også bokstaver), men vugger og svaier litt
+    g.translate(0, Math.sin(c.phase * 0.7) * 5 * F);
+    g.rotate(Math.sin(c.phase * 0.5) * 0.06 + clamp(c.vx / (300 * F), -0.12, 0.12) + spin);
+    if (S.night) drawGlow(c, w, h);
+    g.drawImage(img, -w / 2, -h / 2, w, h);
   } else if (c.kind === 'jelly') {
     const p = Math.sin(c.pulse * Math.PI);
     g.scale(1 + p * 0.1, 1 - p * 0.12);
@@ -1081,8 +1089,9 @@ const GUIDES = {
     }
   },
   star(x, w, h) { starPath(x, w * 0.5, h * 0.53, h * 0.42, h * 0.18); },
+  free() {},   // fri tegning: ingen prikker å følge
 };
-const EYES = { fish: [[0.74, 0.43]], jelly: [[0.43, 0.38], [0.57, 0.38]], crab: [[0.43, 0.42], [0.57, 0.42]], star: [[0.45, 0.48], [0.55, 0.48]] };
+const EYES = { fish: [[0.74, 0.43]], jelly: [[0.43, 0.38], [0.57, 0.38]], crab: [[0.43, 0.42], [0.57, 0.42]], star: [[0.45, 0.48], [0.55, 0.48]], free: [] };
 
 function drawGuide() {
   const w = guide.width, h = guide.height;
@@ -1101,14 +1110,31 @@ function buildKinds() {
     const b = document.createElement('button'); b.className = 'kind' + (k === D.kind ? ' on' : ''); b.dataset.kind = k;
     const cv = document.createElement('canvas'); cv.width = 152; cv.height = 108; b.appendChild(cv);
     const x = cv.getContext('2d');
-    x.fillStyle = { fish: '#ff9a2e', jelly: '#ff8fd0', crab: '#ff4d4d', star: '#ffd93b' }[k];
-    x.strokeStyle = '#26304a'; x.lineWidth = 5; x.lineJoin = x.lineCap = 'round';
-    GUIDES[k](x, 152, 108); x.fill(); x.stroke();
+    x.lineJoin = x.lineCap = 'round';
+    if (k === 'free') {
+      // fri tegning: en regnbue-krusedull
+      const cols = ['#ff4d4d', '#ff9a2e', '#ffd93b', '#4cd36b', '#2fa4e0', '#9b5cff'];
+      x.lineWidth = 9;
+      for (let i = 0; i < 5; i++) {
+        x.strokeStyle = cols[i]; x.beginPath();
+        const t0 = i / 5, t1 = (i + 1) / 5 + 0.01;
+        for (let t = t0; t <= t1; t += 0.01) {
+          const px = 20 + t * 112, py = 54 + Math.sin(t * 14) * 26 * Math.sin(t * Math.PI);
+          if (t === t0) x.moveTo(px, py); else x.lineTo(px, py);
+        }
+        x.stroke();
+      }
+      x.fillStyle = cols[5]; x.beginPath(); x.arc(134, 54, 7, 0, TAU); x.fill();
+    } else {
+      x.fillStyle = { fish: '#ff9a2e', jelly: '#ff8fd0', crab: '#ff4d4d', star: '#ffd93b' }[k];
+      x.strokeStyle = '#26304a'; x.lineWidth = 5;
+      GUIDES[k](x, 152, 108); x.fill(); x.stroke();
+    }
     x.fillStyle = '#26304a';
     for (const [ex, ey] of EYES[k]) { x.beginPath(); x.arc(152 * ex, 108 * ey, 5, 0, TAU); x.fill(); }
     onTap(b, () => {
       D.kind = k; box.querySelectorAll('.kind').forEach((el) => el.classList.toggle('on', el === b));
-      drawGuide(); sfx.color(Object.keys(GUIDES).indexOf(k) + 3); Voice.say(SAY.draw(k));
+      layoutPaper(); drawGuide(); sfx.color(Object.keys(GUIDES).indexOf(k) + 3); Voice.say(SAY.draw(k));
     });
     box.appendChild(b);
   }
@@ -1142,16 +1168,27 @@ document.querySelectorAll('#sizes .size').forEach((el) => onTap(el, () => {
 function layoutPaper() {
   const wrap = $('paperWrap'), aw = wrap.clientWidth, ah = wrap.clientHeight;
   if (!aw || !ah) return;
+  // Med dyr er arket 4:3, så hjelpestreken får riktig form. Fri tegning bruker all plassen som er ledig
+  // (på en mobil blir arket mye større da).
+  const free = D.kind === 'free';
+  drawEl.classList.toggle('free', free);
   let pw = aw, ph = aw * 0.75;
-  if (ph > ah) { ph = ah; pw = ah / 0.75; }
-  paper.style.width = Math.floor(pw) + 'px'; paper.style.height = Math.floor(ph) + 'px';
-  const cw = Math.min(1100, Math.round(pw * DPR)), ch = Math.round(cw * 0.75);
-  if (ink.width !== cw) {
+  if (free) ph = ah;
+  else if (ph > ah) { ph = ah; pw = ah / 0.75; }
+  pw = Math.floor(pw); ph = Math.floor(ph);
+  paper.style.width = pw + 'px'; paper.style.height = ph + 'px';
+  const k = Math.min(DPR, 1100 / Math.max(pw, ph));
+  const cw = Math.round(pw * k), ch = Math.round(ph * k);
+  if (ink.width !== cw || ink.height !== ch) {
     let old = null;
-    if (ink.width > 1 && D.undo.length) { old = document.createElement('canvas'); old.width = ink.width; old.height = ink.height; old.getContext('2d').drawImage(ink, 0, 0); }
+    if (ink.width > 1 && hasInk()) { old = document.createElement('canvas'); old.width = ink.width; old.height = ink.height; old.getContext('2d').drawImage(ink, 0, 0); }
     ink.width = guide.width = cw; ink.height = guide.height = ch;
-    if (old) ictx.drawImage(old, 0, 0, cw, ch);
-    D.undo = old ? [] : D.undo;
+    if (old) {
+      // behold tegningen uten å strekke den: skaler den så den får plass, og legg den midt på
+      const f = Math.min(cw / old.width, ch / old.height), dw = old.width * f, dh = old.height * f;
+      ictx.drawImage(old, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+    }
+    D.undo = [];
   }
   drawGuide();
 }
@@ -1290,7 +1327,7 @@ function floodFill(pt) {
 onTap($('btnUndo'), () => {
   const u = D.undo.pop();
   if (!u) { sfx.boop(); return; }
-  if (u.width === ink.width) ictx.putImageData(u, 0, 0);
+  if (u.width === ink.width && u.height === ink.height) ictx.putImageData(u, 0, 0);
   sfx.undo(); refreshDone();
 });
 onTap($('btnClear'), () => {

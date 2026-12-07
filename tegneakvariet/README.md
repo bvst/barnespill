@@ -14,6 +14,8 @@ Et rolig tegnespill laget for iPad. Barna tegner sitt eget sjødyr, trykker ✅ 
 
 ## Tegnebordet
 - Velg dyr øverst: 🐟 fisk, manet, krabbe eller ⭐ sjøstjerne. Dyret får en stiplet hjelpestrek, og hvert dyr beveger seg på sin egen måte. Fisken svømmer og logrer med halen, maneten pumper seg oppover, og krabben og sjøstjerna går på sanden.
+- **Fri tegning** (regnbue-krusedulla til høyre øverst): ingen prikker å følge, så barnet kan tegne hva det vil. Arket bruker da all plassen som er ledig på skjermen (på en mobil blir det mye større enn 4:3-arket). Tegningen svever rundt i akvariet som en fisk, men speilvendes ikke, så bokstaver og hus står riktig vei.
+- På mobil er knappene rundt arket mindre og ligger tettere, så arket får mest mulig plass.
 - 12 farger (også regnbue), tre tykkelser, 🪣 fyllbøtte (fyller bare lukkede områder), 🧽 viskelær og 👀 øyne som stempel.
 - **Apple Pencil:** trykket gir tykkere eller tynnere strek. Håndflaten blir ignorert mens man tegner med Pencil.
 - **Flere fingre samtidig:** to barn kan tegne på samme ark.
@@ -25,9 +27,9 @@ Akvariet lagres på enheten (opptil 30 dyr). Spillet virker uten nett.
 ## Tale
 Spillet har fortsatt ingen tekst på skjermen, men en rolig norsk stemme sier noen få setninger, én om gangen:
 - første trykk i akvariet: «Hei! Trykk på fargestiften, og tegn et dyr!»
-- når tegnebordet åpnes eller man velger dyr: «Tegn en fisk!» (manet, krabbe, sjøstjerne)
+- når tegnebordet åpnes eller man velger dyr: «Tegn en fisk!» (manet, krabbe, sjøstjerne), og «Tegn hva du vil!» for fri tegning
 - ✅ på et tomt ark: «Tegn et dyr først!»
-- når dyret slippes ut: «Plask! Nå bor fisken din i akvariet.»
+- når dyret slippes ut: «Plask! Nå bor fisken din i akvariet.» (eller «tegningen din»)
 - første gang et dyr spiser: «Nam, nam! Dyrene vokser når de spiser.» (bare hvis ingenting annet blir sagt)
 - når et dyr dras til 🌊: «Ha det! Nå svømmer den ut i havet.»
 

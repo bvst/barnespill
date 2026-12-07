@@ -122,4 +122,36 @@ canvas#tank { position: fixed; inset: 0; width: 100%; height: 100%; display: blo
 @media (max-height: 520px) and (orientation: landscape) {
   .kind { width: 70px; height: 50px; }
   .tbtn.big { width: 84px; height: 84px; font-size: 46px; }
+  /* Mobil på tvers: mindre luft og smalere knapper rundt arket, så arket blir så stort som mulig */
+  #drawScreen { gap: 8px;
+    padding: calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 8px)
+             calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 8px); }
+  .dtop { gap: 10px; }
+  #kinds { gap: 8px; }
+  .kind { width: 62px; height: 42px; border-radius: 14px; }
+  .kind canvas { width: 54px; height: 38px; }
+  .dtop .tbtn.small { width: 44px; height: 44px; font-size: 22px; }
+  .dleft { gap: 7px; }
+  .dright { gap: 8px; }
+  .actions { gap: 6px; }
+  .actions .tool { width: calc(var(--tb) * .8); height: calc(var(--tb) * .8); font-size: calc(var(--tb) * .45); }
+  .sizes { gap: 4px; }
+  .size { width: calc(var(--tb) * .64); height: calc(var(--tb) * .64); }
+  .done { width: calc(var(--tb) * 1.45); height: calc(var(--tb) * 1.45); font-size: calc(var(--tb) * .75); }
+}
+/* Mobil på høykant: dyrene i toppen deler bredden, fargene ligger i to rader, og verktøyene i to rader under */
+@media (orientation: portrait) and (max-width: 600px) {
+  #drawScreen { gap: 8px; grid-template-columns: minmax(0, 1fr);
+    padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px)
+             calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px); }
+  .dtop { gap: 8px; min-width: 0; }
+  #kinds { gap: 6px; min-width: 0; }
+  .kind { flex: 1 1 0; min-width: 0; width: auto; height: 48px; border-radius: 14px; }
+  .kind canvas { width: 100%; max-width: 62px; height: auto; }
+  .dtop .tbtn.small { width: 44px; height: 44px; font-size: 22px; flex: none; }
+  .dleft { --sw: clamp(30px, 9vw, 46px); grid-template-columns: repeat(6, var(--sw)); gap: 8px; }
+  .dright { --tb: 44px; gap: 8px; }
+  .tools { grid-template-columns: repeat(4, var(--tb)); gap: 6px; }
+  .actions { gap: 6px; }
+  .done { width: 64px; height: 64px; font-size: 36px; }
 }
