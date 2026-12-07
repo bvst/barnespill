@@ -1064,13 +1064,14 @@
       const st = RG.input.state();
       const hl = this.hint && this.hint.hl;
       const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 180);
-      const btn = (b, color, on, highlight, icon, label) => {
+      const btn = (b, color, on, highlight, icon, label, tint) => {
         if (highlight) {
           ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 8 + pulse * 10, 0, Math.PI * 2);
           ctx.strokeStyle = 'rgba(255,230,80,' + (0.5 + pulse * 0.5) + ')'; ctx.lineWidth = 7; ctx.stroke();
         }
         ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
         ctx.fillStyle = on ? color : 'rgba(0,0,0,0.28)'; ctx.fill();
+        if (tint && !on) { ctx.globalAlpha = 0.5; ctx.fillStyle = color; ctx.fill(); ctx.globalAlpha = 1; }
         ctx.lineWidth = 4; ctx.strokeStyle = on ? '#fff' : color; ctx.stroke();
         ctx.fillStyle = '#fff';
         icon(b);
@@ -1090,8 +1091,9 @@
       };
       const none = () => {};
       const auto = this.opts.settings && this.opts.settings.autoGas;
-      btn(L.left, '#2b7de9', st.left, hl === 'steer', arrow(-1));
-      btn(L.right, '#2b7de9', st.right, hl === 'steer', arrow(1));
+      // Svingeknappene har hver sin farge (lilla venstre, oransje høyre) så barna skiller dem fra hverandre.
+      btn(L.left, '#8e44d6', st.left, hl === 'steer', arrow(-1), null, true);
+      btn(L.right, '#ff8c1a', st.right, hl === 'steer', arrow(1), null, true);
       btn(L.brake, '#e8423f', st.brake, hl === 'brake', none, 'STOPP');
       btn(L.gas, '#3bb34a', st.gas || (auto && !st.brake && this.state === 'racing'), hl === 'gas', none, 'KJØR');
     }

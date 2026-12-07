@@ -82,6 +82,22 @@ button { font-family: inherit; color: inherit; border: 0; cursor: pointer; touch
 #abilityBtn.ready { animation: pulse 1s ease-in-out infinite; }
 #abilityBtn.active { background: radial-gradient(circle, #fff3b0 0 58%, transparent 59%), conic-gradient(#ffd23f 360deg, #ffd23f 0); }
 #abilityBtn.cooling { filter: grayscale(.6); opacity: .8; }
+/* Stor hoppeknapp til venstre (barna skjønte ikke at de skulle trykke på skjermen) */
+#jumpBtn {
+  position: fixed;
+  left: calc(env(safe-area-inset-left) + 18px);
+  bottom: calc(env(safe-area-inset-bottom) + 18px);
+  width: 132px; height: 132px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #7fe08f, #2fa84a);
+  border: 5px solid #fff; color: #fff;
+  box-shadow: 0 6px 0 #1f7a35, 0 8px 18px rgba(0,0,0,.25);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 22px; text-shadow: 0 2px 0 rgba(0,0,0,.25);
+  transition: transform .08s;
+}
+#jumpBtn .jump-icon { font-size: 48px; line-height: 1; }
+#jumpBtn.show { animation: pulse 1s ease-in-out infinite; }
+#jumpBtn.down { transform: translateY(4px) scale(.95); box-shadow: 0 2px 0 #1f7a35; }
 @keyframes pulse { 50% { transform: scale(1.07); } }
 
 /* Overlays */
@@ -164,6 +180,8 @@ tr + tr td { border-top: 2px dashed #f0dcc0; }
   table { font-size: 15px; }
   td { padding: 2px 8px; }
   #abilityBtn { width: 88px; height: 88px; }
+  #jumpBtn { width: 112px; height: 112px; }
+  #jumpBtn .jump-icon { font-size: 40px; }
   #abilityBtn #abilityIcon { font-size: 30px; }
 }
 

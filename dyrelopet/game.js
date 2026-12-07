@@ -117,7 +117,7 @@ const SAY = {
   // «Velg selv»: barnet velger dyr og rekkefølge, og hører navnet på dyret det trykker på.
   pick: 'Trykk på dyrene som skal løpe, i den rekkefølgen du vil!',
   name: A => A.name + '.',
-  jump: 'Trykk på skjermen for å hoppe!',
+  jump: 'Trykk på den store hoppeknappen for å hoppe!',
   ability: A => 'Trykk på den runde knappen for ' + A.ability + '!',
   // Kortet før hver etappe: hvem som løper, superkraften og oppgaven.
   intro: (A, leg) => {
@@ -594,7 +594,7 @@ const $ = id => document.getElementById(id);
 const canvas = $('game'), ctx = canvas.getContext('2d');
 const ui = {
   hud: $('hud'), hudIcon: $('hudIcon'), hudName: $('hudName'), hudLeg: $('hudLeg'), hudTotal: $('hudTotal'), hudTask: $('hudTask'),
-  progress: $('progress'), hint: $('hint'), ability: $('abilityBtn'), abilityIcon: $('abilityIcon'), abilityLabel: $('abilityLabel'),
+  progress: $('progress'), hint: $('hint'), ability: $('abilityBtn'), jumpBtn: $('jumpBtn'), abilityIcon: $('abilityIcon'), abilityLabel: $('abilityLabel'),
   menu: $('menu'), intro: $('intro'), pause: $('pause'), end: $('end'), pick: $('pick')
 };
 
@@ -826,7 +826,7 @@ function startCustom() {
   startGame();
 }
 function showHud(on) {
-  for (const el of [ui.hud, ui.progress, ui.ability]) el.classList.toggle('hidden', !on);
+  for (const el of [ui.hud, ui.progress, ui.ability, ui.jumpBtn]) el.classList.toggle('hidden', !on);
   if (!on) ui.hint.classList.add('hidden');
 }
 
@@ -876,10 +876,11 @@ function updateHud() {
   if (game.hintTimer > 0 && (game.state === 'running' || game.state === 'countdown')) {
     ui.hint.classList.remove('hidden');
     const first = game.leg === 0 && game.hintTimer > 3;
-    const txt = first ? '👆 Trykk på skjermen for å hoppe!' : '⭐ Trykk på ' + A.abilityIcon + ' for ' + A.ability + '!';
+    const txt = first ? '⬅️ Trykk på den store hoppeknappen for å hoppe!' : '⭐ Trykk på ' + A.abilityIcon + ' for ' + A.ability + '!';
     if (hudCache.hint !== txt) Voice.say(first ? SAY.jump : SAY.ability(A));
     setText(ui.hint, 'hint', txt);
-  } else ui.hint.classList.add('hidden');
+    ui.jumpBtn.classList.toggle('show', first);
+  } else { ui.hint.classList.add('hidden'); ui.jumpBtn.classList.remove('show'); }
 }
 
 // ---------- Handlinger ----------
@@ -1591,6 +1592,11 @@ function onPress(e) {
 }
 canvas.addEventListener('pointerdown', onPress);
 ui.ability.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); useAbility(); });
+ui.jumpBtn.addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation();
+  ui.jumpBtn.classList.add('down'); setTimeout(() => ui.jumpBtn.classList.remove('down'), 120);
+  jump();
+});
 $('pauseBtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); pauseGame(); });
 for (const T of TRACKS) $('track-' + T.id).addEventListener('click', () => startGame(T.id));
 $('track-egen').addEventListener('click', () => { Snd.init(); showPick(); });
