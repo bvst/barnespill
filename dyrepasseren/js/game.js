@@ -1,7 +1,7 @@
 'use strict';
 /* Dyrepasseren – spillets logikk: forside, dyreparken og stell av hvert dyr. */
 (function () {
-const { drawAnimal, drawHabitat, emoji, ell } = DP.art;
+const { drawAnimal, drawHabitat, emoji, ell, wearIcon } = DP.art;
 const A = DP.audio;
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -323,7 +323,7 @@ function drawPark(t) {
     const ax = x + w * 0.45, gy = y + h * 0.95;
     c.translate(ax, gy); c.scale(s, s);
     const bl = (blinkT[a.id] || 0) > 0;
-    const P = { t: t + a.pitch * 3, blink: bl, wear: st.wear && wearEmojis(st.wear), tired: wish === 'sove' };
+    const P = { t: t + a.pitch * 3, blink: bl, wear: st.wear && wearItems(st.wear), tired: wish === 'sove' };
     if (st.needs.bad < 0.5) P.dirt = parkDirt[a.id].slice(0, Math.round((1 - st.needs.bad) * 5));
     if (happy) { P.lift = Math.abs(Math.sin(t * 3.5)) * 18; P.eyes = 'happy'; P.mouth = 'grin'; P.armL = P.armR = 2.3 + Math.sin(t * 7) * 0.3; }
     else if (wish === 'sove') { P.eyes = 'closed'; P.mouth = Math.sin(t * 0.8) > 0.6 ? 'yawn' : 'smile'; }
@@ -338,14 +338,18 @@ function drawPark(t) {
     hits.push({ rect: [x, y, w, h], fn: () => { A.sfx.pop(); startCare(a.id); } });
   }
 }
-function wearEmojis(wear) {
+// Det dyret har på seg: én ting for hver gruppe (hode, briller, hals, genser, bukser).
+function wearItems(wear) {
   const out = {};
-  for (const slot of ['head', 'eyes', 'neck']) {
-    const it = DP.ITEMS.find((i) => i.id === wear[slot]);
-    if (it) out[slot] = it.emoji;
+  for (const g of DP.WEAR_GROUPS) {
+    const it = DP.ITEMS.find((i) => i.id === wear[g.id]);
+    if (it) out[g.id] = it;
   }
   return out;
 }
+const groupItems = (g) => DP.ITEMS.filter((it) => it.slot === g);
+// Ny pynt: låst opp siden forrige gang barnet åpnet pynten.
+const isNewItem = (it) => it.stars > (care && care.seenBefore != null ? care.seenBefore : S.seenStars) && it.stars <= S.stars;
 
 // ---------- Stell av ett dyr ----------
 const MODES = [
@@ -354,7 +358,7 @@ const MODES = [
 function startCare(id) {
   const st = S.animals[id];
   care = {
-    id, mode: null, t: 0, action: null, lay: null,
+    id, mode: null, t: 0, action: null, lay: null, group: 'head',
     dirt: makeDirt(st.needs.bad), foam: [], showerT: -1, cleanSaid: false,
     foods: [], wrong: 0,
     ball: null, catches: 0,
@@ -406,17 +410,24 @@ function careLayout(mode) {
   const top = safe.top + 64;
   const bottom = H - safe.bottom - tb;
   const n = slotCount(mode);
-  const slots = [];
-  let ax, gy, s, sz;
+  const slots = [], tabs = [];
+  let ax, gy, s, sz, tsz = 0;
   if (land) {
     const cols = Math.ceil(n / 4);
     sz = clamp(Math.min((bottom - top) / 4.4, W * 0.1), 56, 120);
+    // pynt: en kolonne med faner (hode, briller, hals, genser, bukser) helt til høyre
+    if (mode === 'pynt') {
+      tsz = clamp(Math.min((bottom - top) / 5.6, sz * 0.82), 44, 92);
+      const tx = W - safe.right - 14 - tsz * 0.55;
+      DP.WEAR_GROUPS.forEach((g, i) => tabs.push({ g: g.id, icon: g.icon, x: tx, y: top + (bottom - top) / 2 + (i - 2) * tsz * 1.12 }));
+    }
+    const tabW = tabs.length ? tsz * 1.25 : 0;
     const colW = cols * sz * 1.2;
     for (let i = 0; i < n; i++) {
       const col = Math.floor(i / 4), row = i % 4, per = Math.min(4, n - col * 4);
-      slots.push({ x: W - safe.right - 20 - colW + sz * 1.2 * (col + 0.5), y: top + (bottom - top) / 2 + (row - (per - 1) / 2) * sz * 1.15 });
+      slots.push({ x: W - safe.right - 20 - tabW - colW + sz * 1.2 * (col + 0.5), y: top + (bottom - top) / 2 + (row - (per - 1) / 2) * sz * 1.15 });
     }
-    const areaW = W - colW - safe.left - safe.right - 20;
+    const areaW = W - colW - tabW - safe.left - safe.right - 20;
     ax = safe.left + areaW / 2 + 10; gy = bottom - 10;
     s = Math.min((gy - top) / 370, areaW * 0.55 / 260);
   } else {
@@ -427,12 +438,19 @@ function careLayout(mode) {
       const row = Math.floor(i / 4), col = i % 4, per = Math.min(4, n - row * 4);
       slots.push({ x: W / 2 + (col - (per - 1) / 2) * sz * 1.22, y: bottom - rows * rowH + rowH * (row + 0.5) - 6 });
     }
-    gy = bottom - rows * rowH - 14; ax = W / 2;
+    let tabH = 0;
+    if (mode === 'pynt') {
+      tsz = clamp(Math.min(W / 6.4, sz * 0.8), 44, 88);
+      tabH = tsz * 1.2;
+      const ty = bottom - rows * rowH - tabH / 2 - 4;
+      DP.WEAR_GROUPS.forEach((g, i) => tabs.push({ g: g.id, icon: g.icon, x: W / 2 + (i - 2) * tsz * 1.18, y: ty }));
+    }
+    gy = bottom - rows * rowH - tabH - 14; ax = W / 2;
     s = Math.min((gy - top) / 370, W * 0.72 / 260);
   }
-  return { ax, gy, s, slots, sz, tb, land, bottom };
+  return { ax, gy, s, slots, sz, tb, land, bottom, tabs, tsz };
 }
-function slotCount(mode) { return { mat: 3, bad: 2, lek: 1, sove: 1, pynt: DP.ITEMS.length }[mode] || 0; }
+function slotCount(mode) { return { mat: 3, bad: 2, lek: 1, sove: 1, pynt: groupItems(care.group).length }[mode] || 0; }
 
 function setMode(m) {
   if (care.night && m !== 'sove') wake(true);
@@ -452,6 +470,12 @@ function setMode(m) {
   } else if (m === 'sove') {
     if (!care.night) say(st.needs.sove >= 0.95 ? 'not_tired' : 'sleep_go');
   } else if (m === 'pynt') {
+    if (!same) {
+      care.seenBefore = S.seenStars;
+      // er det kommet ny pynt, vises gruppa der den ligger
+      const fresh = DP.ITEMS.find(isNewItem);
+      if (fresh) care.group = fresh.slot;
+    }
     S.seenStars = S.stars; dirtySave = true;
     say('dress_go');
   }
@@ -630,6 +654,11 @@ function updateNight(dt) {
 }
 
 // pynt
+function setGroup(g) {
+  if (care.group === g) return;
+  care.group = g;
+  A.sfx.click();
+}
 function wearItem(it) {
   if (!itemUnlocked(it)) { A.sfx.nope(); say('locked'); return; }
   const st = S.animals[care.id];
@@ -657,7 +686,7 @@ function tickle() {
 function animalPose(dt) {
   const st = S.animals[care.id];
   const t = care.t;
-  const P = { t, wear: wearEmojis(st.wear || {}), dirt: care.dirt, foam: care.foam };
+  const P = { t, wear: wearItems(st.wear || {}), dirt: care.dirt, foam: care.foam };
   const wish = wishOf(care.id);
   P.tired = wish === 'sove';
   blinkT[care.id] = (blinkT[care.id] || 0) - dt;
@@ -818,14 +847,27 @@ function drawModeItems(dt) {
     hit(sl.x, sl.y, sz * 0.6, toggleLamp);
   } else if (care.mode === 'pynt') {
     const st = S.animals[care.id];
-    DP.ITEMS.forEach((it, i) => {
+    // fanene: hode, briller, hals, genser, bukser
+    for (const tb of L.tabs) {
+      const on = tb.g === care.group;
+      const r = L.tsz * 0.5 * (on ? 1.08 : 1);
+      c.fillStyle = 'rgba(0,0,0,.14)'; roundRect(tb.x - r, tb.y - r + 4, r * 2, r * 2, r * 0.45); c.fill();
+      c.fillStyle = on ? '#FFD23F' : 'rgba(255,255,255,.8)'; roundRect(tb.x - r, tb.y - r, r * 2, r * 2, r * 0.45); c.fill();
+      if (on) { c.strokeStyle = '#E89B00'; c.lineWidth = 3; c.stroke(); }
+      c.globalAlpha = on ? 1 : 0.75; emoji(c, tb.icon, tb.x, tb.y, L.tsz * 0.58); c.globalAlpha = 1;
+      // prikk: noe i denne gruppa er på, eller det er kommet noe nytt her
+      if (groupItems(tb.g).some(isNewItem)) { c.fillStyle = '#FF4F5E'; ell(c, tb.x + r * 0.72, tb.y - r * 0.72, r * 0.2, r * 0.2); c.fill(); }
+      else if (st.wear && st.wear[tb.g]) { c.fillStyle = '#3FBF5F'; ell(c, tb.x + r * 0.72, tb.y - r * 0.72, r * 0.17, r * 0.17); c.fill(); }
+      hit(tb.x, tb.y, L.tsz * 0.6, () => setGroup(tb.g));
+    }
+    groupItems(care.group).forEach((it, i) => {
       const sl = L.slots[i]; if (!sl) return;
       const worn = st.wear && st.wear[it.slot] === it.id;
       drawItemBg(sl.x, sl.y, sz, worn);
       if (itemUnlocked(it)) {
-        emoji(c, it.emoji, sl.x, sl.y, sz * 0.62);
+        wearIcon(c, it, sl.x, sl.y, sz);
       } else {
-        c.globalAlpha = 0.3; emoji(c, it.emoji, sl.x, sl.y, sz * 0.62); c.globalAlpha = 1;
+        c.globalAlpha = 0.3; wearIcon(c, it, sl.x, sl.y, sz); c.globalAlpha = 1;
         emoji(c, '🔒', sl.x + sz * 0.25, sl.y + sz * 0.22, sz * 0.32);
         c.fillStyle = '#FFD23F'; c.strokeStyle = '#E89B00'; c.lineWidth = 2; starPath(sl.x - sz * 0.26, sl.y - sz * 0.26, sz * 0.15); c.fill(); c.stroke();
         text(String(it.stars), sl.x - sz * 0.26, sl.y - sz * 0.25, sz * 0.16, '#5a3a00');
@@ -942,7 +984,7 @@ document.addEventListener('visibilitychange', () => {
 // For automatiske tester
 DP.game = {
   state: S, get scene() { return scene; }, get care() { return care; },
-  goPark, startCare, setMode, feed, throwBall, toggleLamp, wake, wearItem, shower, save,
+  goPark, startCare, setMode, setGroup, feed, throwBall, toggleLamp, wake, wearItem, shower, save,
   layout: () => care && care.lay, tap: (x, y) => { down(x, y); up(x, y); }, down, move, up
 };
 })();
