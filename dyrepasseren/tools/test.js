@@ -79,7 +79,7 @@ const wait = (p, ms) => p.waitForTimeout(ms);
       const opened = await page.evaluate(() => DP.game.care && DP.game.care.id);
       if (opened !== id) { await page.evaluate((id) => DP.game.startCare(id), id); await wait(page, 300); }
       const need = (n) => page.evaluate((n) => DP.game.state.animals[DP.game.care.id].needs[n], n);
-      const lay = () => page.evaluate(() => { const L = DP.game.layout(); return { ax: L.ax, gy: L.gy, s: L.s, slots: L.slots, tb: L.tb }; });
+      const lay = () => page.evaluate(() => { const L = DP.game.layout(); return { ax: L.ax, gy: L.gy, s: L.s, slots: L.slots, tb: L.tb, tabs: L.tabs }; });
       const tool = async (i) => { const L = await lay(); const r = Math.min(L.tb * 0.4, (w - 24) / 11.5), gap = Math.min(r * 2.6, (w - 24) / 5); await page.mouse.click(w / 2 + (i - 2) * gap, h - L.tb / 2); await wait(page, 700); };
 
       // MAT: dra feil mat først, så riktig mat til munnen
@@ -161,8 +161,22 @@ const wait = (p, ms) => p.waitForTimeout(ms);
       await page.mouse.click(L4.slots[0].x, L4.slots[0].y);
       await page.mouse.click(L4.slots[2].x, L4.slots[2].y);
       await wait(page, 600);
-      check(await page.evaluate(() => !!DP.game.state.animals[DP.game.care.id].wear.head), name + ': ' + id + ' dressed');
+      // pynten åpner fanen med ny pynt (hvis det er kommet noe), så dyret kan ha fått på seg noe fra en annen gruppe enn hodet
+      check(await page.evaluate(() => Object.keys(DP.game.state.animals[DP.game.care.id].wear).length > 0), name + ': ' + id + ' dressed');
       if (shots && id === 'pingvin') await page.screenshot({ path: `${shots}/${name}-7-dress.png` });
+      // fanene: genser og bukser
+      if (id === 'gepard') {
+        for (const g of ['top', 'legs']) {
+          const tab = (await lay()).tabs.find((t) => t.g === g);
+          await page.mouse.click(tab.x, tab.y);
+          await wait(page, 300);
+          check(await page.evaluate(() => DP.game.care.group) === g, name + ': tab ' + g);
+          const sl = (await lay()).slots[0];
+          await page.mouse.click(sl.x, sl.y);
+          await wait(page, 300);
+          check(await page.evaluate((g) => !!DP.game.state.animals.gepard.wear[g], g), name + ': wears ' + g);
+        }
+      }
     }
     check(await page.evaluate(() => DP.game.state.stars) === 4, name + ': 4 stars after caring for all 4 animals');
     await page.evaluate(() => DP.game.goPark());
