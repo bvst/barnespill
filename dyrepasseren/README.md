@@ -14,10 +14,10 @@ Et rolig stellespill for barn fra omtrent 3–6 år. Det har ingen tid og ingen 
 | 🛁 Bad | Gni bort skitten med svampen 🧽, og trykk på dusjen 🚿 for å skylle av skummet. |
 | ⚽ Lek | Kast ballen (dra eller trykk), så fanger dyret den. |
 | 🌙 Sove | Trykk på lyspæra 💡: det blir natt, dyret sover under dyna, og man hører en vuggevise. Når dyret er uthvilt, trykker man på sola ☀️. |
-| 👒 Pynt | Sett på sløyfe, blomst, solbriller, hatt, skjerf, krone, caps eller medalje. |
+| 👒 Pynt | Kle på dyret. Fanene til siden (eller over tingene på høykant) deler pynten i grupper: 👒 hodeplagg, 👓 briller, 🧣 rundt halsen, 👕 gensere og 👖 bukser. Dyret kan ha på seg én ting fra hver gruppe. Trykk på tingen en gang til for å ta den av. En rød prikk på en fane betyr at det er kommet ny pynt der, og en grønn prikk at dyret har på seg noe fra den gruppa. |
 
 - **Kile:** trykk på dyret, så fniser det.
-- **Stjerner:** når et dyr har fått alt det trenger, danser det, og man får en stjerne ⭐. Stjernene låser opp ny pynt.
+- **Stjerner:** når et dyr har fått alt det trenger, danser det, og man får en stjerne ⭐. Stjernene låser opp ny pynt (mer og mer fram til 12 stjerner). Gensere, bukser, bursdagshatt, tversløyfe, blomsterkrans og noen av brillene tegnes med kode i `js/art.js`. Ny pynt legges til i `DP.ITEMS` i `js/data.js`.
 - **Hva mangler?** Knappene som er helt ferdige blir grønne med en hake ✅. De andre har en gul, oransje eller rød ring, og en grå bit viser hvor mye som mangler. Øverst fylles en stjerne en fjerdedel for hvert behov som er ferdig, og når den er full, får man stjernen. Den samme stjernen vises på kortene i dyreparken. Dyret ønsker seg det som mangler helt til stjernen er tjent, og et behov som er fylt helt opp holder seg fullt i fem minutter.
 - Etter noen minutter (også mens spillet er lukket) blir dyrene sultne, skitne, lekne og trøtte igjen. Alt lagres på enheten.
 
