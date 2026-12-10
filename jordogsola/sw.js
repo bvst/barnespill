@@ -1,7 +1,7 @@
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
 // Sletter bare sine egne gamle cacher (prefiks "jordogsola-"), så de andre spillene beholder sine.
 // Øk versjonen i CACHE når filer endres.
-const CACHE = 'jordogsola-v3';
+const CACHE = 'jordogsola-v4';
 const FILES = [
   './',
   './index.html',
@@ -58,6 +58,17 @@ const FILES = [
   './voice/prov_igjen.mp3',
   './voice/se_pa_bildet_en_gang_til.mp3',
   './voice/hurra_du_fikk_en_stjerne.mp3',
+  './voice/na_er_du_i_thailand_langt_borte_fra_norge.mp3',
+  './voice/i_thailand_er_dagen_og_natten_nesten_like_lange_hele_aret.mp3',
+  './voice/thailand_ligger_naer_midten_av_jorda_der_star_sola_hoyt_hele_aret_dagene_er_nesten_like_lange_og_det_er_varmt_hele_aret.mp3',
+  './voice/morgen_thailand_snur_seg_mot_sola_og_sola_star_opp.mp3',
+  './voice/morgen_snart_star_sola_opp.mp3',
+  './voice/dag_na_lyser_sola_pa_thailand_sola_star_hoyt_pa_himmelen.mp3',
+  './voice/kveld_na_er_det_morkt_ute_i_thailand_gar_sola_ned_tidlig_hele_aret.mp3',
+  './voice/natt_thailand_har_snudd_seg_bort_fra_sola_na_sover_vi.mp3',
+  './voice/kjolig_tid_det_er_vinter_i_norge_men_i_thailand_star_sola_like_hoyt_som_om_sommeren_i_norge_derfor_er_det_varmt.mp3',
+  './voice/varm_tid_na_star_sola_nesten_rett_over_hodet_det_er_den_varmeste_tida_i_thailand.mp3',
+  './voice/regntid_det_regner_mye_i_thailand_na_men_det_er_fortsatt_varmt.mp3',
   './voice/morgen.mp3',
   './voice/dag.mp3',
   './voice/morketid.mp3',
@@ -68,6 +79,9 @@ const FILES = [
   './voice/var.mp3',
   './voice/sommer.mp3',
   './voice/host.mp3',
+  './voice/kjolig_tid.mp3',
+  './voice/varm_tid.mp3',
+  './voice/regntid.mp3',
   './voice/riktig.mp3',
   './voice/sa_flink_du_er.mp3',
   './voice/supert.mp3',
