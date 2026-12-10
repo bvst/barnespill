@@ -12,8 +12,10 @@ Alt spillet sier blir lest opp, så barn som ikke kan lese kan spille selv. Inge
 
 Med 🏠 **Sør-Norge** (Oslo) og 🏠 **Nord-Norge** (Tromsø) kan barnet se forskjellen: i Nord-Norge går ikke sola ned om sommeren (**midnattssol**) og kommer ikke opp om vinteren (**mørketid**).
 
+Med 🐘 **Thailand** (Bangkok) ser barnet et sted nær midten av jorda: sola står høyt hele året (i april og august rett over hodet), dagene er nesten like lange (rundt 12 timer) hele året, og det blir aldri snø. Da viser knappene Thailands tre årstider – 🍃 **kjølig tid** (november–februar), 🔥 **varm tid** (mars–mai) og 🌧️ **regntid** (juni–oktober) – og banen rundt sola er farget etter dem. Vinduet viser palmer, et hus på påler og et tempel, og jorda har thailandsk flagg. Sola i vinduet tegnes med samme skala som i Norge, så barnet kan se hvor mye høyere den står i Thailand.
+
 ## Riktig, men enkelt
-- Sola, jorda og klokka regnes ut ordentlig: jordaksen heller 23,4°, og solhøyden, soloppgang og solnedgang stemmer for Oslo og Tromsø (soltid, ikke norsk klokketid med sommertid).
+- Sola, jorda og klokka regnes ut ordentlig: jordaksen heller 23,4°, og solhøyden, soloppgang og solnedgang stemmer for Oslo, Tromsø og Bangkok (soltid, ikke norsk klokketid med sommertid).
 - I «Dag og natt» ser vi jorda litt ovenfra, så Norge synes hele døgnet, og sola står alltid til høyre.
 - I «Årstidene» er banen tegnet som en sirkel. Det er hellingen, ikke avstanden til sola, som gir årstidene.
 - Årstidene følger månedene (vinter = desember–februar osv.). Nord-Norge har snø fra november til april.

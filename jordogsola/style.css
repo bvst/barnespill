@@ -114,6 +114,9 @@ h1 { margin: 0; font-size: clamp(30px, 6vw, 52px); color: #ffd23f; text-shadow: 
   .controls { max-width: 100%; left: 0; justify-content: center; }
   .chip span { display: none; }
   .chip[data-short]::after { content: attr(data-short); }
+  .chips { gap: 6px; }
+  .chip { padding: 8px 10px; font-size: 18px; }
+  .controls { gap: 8px; }
   .question { max-width: 94%; width: max-content; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
