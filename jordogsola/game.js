@@ -72,13 +72,27 @@ const T = {
   isAutumn: 'Det er høst. Se de gule bladene!',
   again: 'Prøv igjen!',
   lookAgain: 'Se på bildet en gang til.',
-  star: 'Hurra! Du fikk en stjerne!'
+  star: 'Hurra! Du fikk en stjerne!',
+  // Thailand
+  thai: 'Nå er du i Thailand, langt borte fra Norge.',
+  thDayLen: 'I Thailand er dagen og natten nesten like lange hele året.',
+  thYear: 'Thailand ligger nær midten av jorda. Der står sola høyt hele året. Dagene er nesten like lange, og det er varmt hele året.',
+  thMorning: 'Morgen! Thailand snur seg mot sola, og sola står opp.',
+  thMorningDark: 'Morgen! Snart står sola opp.',
+  thDay: 'Dag! Nå lyser sola på Thailand. Sola står høyt på himmelen.',
+  thEveningDark: 'Kveld! Nå er det mørkt ute. I Thailand går sola ned tidlig, hele året.',
+  thNight: 'Natt! Thailand har snudd seg bort fra sola. Nå sover vi.',
+  thCool: 'Kjølig tid! Det er vinter i Norge. Men i Thailand står sola like høyt som om sommeren i Norge. Derfor er det varmt.',
+  thHot: 'Varm tid! Nå står sola nesten rett over hodet. Det er den varmeste tida i Thailand.',
+  thRain: 'Regntid! Det regner mye i Thailand nå. Men det er fortsatt varmt.'
 };
 // Korte ord når barnet har hørt forklaringen før.
 const SHORT = {
   morningLight: 'Morgen!', morningDark: 'Morgen!', dayLight: 'Dag!', dayDark: 'Dag!', polarNight: 'Mørketid!',
   eveningLight: 'Kveld!', eveningSummer: 'Kveld!', eveningDark: 'Kveld!', night: 'Natt!', midnightSun: 'Midnattssol!', lightNight: 'Natt!',
-  winter: 'Vinter!', spring: 'Vår!', summer: 'Sommer!', autumn: 'Høst!'
+  winter: 'Vinter!', spring: 'Vår!', summer: 'Sommer!', autumn: 'Høst!',
+  thMorning: 'Morgen!', thMorningDark: 'Morgen!', thDay: 'Dag!', thEveningDark: 'Kveld!', thNight: 'Natt!',
+  thCool: 'Kjølig tid!', thHot: 'Varm tid!', thRain: 'Regntid!'
 };
 const PRAISE = ['Riktig!', 'Så flink du er!', 'Supert!', 'Bra jobba!', 'Ja!'];
 function allPhrases() {
@@ -227,7 +241,8 @@ const TAU = Math.PI * 2, RAD = Math.PI / 180;
 const EPS = 23.44 * RAD; // jordaksens helning
 const PLACES = {
   sor: { lat: 59.91 * RAD, lon: 10.75 * RAD },   // Oslo
-  nord: { lat: 69.65 * RAD, lon: 18.96 * RAD }   // Tromsø
+  nord: { lat: 69.65 * RAD, lon: 18.96 * RAD },  // Tromsø
+  thai: { lat: 13.75 * RAD, lon: 100.5 * RAD }   // Bangkok
 };
 const MONTHS = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
 const MSTART = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
@@ -237,14 +252,23 @@ const SEASON = {
   sommer: { day: 172, icon: '☀️', name: 'Sommer', say: 'summer', is: 'isSummer', col: '#ffd23f' },
   host: { day: 293, icon: '🍂', name: 'Høst', say: 'autumn', is: 'isAutumn', col: '#ff9a4a' }
 };
+// Thailand har tre årstider: kjølig tid (november–februar), varm tid (mars–mai) og regntid (juni–oktober).
+const TSEASON = {
+  kjolig: { day: 15, icon: '🍃', name: 'Kjølig tid', say: 'thCool', col: '#8fe3c8' },
+  varm: { day: 105, icon: '🔥', name: 'Varm tid', say: 'thHot', col: '#ff8a3d' },
+  regn: { day: 228, icon: '🌧️', name: 'Regntid', say: 'thRain', col: '#6fa8ff' }
+};
 const JUL = 357, MAI17 = 136; // 24. desember og 17. mai (dag i året, 0 = 1. januar)
 const wrapDay = (d) => ((d % 365) + 365) % 365;
 const monthOf = (d) => { d = wrapDay(d); let m = 11; while (m > 0 && MSTART[m] > d) m--; return m; };
 const seasonOf = (d) => { const m = monthOf(d); return m === 11 || m < 2 ? 'vinter' : m < 5 ? 'var' : m < 8 ? 'sommer' : 'host'; };
+const thSeasonOf = (d) => { const m = monthOf(d); return m >= 10 || m < 2 ? 'kjolig' : m < 5 ? 'varm' : 'regn'; };
+// Årstidene der barnet er: de norske eller de thailandske.
+const seasonsAt = (place) => (place === 'thai' ? { list: TSEASON, of: thSeasonOf } : { list: SEASON, of: seasonOf });
 const theta = (d) => TAU * (d - 172) / 365; // 0 ved sommersolverv
 const decl = (d) => Math.asin(Math.sin(EPS) * Math.cos(theta(d)));
 // Snø på bakken (Nord-Norge har snø lenger).
-const snowy = (d, place) => { const m = monthOf(d); return place === 'nord' ? (m >= 10 || m <= 3) : (m === 11 || m <= 1); };
+const snowy = (d, place) => { if (place === 'thai') return false; const m = monthOf(d); return place === 'nord' ? (m >= 10 || m <= 3) : (m === 11 || m <= 1); };
 
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -290,7 +314,8 @@ function lightHours(d, place) {
     return Math.sin(lat) * Math.sin(dc) + Math.cos(lat) * Math.cos(dc) * Math.cos(H) > Math.sin(-0.833 * RAD);
   });
 }
-const noonEl = (d, place) => Math.PI / 2 - PLACES[place].lat + decl(d);
+// Sola midt på dagen. I Thailand står den om sommeren litt i nord, så vi bruker avstanden fra «rett over hodet».
+const noonEl = (d, place) => Math.PI / 2 - Math.abs(PLACES[place].lat - decl(d));
 
 // ---------- Jordkloden ----------
 // Kartet (img/kart.png) har fargekoder: svart hav, grønt land, hvitt is, rødt Norge.
@@ -431,15 +456,19 @@ function drawSun(ctx, x, y, r, t, mood) {
   else ctx.arc(x, y + r * 0.12, r * 0.32, 0.18 * Math.PI, 0.82 * Math.PI);
   ctx.stroke();
 }
-// Norsk flagg på en stang (der stedet er på jorda).
-function drawFlag(ctx, x, y, s, alpha) {
+// Norsk (eller thailandsk) flagg på en stang (der stedet er på jorda).
+function drawFlag(ctx, x, y, s, alpha, thai) {
   ctx.save(); ctx.globalAlpha = alpha;
   ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(2, s * 0.08); ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - s * 1.5); ctx.stroke();
   const fw = s * 1.1, fh = s * 0.8, fx = x, fy = y - s * 1.5;
-  ctx.fillStyle = '#ba0c2f'; ctx.fillRect(fx, fy, fw, fh);
-  ctx.fillStyle = '#fff'; ctx.fillRect(fx + fw * 0.27, fy, fw * 0.18, fh); ctx.fillRect(fx, fy + fh * 0.38, fw, fh * 0.24);
-  ctx.fillStyle = '#00205b'; ctx.fillRect(fx + fw * 0.31, fy, fw * 0.1, fh); ctx.fillRect(fx, fy + fh * 0.44, fw, fh * 0.12);
+  if (thai) { // rødt, hvitt, blått (dobbelt så bredt), hvitt, rødt
+    [['#a51931', 0, 1], ['#f4f5f8', 1, 1], ['#2d2a4a', 2, 2], ['#f4f5f8', 4, 1], ['#a51931', 5, 1]].forEach(([c, a, n]) => { ctx.fillStyle = c; ctx.fillRect(fx, fy + fh * a / 6, fw, fh * n / 6 + 0.5); });
+  } else {
+    ctx.fillStyle = '#ba0c2f'; ctx.fillRect(fx, fy, fw, fh);
+    ctx.fillStyle = '#fff'; ctx.fillRect(fx + fw * 0.27, fy, fw * 0.18, fh); ctx.fillRect(fx, fy + fh * 0.38, fw, fh * 0.24);
+    ctx.fillStyle = '#00205b'; ctx.fillRect(fx + fw * 0.31, fy, fw * 0.1, fh); ctx.fillRect(fx, fy + fh * 0.44, fw, fh * 0.12);
+  }
   ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(x, y, Math.max(3, s * 0.16), 0, TAU); ctx.fill();
   ctx.strokeStyle = '#2b2140'; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.restore();
@@ -462,7 +491,7 @@ function drawEarth(slot, ctx, cx, cy, R, g, rot, place, dpr, axis) {
   }
   const L = local(g, place, rot), p = project(g, L.W, cx, cy, R);
   const vis = smooth(-0.05, 0.12, p.z);
-  if (vis > 0) drawFlag(ctx, p.x, p.y, Math.max(10, R * 0.16), vis);
+  if (vis > 0) drawFlag(ctx, p.x, p.y, Math.max(10, R * 0.16), vis, place === 'thai');
   return { L, p, vis };
 }
 // Lysstråler fra sola mot jorda.
@@ -496,6 +525,7 @@ function skyAt(elD) {
 const FALL = Array.from({ length: 40 }, () => ({ x: Math.random(), y: Math.random(), s: 0.5 + Math.random(), p: Math.random() * TAU }));
 // p: { el, az, hour, d, place, t, noKid }
 function drawScene(ctx, W, H, p) {
+  if (p.place === 'thai') return drawThai(ctx, W, H, p);
   const elD = p.el / RAD, season = seasonOf(p.d), snow = snowy(p.d, p.place);
   const hy = H * 0.6;
   const night = smooth(-2, -10, elD), day = smooth(-3, 8, elD);
@@ -503,24 +533,10 @@ function drawScene(ctx, W, H, p) {
   const sky = ctx.createLinearGradient(0, 0, 0, hy);
   sky.addColorStop(0, top); sky.addColorStop(1, bot);
   ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-  // stjerner og måne
-  if (night > 0) {
-    ctx.fillStyle = '#fff';
-    STARS.slice(0, 50).forEach((s) => { ctx.globalAlpha = night * (0.5 + 0.4 * Math.sin(p.t * 1.5 + s.p)); ctx.beginPath(); ctx.arc(s.x * W, s.y * hy * 0.9, s.r * W / 400, 0, TAU); ctx.fill(); });
-    ctx.globalAlpha = night;
-    const mx = W * 0.16, my = H * 0.16, mr = H * 0.06;
-    ctx.save(); ctx.beginPath(); ctx.arc(mx, my, mr, 0, TAU); ctx.clip();
-    ctx.fillStyle = '#fff6c8'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, TAU); ctx.arc(mx + mr * 0.45, my - mr * 0.2, mr * 0.85, 0, TAU, true); ctx.fill('evenodd');
-    ctx.restore();
-    ctx.globalAlpha = 1;
-  }
+  drawStarsMoon(ctx, W, H, hy, night, p.t); // stjerner og måne
   // sola
   if (elD > -5) {
-    const sx = W * (0.5 + p.az / Math.PI * 0.5), sy = hy - clamp(elD / 55, -0.2, 1.1) * (hy - H * 0.1), sr = H * 0.075;
-    const gl = ctx.createRadialGradient(sx, sy, sr * 0.5, sx, sy, sr * 3);
-    gl.addColorStop(0, 'rgba(255,230,120,.8)'); gl.addColorStop(1, 'rgba(255,200,80,0)');
-    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(sx, sy, sr * 3, 0, TAU); ctx.fill();
-    ctx.fillStyle = elD < 4 ? '#ffb347' : '#ffe14d'; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, TAU); ctx.fill();
+    drawSkySun(ctx, W * (0.5 + p.az / Math.PI * 0.5), sunY(elD, H, hy), H, elD);
   }
   // fjell
   const peaks = [[0, 0.95], [0.12, 0.62], [0.25, 0.85], [0.4, 0.5], [0.55, 0.8], [0.7, 0.55], [0.85, 0.78], [1, 0.62]];
@@ -592,6 +608,147 @@ function drawScene(ctx, W, H, p) {
     }
   }
   drawClock(ctx, W - H * 0.12, H * 0.12, H * 0.085, p.hour);
+}
+// Sola på himmelen. Samme skala for Norge og Thailand, så barnet kan se hvor mye høyere sola står i Thailand.
+const sunY = (elD, H, hy) => hy - clamp(elD / 75, -0.2, 1.1) * (hy - H * 0.1);
+function drawSkySun(ctx, sx, sy, H, elD) {
+  const sr = H * 0.075;
+  const gl = ctx.createRadialGradient(sx, sy, sr * 0.5, sx, sy, sr * 3);
+  gl.addColorStop(0, 'rgba(255,230,120,.8)'); gl.addColorStop(1, 'rgba(255,200,80,0)');
+  ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(sx, sy, sr * 3, 0, TAU); ctx.fill();
+  ctx.fillStyle = elD < 4 ? '#ffb347' : '#ffe14d'; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, TAU); ctx.fill();
+}
+function drawStarsMoon(ctx, W, H, hy, night, t) {
+  if (night <= 0) return;
+  ctx.fillStyle = '#fff';
+  STARS.slice(0, 50).forEach((s) => { ctx.globalAlpha = night * (0.5 + 0.4 * Math.sin(t * 1.5 + s.p)); ctx.beginPath(); ctx.arc(s.x * W, s.y * hy * 0.9, s.r * W / 400, 0, TAU); ctx.fill(); });
+  ctx.globalAlpha = night;
+  const mx = W * 0.16, my = H * 0.16, mr = H * 0.06;
+  ctx.save(); ctx.beginPath(); ctx.arc(mx, my, mr, 0, TAU); ctx.clip();
+  ctx.fillStyle = '#fff6c8'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, TAU); ctx.arc(mx + mr * 0.45, my - mr * 0.2, mr * 0.85, 0, TAU, true); ctx.fill('evenodd');
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+// Vinduet i Thailand: palmer, et hus på påler, et gyllent tempel. Aldri snø.
+// Varm tid: tørt og gulgrønt. Regntid: regn og frodig grønt. Kjølig tid: grønt og blomster.
+function drawThai(ctx, W, H, p) {
+  const elD = p.el / RAD, season = thSeasonOf(p.d), hy = H * 0.6;
+  const night = smooth(-2, -10, elD), day = smooth(-3, 8, elD);
+  const rain = season === 'regn';
+  const [top, bot] = skyAt(elD);
+  const sky = ctx.createLinearGradient(0, 0, 0, hy);
+  sky.addColorStop(0, top); sky.addColorStop(1, bot);
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  drawStarsMoon(ctx, W, H, hy, night, p.t);
+  // Sola: øst til venstre, vest til høyre. Midt på dagen står den høyt midt på himmelen
+  // (om sommeren litt i nord, så vi bruker bare øst–vest her).
+  if (elD > -5) drawSkySun(ctx, W * (0.5 + Math.sin(p.az) * 0.42), sunY(elD, H, hy), H, elD);
+  // regnskyer
+  if (rain) {
+    ctx.fillStyle = `rgba(${day > 0.5 ? '235,240,250' : '120,130,160'},.92)`;
+    [[0.25, 0.14], [0.68, 0.1]].forEach(([cx, cy], i) => {
+      const x = ((cx + p.t * 0.01 * (i ? -1 : 1)) % 1.2 + 1.2) % 1.2 - 0.1;
+      [[0, 0, 0.07], [0.07, -0.03, 0.08], [0.14, 0, 0.065], [0.07, 0.025, 0.07]].forEach(([dx, dy, r]) => { ctx.beginPath(); ctx.arc((x + dx) * W, (cy + dy) * H, r * H, 0, TAU); ctx.fill(); });
+    });
+  }
+  // grønne åser og et gyllent tempel
+  ctx.fillStyle = season === 'varm' ? '#8fa36a' : '#4f9a62';
+  ctx.beginPath(); ctx.moveTo(0, hy + 2);
+  ctx.quadraticCurveTo(W * 0.15, hy - H * 0.22, W * 0.32, hy - H * 0.06);
+  ctx.quadraticCurveTo(W * 0.5, hy - H * 0.2, W * 0.72, hy - H * 0.05);
+  ctx.quadraticCurveTo(W * 0.88, hy - H * 0.18, W, hy - H * 0.08);
+  ctx.lineTo(W, hy + 2); ctx.fill();
+  drawStupa(ctx, W * 0.86, hy + H * 0.01, H * 0.2);
+  // bakke
+  const gcol = season === 'varm' ? ['#d8c66a', '#c2a84a'] : rain ? ['#4fbf5a', '#3aa547'] : ['#8fd46a', '#73bd52'];
+  const gr = ctx.createLinearGradient(0, hy, 0, H);
+  gr.addColorStop(0, gcol[0]); gr.addColorStop(1, gcol[1]);
+  ctx.fillStyle = gr;
+  ctx.beginPath(); ctx.moveTo(0, hy + H * 0.04);
+  ctx.quadraticCurveTo(W * 0.3, hy - H * 0.04, W * 0.6, hy + H * 0.02); ctx.quadraticCurveTo(W * 0.85, hy + H * 0.06, W, hy);
+  ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+  if (rain) { // vannpytter
+    ctx.fillStyle = 'rgba(120,180,255,.7)';
+    [[0.27, 0.95, 0.07], [0.8, 0.93, 0.06]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.ellipse(x * W, y * H, r * W, r * H * 0.3, 0, 0, TAU); ctx.fill(); });
+  }
+  if (season !== 'varm') { // blomster
+    for (let i = 0; i < 12; i++) {
+      const fx = ((i * 0.137 + 0.05) % 1) * W, fy = hy + H * 0.1 + ((i * 0.31) % 1) * H * 0.28;
+      ctx.fillStyle = ['#ff6fa5', '#fff', '#c77dff', '#ffd23f'][i % 4];
+      ctx.beginPath(); ctx.arc(fx, fy, H * 0.012, 0, TAU); ctx.fill();
+    }
+  }
+  drawPalm(ctx, W * 0.14, H * 0.92, H, p.t);
+  const asleep = p.hour >= 21 || p.hour < 7;
+  drawStiltHouse(ctx, W * 0.6, H * 0.9, W, asleep);
+  const kidOut = !p.noKid && !asleep && p.hour >= 8 && p.hour < 20;
+  if (kidOut) drawKid(ctx, W * 0.36, H * 0.95, H, rain ? 'host' : 'sommer', false, p.t);
+  const dark = 0.62 * night + 0.25 * (1 - day) * (1 - night);
+  if (dark > 0.01) { ctx.fillStyle = `rgba(6,10,40,${dark})`; ctx.fillRect(0, hy - hy * 0.75, W, H); }
+  const lit = smooth(0.15, 0.5, dark);
+  const wins = stiltWindows(W * 0.6, H * 0.9, W);
+  if (lit > 0 && !asleep) { ctx.fillStyle = `rgba(255,214,90,${lit})`; wins.forEach(([x, y, w, h]) => ctx.fillRect(x, y, w, h)); }
+  if (asleep) {
+    ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.round(H * 0.06)}px system-ui, sans-serif`;
+    const [x, y] = wins[0];
+    ['z', 'Z', 'z'].forEach((z, i) => { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(p.t * 2 - i); ctx.fillText(z, x + i * H * 0.04, y - i * H * 0.05 - (p.t * 6 % 6)); });
+    ctx.globalAlpha = 1;
+  }
+  if (rain) {
+    ctx.strokeStyle = 'rgba(190,220,255,.8)'; ctx.lineWidth = Math.max(1, H * 0.006); ctx.lineCap = 'round';
+    FALL.forEach((f) => {
+      const y = ((f.y + p.t * 0.5 * f.s) % 1) * H, x = (f.x * W + y * 0.15) % W;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - H * 0.012, y + H * 0.05); ctx.stroke();
+    });
+  }
+  drawClock(ctx, W - H * 0.12, H * 0.12, H * 0.085, p.hour);
+}
+function drawStupa(ctx, x, y, s) {
+  ctx.fillStyle = '#f2c230';
+  ctx.fillRect(x - s * 0.32, y - s * 0.16, s * 0.64, s * 0.16);
+  ctx.fillRect(x - s * 0.24, y - s * 0.28, s * 0.48, s * 0.12);
+  ctx.beginPath(); ctx.arc(x, y - s * 0.28, s * 0.2, Math.PI, 0); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x - s * 0.07, y - s * 0.46); ctx.lineTo(x, y - s * 1.05); ctx.lineTo(x + s * 0.07, y - s * 0.46); ctx.fill();
+  ctx.fillStyle = '#d99a1e';
+  for (let i = 1; i < 5; i++) ctx.fillRect(x - s * 0.06, y - s * (0.5 + i * 0.1), s * 0.12, s * 0.02);
+}
+function drawPalm(ctx, x, y, H, t) {
+  const s = H * 0.5, sway = Math.sin(t * 1.2) * s * 0.02;
+  ctx.strokeStyle = '#9a6b3c'; ctx.lineWidth = s * 0.06; ctx.lineCap = 'round';
+  const tx = x + s * 0.12 + sway, ty = y - s * 0.95;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x - s * 0.05, y - s * 0.5, tx, ty); ctx.stroke();
+  ctx.strokeStyle = '#2f9c4a'; ctx.lineWidth = s * 0.05;
+  [[-0.42, 0.12], [-0.3, -0.12], [0.02, -0.2], [0.3, -0.1], [0.42, 0.14]].forEach(([dx, dy]) => {
+    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx + dx * s * 0.5, ty + dy * s - s * 0.12, tx + dx * s + sway, ty + dy * s + s * 0.1); ctx.stroke();
+  });
+  ctx.fillStyle = '#7a5230';
+  [[-0.03, 0.03], [0.03, 0.04], [0, 0.07]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.arc(tx + dx * s, ty + dy * s, s * 0.035, 0, TAU); ctx.fill(); });
+}
+function stiltWindows(x, y, W) {
+  const w = W * 0.24, h = w * 0.45, b = y - w * 0.22;
+  return [[x - w * 0.34, b - h * 0.7, w * 0.16, h * 0.34], [x + w * 0.18, b - h * 0.7, w * 0.16, h * 0.34]];
+}
+// Hus av tre på påler, med bratt tak.
+function drawStiltHouse(ctx, x, y, W, asleep) {
+  const w = W * 0.24, h = w * 0.45, b = y - w * 0.22;
+  ctx.fillStyle = '#6b4424';
+  for (const k of [-0.42, -0.14, 0.14, 0.42]) ctx.fillRect(x + k * w - w * 0.025, b, w * 0.05, y - b);
+  // trapp opp til døra
+  ctx.strokeStyle = '#6b4424'; ctx.lineWidth = Math.max(1.5, w * 0.025); ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x + w * 0.08, b); ctx.lineTo(x + w * 0.3, y); ctx.moveTo(x - w * 0.06, b); ctx.lineTo(x + w * 0.16, y); ctx.stroke();
+  for (let i = 1; i < 4; i++) { const k = i / 4; ctx.beginPath(); ctx.moveTo(x - w * 0.06 + k * w * 0.22, b + k * (y - b)); ctx.lineTo(x + w * 0.08 + k * w * 0.22, b + k * (y - b)); ctx.stroke(); }
+  ctx.fillStyle = '#b57a45'; ctx.fillRect(x - w / 2, b - h, w, h);
+  ctx.strokeStyle = 'rgba(0,0,0,.15)'; ctx.lineWidth = 1;
+  for (let i = 1; i < 8; i++) { ctx.beginPath(); ctx.moveTo(x - w / 2 + i * w / 8, b - h); ctx.lineTo(x - w / 2 + i * w / 8, b); ctx.stroke(); }
+  ctx.fillStyle = '#c2412d';
+  ctx.beginPath(); ctx.moveTo(x - w * 0.62, b - h); ctx.lineTo(x - w * 0.18, b - h - w * 0.42); ctx.lineTo(x + w * 0.18, b - h - w * 0.42); ctx.lineTo(x + w * 0.62, b - h); ctx.fill();
+  ctx.strokeStyle = '#f2c230'; ctx.lineWidth = Math.max(1.5, w * 0.025);
+  ctx.beginPath(); ctx.moveTo(x - w * 0.18, b - h - w * 0.42); ctx.lineTo(x - w * 0.24, b - h - w * 0.5); ctx.moveTo(x + w * 0.18, b - h - w * 0.42); ctx.lineTo(x + w * 0.24, b - h - w * 0.5); ctx.stroke();
+  stiltWindows(x, y, W).forEach(([wx, wy, ww, wh]) => {
+    ctx.fillStyle = asleep ? '#1b2454' : '#4a2c14'; ctx.fillRect(wx, wy, ww, wh);
+    ctx.strokeStyle = '#f5e6c8'; ctx.lineWidth = Math.max(1.5, w * 0.02); ctx.strokeRect(wx, wy, ww, wh);
+  });
+  ctx.fillStyle = '#6b4424'; ctx.fillRect(x - w * 0.07, b - h * 0.6, w * 0.14, h * 0.6);
 }
 function houseWindows(x, y, W) {
   const w = W * 0.24, h = w * 0.55;
@@ -708,6 +865,7 @@ function sayInfo(key, force) {
 }
 function phaseOf(hour) { return hour >= 6 && hour < 10 ? 'morgen' : hour >= 10 && hour < 16 ? 'dag' : hour >= 16 && hour < 21 ? 'kveld' : 'natt'; }
 function phaseKey(ph, up, elD, d, place) {
+  if (place === 'thai') return ph === 'morgen' ? (up ? 'thMorning' : 'thMorningDark') : ph === 'dag' ? 'thDay' : ph === 'kveld' ? (up ? 'eveningLight' : 'thEveningDark') : 'thNight';
   if (ph === 'morgen') return up ? 'morningLight' : 'morningDark';
   if (ph === 'dag') return up ? 'dayLight' : (place === 'nord' && noonEl(d, place) < 0 ? 'polarNight' : 'dayDark');
   if (ph === 'kveld') return up ? (elD > 12 ? 'eveningSummer' : 'eveningLight') : 'eveningDark';
@@ -715,7 +873,8 @@ function phaseKey(ph, up, elD, d, place) {
 }
 const PHASE_LABEL = {
   morningLight: '🌅 Morgen', morningDark: '🌅 Morgen', dayLight: '☀️ Dag', dayDark: '☀️ Dag', polarNight: '🌌 Mørketid',
-  eveningLight: '🌇 Kveld', eveningSummer: '🌇 Kveld', eveningDark: '🌇 Kveld', night: '🌙 Natt', midnightSun: '🌞 Midnattssol', lightNight: '🌙 Lys natt'
+  eveningLight: '🌇 Kveld', eveningSummer: '🌇 Kveld', eveningDark: '🌇 Kveld', night: '🌙 Natt', midnightSun: '🌞 Midnattssol', lightNight: '🌙 Lys natt',
+  thMorning: '🌅 Morgen', thMorningDark: '🌅 Morgen', thDay: '☀️ Dag', thEveningDark: '🌇 Kveld', thNight: '🌙 Natt'
 };
 
 // ---------- Skjermer ----------
@@ -752,8 +911,8 @@ function startAct(act) {
     Speech.say(T.dayIntro, true);
   } else if (act === 'aar') {
     setUI({ title: 'Årstidene', panel: true, controls: true });
-    G.lastSeason = seasonOf(G.d); G.seasonSince = 0;
-    Speech.say([T.yearIntro, T.tilt], true);
+    G.lastSeason = seasonsAt(G.place).of(G.d); G.seasonSince = 0;
+    Speech.say(G.place === 'thai' ? [T.yearIntro, T.thYear] : [T.yearIntro, T.tilt], true);
   } else {
     G.done = 0;
     $('#progress').innerHTML = '<i></i>'.repeat(5);
@@ -762,8 +921,25 @@ function startAct(act) {
   }
   updatePlay();
 }
+// Årstidsknappene: norske årstider, eller de tre i Thailand.
+let chipsFor = null;
+function seasonChips() {
+  const S = seasonsAt(G.place), key = G.place === 'thai' ? 'thai' : 'norge';
+  if (chipsFor === key) return;
+  chipsFor = key;
+  const box = $('#seasons');
+  box.innerHTML = '';
+  for (const [k, v] of Object.entries(S.list)) {
+    const b = el('button', 'chip', `${v.icon} <span>${v.name}</span>`);
+    b.dataset.season = k;
+    b.addEventListener('click', () => seasonClick(k));
+    box.appendChild(b);
+  }
+}
 function updateChips() {
-  document.querySelectorAll('[data-season]').forEach((b) => b.classList.toggle('on', seasonOf(G.act === 'aar' ? G.dShown : G.d) === b.dataset.season));
+  seasonChips();
+  const of = seasonsAt(G.place).of;
+  document.querySelectorAll('[data-season]').forEach((b) => b.classList.toggle('on', of(G.act === 'aar' ? G.dShown : G.d) === b.dataset.season));
   document.querySelectorAll('[data-place]').forEach((b) => b.classList.toggle('on', G.place === b.dataset.place));
 }
 function updatePlay() { $('#playBtn').textContent = G.auto ? '⏸' : '▶'; }
@@ -953,7 +1129,8 @@ function frame(now) {
   if (!panel.classList.contains('hidden')) {
     const wc = fit(win);
     drawScene(wc.ctx, wc.w, wc.h, scene);
-    const label = mode === 'aar' ? `${SEASON[seasonOf(scene.d)].icon} ${SEASON[seasonOf(scene.d)].name} · ${MONTHS[monthOf(scene.d)]}` : PHASE_LABEL[phaseKey(phaseOf(scene.hour), scene.el > -0.833 * RAD, scene.el / RAD, scene.d, scene.place)];
+    const SS = seasonsAt(scene.place), ss = SS.list[SS.of(scene.d)];
+    const label = mode === 'aar' ? `${ss.icon} ${ss.name} · ${MONTHS[monthOf(scene.d)]}` : PHASE_LABEL[phaseKey(phaseOf(scene.hour), scene.el > -0.833 * RAD, scene.el / RAD, scene.d, scene.place)];
     if ($('#phase').textContent !== label) $('#phase').textContent = label;
   }
 }
@@ -972,12 +1149,13 @@ function drawOrbit(ctx, R, d, t, dpr) {
   const Ry = clamp(R.h / 2 - er * 1.5 - isz, 20, Rx * 0.5), alpha = Math.asin(Ry / Rx);
   const pos = (dd) => { const ph = orbitPhi(dd); return [cx + Rx * Math.cos(ph), cy - Ry * Math.sin(ph), Math.sin(ph)]; };
   // banen, farget etter årstid
+  const S = seasonsAt(G.place);
   const orbitLine = (front) => {
     ctx.lineWidth = Math.max(4, er * 0.16); ctx.lineCap = 'round';
     for (let dd = 0; dd < 365; dd += 3) {
       const a = pos(dd), b = pos(dd + 3);
       if ((a[2] < 0) !== front) continue;
-      ctx.strokeStyle = SEASON[seasonOf(dd + 1.5)].col;
+      ctx.strokeStyle = S.list[S.of(dd + 1.5)].col;
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
     }
   };
@@ -993,12 +1171,13 @@ function drawOrbit(ctx, R, d, t, dpr) {
     ctx.fillText(txt, x, y);
     if (key) G.icons.push({ x, y, r: size * 0.8, key });
   };
-  for (const k of ['vinter', 'var', 'sommer', 'host']) icon(SEASON[k].day + (k === 'vinter' ? 25 : k === 'sommer' ? 23 : 0), SEASON[k].icon, isz, k);
+  if (G.place === 'thai') for (const k of Object.keys(TSEASON)) icon(TSEASON[k].day + (k === 'regn' ? 10 : 0), TSEASON[k].icon, isz, k);
+  else for (const k of ['vinter', 'var', 'sommer', 'host']) icon(SEASON[k].day + (k === 'vinter' ? 25 : k === 'sommer' ? 23 : 0), SEASON[k].icon, isz, k);
   const [tx, ty] = pos(JUL);
   ctx.font = `${Math.round(isz * 0.75)}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
   ctx.fillText('🎄', tx, ty - isz * 0.15);
   const [jx, jy] = pos(MAI17);
-  drawFlag(ctx, jx, jy, isz * 0.32, 1);
+  if (G.place !== 'thai') drawFlag(ctx, jx, jy, isz * 0.32, 1);
   const [x, y, depth] = pos(d);
   const g = orbitGeom(d, alpha);
   const sr = Math.min(er * 1.15, Ry * 0.8);
@@ -1034,14 +1213,14 @@ function narrateDay(L, now) {
   }
 }
 function narrateYear(now) {
-  const s = seasonOf(G.dShown);
+  const S = seasonsAt(G.place), s = S.of(G.dShown);
   if (s !== G.lastSeason) { G.lastSeason = s; G.seasonSince = now; G.seasonSaid = false; }
   if (!G.seasonSaid && G.seasonSince && now - G.seasonSince > 400 && !G.drag && G.targetD == null) {
-    G.seasonSaid = true; Snd.chime(); sayInfo(SEASON[s].say); updateChips();
+    G.seasonSaid = true; Snd.chime(); sayInfo(S.list[s].say); updateChips();
   }
   // jul og 17. mai
   const near = (x) => Math.abs(((G.dShown - x + 182.5) % 365 + 365) % 365 - 182.5) < 2;
-  const ev = near(JUL) ? 'jul' : near(MAI17) ? 'mai' : null;
+  const ev = near(JUL) ? 'jul' : near(MAI17) && G.place !== 'thai' ? 'mai' : null;
   if (ev && ev !== G.lastEvent && !Speech.busy) { G.lastEvent = ev; Snd.chime(); Speech.say(T[ev]); }
   if (!ev) G.lastEvent = null;
 }
@@ -1064,7 +1243,7 @@ space.addEventListener('pointerdown', (e) => {
   } else if (G.mode === 'aar') {
     const hit = G.icons.find((i) => Math.hypot(p.x - i.x, p.y - i.y) < i.r);
     G.auto = false; updatePlay();
-    if (hit) { Snd.pop(); G.targetD = SEASON[hit.key].day; return; }
+    if (hit) { Snd.pop(); G.targetD = seasonsAt(G.place).list[hit.key].day; return; }
     const nearEarth = Math.hypot(p.x - L.ex, p.y - L.ey) < L.er * 2.2;
     G.drag = { orbit: true };
     if (nearEarth) G.targetD = null; else G.targetD = orbitDay(p);
@@ -1107,25 +1286,27 @@ $('#soundBtn').addEventListener('click', () => { Snd.init(); Snd.setOn(!Snd.on);
 $('#moreBtn').addEventListener('click', () => { Snd.pop(); closeParty(); startAct('lek'); });
 $('#partyHome').addEventListener('click', () => { Snd.pop(); closeParty(); showMenu(); });
 $('#playBtn').addEventListener('click', () => { Snd.pop(); G.auto = !G.auto; G.targetD = null; updatePlay(); });
-document.querySelectorAll('[data-season]').forEach((b) => b.addEventListener('click', () => {
+function seasonClick(s) {
   Snd.pop();
-  const s = b.dataset.season;
-  if (G.act === 'aar') { G.auto = false; updatePlay(); G.targetD = SEASON[s].day; return; }
+  const S = seasonsAt(G.place).list[s];
+  if (G.act === 'aar') { G.auto = false; updatePlay(); G.targetD = S.day; return; }
   const hour = G.mode === 'dag' ? local(dayGeom(G.d), G.place, G.rot).hour : 12;
-  G.d = SEASON[s].day;
+  G.d = S.day;
   G.rot = rotForHour(G.place, hour); // samme klokkeslett, ny årstid
   G.lastPhase = null; G.phaseSince = performance.now() + 6000; G.lastUp = null;
   updateChips();
-  sayInfo(SEASON[s].say);
-}));
+  sayInfo(S.say);
+}
 document.querySelectorAll('[data-place]').forEach((b) => b.addEventListener('click', () => {
   Snd.pop();
   const hour = local(dayGeom(G.d), G.place, G.rot).hour;
   G.place = b.dataset.place; store.set('place', G.place);
   G.rot = rotForHour(G.place, hour);
-  G.lastPhase = null; G.lastUp = null; G.phaseSince = performance.now() + 2500;
+  G.lastPhase = null; G.lastUp = null; G.phaseSince = performance.now() + (G.place === 'thai' ? 9000 : 2500);
+  G.lastSeason = seasonsAt(G.place).of(G.dShown); // ikke si årstiden med en gang
   updateChips();
-  Speech.say(G.place === 'nord' ? T.north : T.south);
+  if (G.place !== 'thai') Speech.say(G.place === 'nord' ? T.north : T.south);
+  else Speech.say([T.thai, G.act === 'aar' ? T.thYear : T.thDayLen], true);
 }));
 $('#heroCanvas').addEventListener('click', () => {
   Snd.init();
@@ -1154,5 +1335,5 @@ function drawIcon(cv, maskable) {
 }
 
 // Til testene og verktøyene.
-window.JS = { drawIcon, G, T, SHORT, PRAISE, allPhrases, voiceKey, startAct, nextRound, showMenu, Speech, Snd, local, dayGeom, rotForHour, seasonOf, lightHours, noonEl, closeParty, SEASON };
+window.JS = { drawIcon, thSeasonOf, TSEASON, G, T, SHORT, PRAISE, allPhrases, voiceKey, startAct, nextRound, showMenu, Speech, Snd, local, dayGeom, rotForHour, seasonOf, lightHours, noonEl, closeParty, SEASON };
 })();

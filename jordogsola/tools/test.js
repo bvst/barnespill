@@ -32,11 +32,14 @@ const phrases = require('./phrases.json');
       const el = (d, place, h) => local(dayGeom(d), place, rotForHour(place, h)).el * 180 / Math.PI;
       return { osloSommer: el(172, 'sor', 12), osloVinter: el(355, 'sor', 12), tromsoMidnatt: el(172, 'nord', 0), tromsoVinter: el(355, 'nord', 12),
         lysOsloSommer: JS.lightHours(172, 'sor').filter(Boolean).length, lysOsloVinter: JS.lightHours(355, 'sor').filter(Boolean).length,
-        hour: local(dayGeom(100), 'sor', rotForHour('sor', 15.5)).hour };
+        hour: local(dayGeom(100), 'sor', rotForHour('sor', 15.5)).hour,
+        thaiJuni: el(172, 'thai', 12), thaiDes: el(355, 'thai', 12), thaiApril: JS.noonEl(115, 'thai') * 180 / Math.PI,
+        lysThaiJuni: JS.lightHours(172, 'thai').filter(Boolean).length, lysThaiDes: JS.lightHours(355, 'thai').filter(Boolean).length };
     });
     const near = (a, b, tol) => Math.abs(a - b) < tol;
     if (!near(sky.osloSommer, 53.5, 1) || !near(sky.osloVinter, 6.6, 1) || sky.tromsoMidnatt < 0 || sky.tromsoVinter > 0 ||
-      !near(sky.lysOsloSommer, 19, 1.5) || !near(sky.lysOsloVinter, 6, 1.5) || !near(sky.hour, 15.5, 0.01)) errors.push('sola står feil: ' + JSON.stringify(sky));
+      !near(sky.lysOsloSommer, 19, 1.5) || !near(sky.lysOsloVinter, 6, 1.5) || !near(sky.hour, 15.5, 0.01) ||
+      !near(sky.thaiJuni, 80.3, 1) || !near(sky.thaiDes, 52.8, 1) || sky.thaiApril < 89 || !near(sky.lysThaiJuni, 12, 1.1) || !near(sky.lysThaiDes, 12, 1.1)) errors.push('sola står feil: ' + JSON.stringify(sky));
 
     // Dag og natt
     await page.click('.act[data-act="dag"]');
@@ -57,6 +60,16 @@ const phrases = require('./phrases.json');
       await page.waitForTimeout(250);
       if (vp.name === 'ipad' || h === 0.5) await shot(page, `${vp.name}-dag-${season}-${place}-${h}`);
     }
+    // Thailand: egne årstider og thailandsk flagg
+    await page.click('[data-place="thai"]');
+    for (const [season, h] of [['varm', 12], ['regn', 9], ['kjolig', 22]]) {
+      await page.click(`[data-season="${season}"]`);
+      await page.evaluate((h) => { JS.G.rot = JS.rotForHour('thai', h); JS.G.vel = 0; }, h);
+      await page.waitForTimeout(250);
+      if ((await page.evaluate(() => JS.thSeasonOf(JS.G.d))) !== season) errors.push(`${vp.name}: Thailand ${season} ble feil`);
+      if (vp.name !== 'mobil-ligg' || season === 'regn') await shot(page, `${vp.name}-dag-thai-${season}-${h}`);
+    }
+    await page.click('[data-place="sor"]');
     await page.click('#playBtn'); await page.waitForTimeout(700); await page.click('#playBtn');
 
     // Årstidene
@@ -71,6 +84,19 @@ const phrases = require('./phrases.json');
       await page.waitForTimeout(200);
       if (vp.name === 'ipad' || s === 'sommer') await shot(page, `${vp.name}-aar-${s}`);
     }
+    // Årstidene i Thailand
+    await page.click('[data-place="thai"]');
+    for (const s of ['regn', 'kjolig', 'varm']) {
+      await page.click(`[data-season="${s}"]`);
+      await page.waitForFunction(() => JS.G.targetD == null, null, { timeout: 8000 }).catch(() => errors.push(vp.name + ': jorda kom ikke fram til ' + s));
+      const got = await page.evaluate(() => JS.thSeasonOf(JS.G.dShown));
+      if (got !== s) errors.push(`${vp.name}: Thailand ${s} ga ${got}`);
+      await page.waitForTimeout(200);
+      if (vp.name === 'ipad' || s === 'varm') await shot(page, `${vp.name}-aar-thai-${s}`);
+    }
+    await page.click('[data-place="sor"]');
+    await page.click('[data-season="sommer"]');
+    await page.waitForFunction(() => JS.G.targetD == null, null, { timeout: 8000 });
     // dra jorda rundt sola
     const O = await page.evaluate(() => JS.G.layout);
     const d0 = await page.evaluate(() => JS.G.dShown);
