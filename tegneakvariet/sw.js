@@ -1,5 +1,5 @@
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
-const CACHE = 'tegneakvariet-v4';
+const CACHE = 'tegneakvariet-v5';
 const FILES = [
   './',
   './index.html',
