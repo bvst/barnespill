@@ -54,6 +54,26 @@ const wait = (p, ms) => p.waitForTimeout(ms);
         await page.click('#card .ok', { force: true }); await wait(page, 150); continue;
       }
       if (st.task) {
+        await wait(page, 1200);
+        // Alt barnet skal trykke på, må synes: ikke bak tekstboksen eller topplinjen, og ikke utenfor skjermen.
+        const hidden = await page.evaluate(() => {
+          const G = RK.game; const step = G.part.scenes[G.sceneIdx].steps[G.stepIdx];
+          const ids = [].concat(step.targets || [], step.bushes || [], step.target || [], step.item || [], step.bird || []).filter((id) => step.task !== 'count' || id);
+          const tb = document.querySelector('#textbox').getBoundingClientRect();
+          const top = document.querySelector('#topbar').getBoundingClientRect();
+          const out = [];
+          for (const id of ids) {
+            const a = G.actors[id]; if (!a || a.hide) continue;
+            const r = a.el.getBoundingClientRect();
+            const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+            const underText = cy > tb.top - 4 && cx > tb.left && cx < tb.right;
+            const offscreen = cx < 0 || cx > innerWidth || cy < top.bottom || r.bottom > innerHeight + 2;
+            const lowHalfHidden = r.bottom > tb.top + r.height * 0.25 && cx > tb.left && cx < tb.right;
+            if (underText || offscreen || lowHalfHidden) out.push(id + ' ' + JSON.stringify({ top: Math.round(r.top), bottom: Math.round(r.bottom), cx: Math.round(cx), textTop: Math.round(tb.top) }));
+          }
+          return out;
+        });
+        check(!hidden.length, name + ': ' + tag + ' hidden: ' + hidden.join('; '));
         await page.evaluate(async (task) => {
           const G = RK.game; const step = G.part.scenes[G.sceneIdx].steps[G.stepIdx];
           const svg = document.querySelector('#stage');

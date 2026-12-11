@@ -191,7 +191,7 @@ function bush(v) {
     <g fill="#ffb3c7">${[[-60, -80], [40, -120], [80, -60], [-20, -40]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="8"/>`).join('')}</g></g>`;
 }
 function ring() {
-  return `<g class="sparkly"><circle cx="0" cy="0" r="56" fill="#fff8" class="glow"/><circle cx="0" cy="0" r="26" fill="none" stroke="${GOLD}" stroke-width="10"/><path d="M-12 -26 L0 -50 L12 -26 Z" fill="#69d0ff" stroke="#fff" stroke-width="2"/></g>`;
+  return `<g class="sparkly"><circle cx="0" cy="0" r="110" fill="transparent"/><circle cx="0" cy="0" r="70" fill="#fff8"/><circle cx="0" cy="0" r="36" fill="none" stroke="${GOLD}" stroke-width="13"/><path d="M-16 -36 L0 -68 L16 -36 Z" fill="#69d0ff" stroke="#fff" stroke-width="3"/></g>`;
 }
 
 RK.art = {
@@ -207,7 +207,7 @@ RK.art = {
     return '';
   },
   // Høyde (omtrent) for treffområde og navneskilt
-  height(kind) { return { totsakan: 580, deer: 300, sadayu: 300, bush: 170, ring: 60 }[kind] || 400; },
+  height(kind) { return { totsakan: 580, deer: 300, sadayu: 300, bush: 170, ring: 110 }[kind] || 400; },
 };
 
 /* ---------- Bakgrunner (1600 x 900) ---------- */
@@ -260,22 +260,24 @@ RK.BG = {
     palm(1250, 760, 0.9) + hut(1360, 790) + tree(660, 690, 0.6, ['#4aa868', '#5cba78', '#70ca8a']) + grass('#79c15a') +
     `<g fill="#ffe36e">${[[200, 840], [520, 860], [900, 850], [1180, 870], [1480, 850]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="8"/>`).join('')}</g>`,
   forest2: () => sky('#a8e2bb', '#eafcd6') + tree(80, 760, 1.3) + tree(300, 720, 0.9) + tree(560, 700, 0.7) + tree(1000, 700, 0.75) + tree(1300, 730, 1.1) + tree(1560, 760, 1.3) + grass('#6db552'),
-  longka: () => sky('#4b2d7f', '#e58a6a') + `<circle cx="1300" cy="200" r="70" fill="#ffd98a"/>` +
+  longka: () => sky('#4b2d7f', '#e58a6a') + orb(`<circle cx="1300" cy="200" r="70" fill="#ffd98a"/>`) +
     `<path d="M300 700 Q800 520 1300 700 Z" fill="#3a2a5a"/>` +
     `<g fill="#2b1d4a">${[[520, 640, 0.9], [800, 600, 1.2], [1080, 640, 0.9]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-60" y="-160" width="120" height="160"/><path d="M-80 -160 L0 -330 L80 -160 Z"/><path d="M-6 -320 L0 -400 L6 -320 Z"/></g>`).join('')}</g>` +
     `<rect x="0" y="700" width="1600" height="200" fill="#2e5d9a"/>` + waves(740, '#5d8fcf') + waves(800, '#5d8fcf') + waves(860, '#5d8fcf') +
     `<path d="M380 900 Q800 780 1220 900 Z" fill="#7a5a3a"/>`,
   sky: () => sky('#5fb8ff', '#d6f0ff') + cloud(200, 200, 1.2) + cloud(700, 120, 0.8) + cloud(1400, 260, 1) + cloud(1100, 700, 1.4, 0.8) +
     `<path d="M0 900 Q400 820 800 860 T1600 840 V900 Z" fill="#4c9a5a"/>` + cloud(300, 780, 1.6, 0.85),
-  garden: () => sky('#1f2a5a', '#5a4a8a') + `<circle cx="1280" cy="170" r="70" fill="#fff6d0"/><g fill="#fff">${[[200, 120], [420, 80], [700, 160], [960, 90], [1500, 120], [1100, 230], [300, 260]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3"/>`).join('')}</g>` +
+  garden: () => sky('#1f2a5a', '#5a4a8a') + orb(`<circle cx="1280" cy="170" r="70" fill="#fff6d0"/>`) + `<g fill="#fff">${[[200, 120], [420, 80], [700, 160], [960, 90], [1500, 120], [1100, 230], [300, 260]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3"/>`).join('')}</g>` +
     tree(250, 760, 1.2, ['#2a5a4a', '#33705a', '#3f8a6a']) + tree(1350, 760, 1.2, ['#2a5a4a', '#33705a', '#3f8a6a']) +
     `<g>${[[200, 560], [300, 500], [1300, 520], [1420, 580], [1250, 600], [380, 600]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="16" fill="#ff7a5a"/>`).join('')}</g>` +
     grass('#2f6a4a') + `<g>${Array.from({ length: 14 }, (_, i) => `<circle cx="${60 + i * 115}" cy="${830 + (i % 3) * 18}" r="12" fill="${['#ff9ab8', '#ffd36e', '#c9a0ff'][i % 3]}"/>`).join('')}</g>`,
-  shore: () => sky('#8fd3ff', '#fff3d6') + cloud(400, 140, 1) + `<circle cx="1350" cy="160" r="60" fill="#fff2a8"/>` +
+  shore: () => sky('#8fd3ff', '#fff3d6') + cloud(400, 140, 1) + orb(`<circle cx="1350" cy="160" r="60" fill="#fff2a8"/>`) +
     `<rect x="0" y="560" width="1600" height="200" fill="#3d8fd6"/>` + waves(600, '#7fbef0') + waves(660, '#7fbef0') +
     `<path d="M1300 560 q80 -70 160 0 Z" fill="#6a7a9a" opacity=".6"/>` +
     `<path d="M0 900 L0 740 Q800 700 1600 760 V900 Z" fill="#f0d49a"/>` + palm(120, 800, 1) + palm(1500, 790, 0.9),
 };
+RK.SKY = { city: '#8fd3ff', throne: '#b8323b', road: '#9edcff', forest: '#b6ecc7', forest2: '#a8e2bb', longka: '#4b2d7f', sky: '#5fb8ff', garden: '#1f2a5a', shore: '#8fd3ff' };
+const orb = (s) => (RK.sideView ? '' : s);
 RK.GROUND = { city: '#9ccf6a', throne: '#6b2a2a', road: '#d9b880', forest: '#79c15a', forest2: '#6db552', longka: '#7a5a3a', sky: '#4c9a5a', garden: '#2f6a4a', shore: '#f0d49a' };
 RK.BG_DEFS = () => [['#8fd3ff', '#fff0c4'], ['#9edcff', '#e8ffd8'], ['#b6ecc7', '#f4ffe0'], ['#a8e2bb', '#eafcd6'], ['#4b2d7f', '#e58a6a'], ['#5fb8ff', '#d6f0ff'], ['#1f2a5a', '#5a4a8a'], ['#8fd3ff', '#fff3d6']].map(([a, b]) => grad(a, b)).join('');
 })();

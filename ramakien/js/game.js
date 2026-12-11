@@ -61,7 +61,7 @@ const stage = () => $('#stage');
 
 function buildScene(scene) {
   const svg = stage();
-  svg.querySelector('#bg').innerHTML = RK.BG[scene.bg]() + `<rect x="-400" y="880" width="2400" height="200" fill="${RK.GROUND[scene.bg]}"/>`;
+  svg.querySelector('#bg').innerHTML = bgHtml(scene.bg);
   const layer = svg.querySelector('#actors'); layer.innerHTML = '';
   svg.querySelector('#fx').innerHTML = '';
   G.actors = {}; G.busy = {};
@@ -79,6 +79,35 @@ function buildScene(scene) {
   const dots = $('#dots'); dots.innerHTML = '';
   G.part.scenes.forEach((s, i) => { const d = document.createElement('i'); if (i < G.sceneIdx) d.className = 'done'; if (i === G.sceneIdx) d.className = 'now'; dots.appendChild(d); });
 }
+/* Bakgrunnen er 1600 bred. På brede skjermer speiles den ut til sidene, og bakken fortsetter nedover. */
+function bgHtml(bg) {
+  RK.sideView = true; const side = RK.BG[bg](); RK.sideView = false; // sidene uten sol og måne
+  return `<rect x="-1700" y="-1500" width="5000" height="1510" fill="${RK.SKY[bg]}"/><defs><g id="bgside">${side}</g></defs>` +
+    `<use href="#bgside" transform="matrix(-1 0 0 1 3 0)"/><use href="#bgside" transform="matrix(-1 0 0 1 3197 0)"/>${RK.BG[bg]()}` +
+    `<rect x="-1700" y="880" width="5000" height="1200" fill="${RK.GROUND[bg]}"/>`;
+}
+/* Scenen skaleres slik at det viktige i bildet (fra y ≈ 140 og ned til føttene, y ≈ 850) får plass over tekstboksen.
+   Er skjermen bredere, vises mer til sidene; er den smalere, vises hele bredden og mer himmel over. */
+const SCENE_TOP = 140, SCENE_BOTTOM = 850;
+let tbMax = { land: 0, port: 0 };
+function fit() {
+  const svg = stage(); const r = svg.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const land = innerWidth > innerHeight;
+  let avail = r.height;
+  if (land) {
+    // Tekstboksen ligger over scenen. Bruk den høyeste tekstboksen vi har sett, så bildet ikke hopper for hver setning.
+    const tb = $('#textbox').getBoundingClientRect();
+    const h = r.bottom - tb.top;
+    if (h > tbMax.land) tbMax.land = h;
+    avail = r.height - tbMax.land - 8;
+  }
+  const s = Math.min(r.width / 1600, avail / (SCENE_BOTTOM - SCENE_TOP));
+  const wu = r.width / s, hu = r.height / s;
+  const y0 = Math.min(SCENE_TOP, SCENE_BOTTOM - avail / s);
+  svg.setAttribute('viewBox', `${(800 - wu / 2).toFixed(1)} ${y0.toFixed(1)} ${wu.toFixed(1)} ${hu.toFixed(1)}`);
+}
+G.fit = fit;
 function draw(id) { const a = G.actors[id]; a.inner.innerHTML = RK.art.actor(a.kind, a.mood); }
 function place(id, ms) {
   const a = G.actors[id];
@@ -103,7 +132,7 @@ function op(o) {
   const [kind, id, p, ms] = o;
   const a = G.actors[id];
   switch (kind) {
-    case 'bg': stage().querySelector('#bg').innerHTML = RK.BG[id]() + `<rect x="-400" y="880" width="2400" height="200" fill="${RK.GROUND[id]}"/>`; return 0;
+    case 'bg': stage().querySelector('#bg').innerHTML = bgHtml(id); return 0;
     case 'put': Object.assign(a, p); place(id, 0); return 0;
     case 'go': return go(id, p, ms || 800);
     case 'hide': a.hide = true; place(id, 0); return 0;
@@ -140,6 +169,7 @@ function startPart(p, sceneIdx) {
   A.init();
   G.part = p; G.sceneIdx = sceneIdx || 0;
   show('play');
+  fit();
   runScene();
 }
 async function runScene() {
@@ -483,10 +513,11 @@ function book() {
 function home() { G.running++; clearTasks(); A.stop(); $('#card').hidden = true; $('#bignum').hidden = true; $('#bar').hidden = true; G.waitNext = null; menu(); }
 function boot() {
   $('#defs').innerHTML = `<defs>${RK.BG_DEFS()}</defs>`;
-  $('#stage').innerHTML = `<g id="bg"></g><g id="actors"></g><g id="fx"></g>`;
-  // På tvers ligger tekstboksen over scenen, så scenen får litt ekstra bakke nederst.
-  const fit = () => { $('#stage').setAttribute('viewBox', innerWidth > innerHeight ? '0 0 1600 1010' : '0 0 1600 900'); };
-  addEventListener('resize', fit); fit();
+  // Figurene klippes ved kanten av selve scenen (0–1600), så de kan gå inn og ut av bildet også på brede skjermer.
+  $('#stage').innerHTML = `<defs><clipPath id="sceneClip"><rect x="0" y="-2000" width="1600" height="2880"/></clipPath></defs><g id="bg"></g><g id="actors" clip-path="url(#sceneClip)"></g><g id="fx"></g>`;
+  $('#stage').setAttribute('preserveAspectRatio', 'xMidYMin meet');
+  addEventListener('resize', () => { tbMax = { land: 0, port: 0 }; fit(); });
+  if (window.ResizeObserver) new ResizeObserver(() => fit()).observe($('#textbox'));
   $('#startBtn').onclick = () => { A.init(); A.sfx.tap(); menu(true); };
   $('#next').onclick = () => { nextPressed(); };
   $('#homeBtn').onclick = () => { A.sfx.tap(); home(); };
