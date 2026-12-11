@@ -1097,10 +1097,19 @@ function drawGuide() {
   const w = guide.width, h = guide.height;
   gctx.clearRect(0, 0, w, h);
   gctx.save();
-  gctx.setLineDash([w * 0.018, w * 0.014]); gctx.lineWidth = w * 0.006; gctx.lineCap = gctx.lineJoin = 'round';
-  gctx.strokeStyle = 'rgba(40,110,190,.32)';
-  GUIDES[D.kind](gctx, w, h); gctx.stroke();
-  gctx.fillStyle = 'rgba(40,110,190,.25)';
+  // Hjelpestreken må synes godt, også på iPad i dagslys: mørk blå, tykke prikker og en svak farge inni formen.
+  if (D.kind === 'jelly') {   // bare hatten fylles, ikke mellom tentaklene
+    gctx.beginPath(); gctx.ellipse(w * 0.5, h * 0.5, w * 0.27, h * 0.36, 0, Math.PI, 0); gctx.closePath();
+    gctx.fillStyle = 'rgba(47,164,224,.12)'; gctx.fill();
+    GUIDES.jelly(gctx, w, h);
+  } else {
+    GUIDES[D.kind](gctx, w, h);
+    gctx.fillStyle = 'rgba(47,164,224,.12)'; gctx.fill();
+  }
+  gctx.setLineDash([w * 0.022, w * 0.016]); gctx.lineWidth = Math.max(3, w * 0.0095); gctx.lineCap = gctx.lineJoin = 'round';
+  gctx.strokeStyle = 'rgba(29,78,150,.62)';
+  gctx.stroke();
+  gctx.fillStyle = 'rgba(29,78,150,.45)';
   for (const [ex, ey] of EYES[D.kind]) { gctx.beginPath(); gctx.arc(w * ex, h * ey, w * 0.018, 0, TAU); gctx.fill(); }
   gctx.restore();
 }

@@ -13,7 +13,7 @@ Et rolig tegnespill laget for iPad. Barna tegner sitt eget sjødyr, trykker ✅ 
 - **Vipp iPaden:** vannet skvulper, maten triller og boblene driver. iOS spør én gang om lov til å bruke bevegelse.
 
 ## Tegnebordet
-- Velg dyr øverst: 🐟 fisk, manet, krabbe eller ⭐ sjøstjerne. Dyret får en stiplet hjelpestrek, og hvert dyr beveger seg på sin egen måte. Fisken svømmer og logrer med halen, maneten pumper seg oppover, og krabben og sjøstjerna går på sanden.
+- Velg dyr øverst: 🐟 fisk, manet, krabbe eller ⭐ sjøstjerne. Dyret får en tydelig stiplet hjelpestrek (mørk blå, med en svak farge inni formen), og hvert dyr beveger seg på sin egen måte. Fisken svømmer og logrer med halen, maneten pumper seg oppover, og krabben og sjøstjerna går på sanden.
 - **Fri tegning** (regnbue-krusedulla til høyre øverst): ingen prikker å følge, så barnet kan tegne hva det vil. Arket bruker da all plassen som er ledig på skjermen (på en mobil blir det mye større enn 4:3-arket). Tegningen svever rundt i akvariet som en fisk, men speilvendes ikke, så bokstaver og hus står riktig vei.
 - På mobil er knappene rundt arket mindre og ligger tettere, så arket får mest mulig plass.
 - 12 farger (også regnbue), tre tykkelser, 🪣 fyllbøtte (fyller bare lukkede områder), 🧽 viskelær og 👀 øyne som stempel.
