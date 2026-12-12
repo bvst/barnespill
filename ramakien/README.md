@@ -36,13 +36,18 @@ Alt innholdet ligger i `js/story.js` (`RK.PARTS`) og `js/words.js`:
 Planen videre: **Del 2:** Hanuman, den hvite apen (หนุมาน). **Del 3:** Broen over havet (จองถนน). **Del 4:** Det store slaget i Longka.
 
 ## Lyd og tale
-Spillet bruker taleklipp fra `voice/` hvis de finnes, ellers enhetens egen talesyntese: en norsk stemme (`nb`/`no`/`nn`) for fortelleren og en thai stemme (`th`) for thai-ordene. Finnes ikke riktig stemme, er spillet stille i stedet for å bruke en stemme med feil språk. iPad og iPhone har begge stemmene. Taleklippene er ikke laget ennå. Norsk lages med en norsk ElevenLabs-stemme (Mia Starset), thai bare med en thai stemme (sett `VOICE_ID_TH`). Nye klipp skal lyttes gjennom av eieren før de tas i bruk:
+Spillet bruker taleklipp fra `voice/` når de står i `voice/index.json`. Ellers bruker det enhetens egen talesyntese: en norsk stemme (`nb`/`no`/`nn`) for fortelleren og en thai stemme (`th`) for thai-ordene. Finnes ikke riktig stemme, er spillet stille i stedet for å bruke en stemme med feil språk.
+
+Taleklippene lages med **Piper** (gratis, kjører lokalt), som i «Hos Yai i Thailand» og «Jorda og sola». Fortelleren bruker den norske stemmen `no_NO-talesyntese-medium`, og thai-ordene og navnene bruker den thailandske stemmen `th_TH-tsync2-medium`. Tekstene hentes automatisk fra `words.js` og `story.js` (`tools/texts.js`). Hvert klipp får et navn ut fra teksten sin, så når en setning endres, lages bare den på nytt.
 
 ```sh
-ELEVENLABS_API_KEY=... node tools/make-voice.js   # lager bare klippene som mangler, og oppdaterer voice/index.json
+node tools/make-voice-piper.js            # lager klippene som mangler
+node tools/make-voice-piper.js --sample   # noen få klipp til gjennomlytting i voice-sample/
+python3 tools/check-voice.py              # grov sjekk med talegjenkjenning (Whisper)
+node tools/make-voice-piper.js --enable   # tar klippene i bruk (skriver voice/index.json)
 ```
 
-Tekstene hentes automatisk fra `words.js` og `story.js`. Hvert klipp får et navn ut fra teksten sin, så når en setning endres, lages bare den på nytt. Etterpå øker du versjonen i `CACHE` i `sw.js`. Service workeren lagrer alle klippene i `voice/index.json` for bruk uten nett.
+Klippene skal lyttes gjennom av eieren før de tas i bruk (se CLAUDE.md). Etter `--enable` øker du `CACHE` i `sw.js`. Service workeren lagrer da alle klippene for bruk uten nett. `tools/make-voice.js` kan lage klippene med ElevenLabs i stedet.
 
 ## Offline og installasjon
 Det virker som de andre spillene: forsiden registrerer `sw.js`, så spillet lastes ned når forsiden åpnes med nett. Spillet laster `barnelas.js` som de andre spillene, og ber om `audioSession` «playback» slik at lyden virker i lydløs modus på iPhone/iPad. All grafikk er tegnet med kode (SVG). Fremgang, ord og stjerner lagres på enheten. Spillet virker både på høykant og på tvers.
