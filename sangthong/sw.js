@@ -1,6 +1,6 @@
 // Service worker: lagrer hele spillet (også taleklippene i voice/index.json) slik at det virker uten nett.
 // Øk versjonen i CACHE når du endrer filene. Sletter bare sine egne cacher (prefiks "sangthong-").
-const CACHE = 'sangthong-v1';
+const CACHE = 'sangthong-v2';
 const FILES = [
   './',
   './index.html',

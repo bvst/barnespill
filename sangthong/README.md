@@ -30,7 +30,7 @@ Historien følger teaterteksten til kong Rama II, men noen ting er dempet eller 
 ## Lyd og tale
 Spillet bruker taleklipp fra `voice/` når de står i `voice/index.json`. Ellers bruker det enhetens egen talesyntese: en norsk stemme (`nb`/`no`/`nn`) for fortelleren og en thai stemme (`th`) for thai-ordene. Finnes ikke riktig stemme, er spillet stille i stedet for å bruke en stemme med feil språk.
 
-Taleklippene er laget med **Piper**: norsk forteller med `no_NO-talesyntese-medium`, og thai ord og navn med `th_TH-tsync2-medium`. Navn og thai ord inni norske setninger sies også med thai stemme. I teksten skrives de som `{sang}` (navn fra `RK.NAMES`) eller `{th:ขอบคุณ=khop khun}`.
+Taleklippene er laget med **Piper** og er tatt i bruk: norsk forteller med `no_NO-talesyntese-medium`, og thai ord og navn med `th_TH-tsync2-medium`. Navn og thai ord inni norske setninger sies også med thai stemme. I teksten skrives de som `{sang}` (navn fra `RK.NAMES`) eller `{th:ขอบคุณ=khop khun}`.
 
 ```sh
 node tools/make-voice-piper.js            # lager klippene som mangler
