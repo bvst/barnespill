@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Sang Thong</title>
+<meta name="description" content="Eventyret om prinsen som ble født i et gullskjell – lær historien og thai-ord underveis.">
+<meta name="theme-color" content="#c98a13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sang Thong">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script src="barnelas.js"></script>
+</head>
+<body>
+<svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<section id="title" class="screen">
+  <div id="titleArt" class="art"></div>
+  <div class="titleBox">
+    <h1>Sang Thong</h1>
+    <div class="thai" lang="th">สังข์ทอง</div>
+    <p>Eventyret om prinsen i gullskjellet</p>
+    <button id="startBtn" class="big">▶ Start</button>
+  </div>
+  <a id="back" href="../">Alle spill</a>
+</section>
+
+<section id="menu" class="screen" hidden>
+  <header><h1>Sang Thong <span lang="th">สังข์ทอง</span></h1><div id="menuStars"></div>
+    <button id="bookBtn" class="small">📖 Ordboka</button><button class="small muteBtn">🔊</button></header>
+  <div id="parts"></div>
+  <a class="backlink" href="../">Alle spill</a>
+</section>
+
+<section id="play" class="screen" hidden>
+  <svg id="stage" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMin meet"></svg>
+  <div id="topbar"><button id="homeBtn" class="icon">🏠</button><div id="chapter"></div><div id="dots"></div><button class="icon muteBtn">🔊</button></div>
+  <div id="textbox"><button id="replay" class="icon" aria-label="Hør igjen">🔁</button><div id="text"></div><button id="next" class="icon" aria-label="Videre">▶</button></div>
+  <div id="bignum" hidden></div>
+  <div id="bar" hidden><div></div></div>
+  <div id="card" hidden></div>
+</section>
+
+<section id="quiz" class="screen" hidden>
+  <button id="quizHome" class="icon corner">🏠</button>
+  <div id="quizBox"></div>
+</section>
+
+<section id="done" class="screen" hidden><div id="doneBox"></div></section>
+
+<section id="book" class="screen" hidden>
+  <header><button id="bookHome" class="icon">🏠</button><h1>📖 Ordboka mi</h1><button class="icon muteBtn">🔊</button></header>
+  <div id="bookGrid"></div>
+</section>
+
+<script src="js/words.js"></script>
+<script src="js/story.js"></script>
+<script src="js/story2.js"></script>
+<script src="js/story3.js"></script>
+<script src="js/story4.js"></script>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+</script>
+</body>
+</html>

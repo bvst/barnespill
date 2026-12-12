@@ -18,6 +18,7 @@ Spillene er delt i grupper, i samme rekkefølge som på forsiden.
 |---|---|---|
 | 🇹🇭 Hos Yai i Thailand | [`thailand/`](thailand/) | Besøk Yai i Khao Wong i Isan. Dyrk ris gjennom årstidene med vannbøffel og bang fai-rakett, handle frukt på markedet og betal med baht, lær skikker (wai, sko av, tak bat, åndehuset), feir Songkran, Bun Bang Fai og Loi Krathong, og kle opp en Phu Thai-dukke. Norsk tale med thailandske ord skrevet på thai og sagt med thailandsk stemme. |
 | 👹 Ramakien | [`ramakien/`](ramakien/) | Fortellerspill om Ramakien, Thailands kjente eventyr om prins Pra Ram og trollkongen Totsakan (troll = ยักษ์ *yák*). Barnet lærer historien og thai-ord underveis, med oppgaver, ordbok og quiz. Fire deler: Gullhjorten, Hanuman, Broen over havet og Det store slaget. Norsk tale, thai-ordene med thai stemme. |
+| 🐚 Sang Thong | [`sangthong/`](sangthong/) | Fortellerspill om Sang Thong, det thailandske eventyret om prinsen som ble født i et gullskjell, vokste opp hos jak-dama Phanthurat og gjemte seg i forkledningen Chao Ngo. Fire deler: Gullskjellet, Jak-mor Phanthurat, Chao Ngo og blomsterkransen, og Prøvene. Oppgaver, ordbok og quiz. Norsk tale, thai-ordene med thai stemme. |
 
 ### 🏁 Fart og løp
 | Spill | Mappe | Kort om spillet |
