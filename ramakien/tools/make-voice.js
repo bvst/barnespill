@@ -14,14 +14,15 @@ const ROOT = path.join(__dirname, '..');
 const VOICE_NO = process.env.VOICE_ID || 'uNsWM1StCcpydKYOjKyu';
 const VOICE_TH = process.env.VOICE_ID_TH || '';
 
-const texts = new Map([...require('./texts').texts].map(([k, t]) => [k, [t.text, t.lang]]));
+const texts = new Map([...require('./texts').texts].map(([k, t]) => [k, [t.plain, t.lang, t.parts]]));
 
 const dir = path.join(ROOT, 'voice');
 let missing = 0;
-for (const [key, [text, lang]] of texts) {
+for (const [key, [text, lang, parts]] of texts) {
   const out = path.join(dir, key + '.mp3');
   if (fs.existsSync(out)) continue;
   if (lang === 'th' && !VOICE_TH) continue; // aldri thai med en norsk stemme
+  if (parts.length > 1) continue; // norsk med thai navn: lages med make-voice-piper.js (én stemme kan ikke si begge språk)
   missing++;
   if (process.argv.includes('--list')) { console.log(key, lang, text); continue; }
   const body = JSON.stringify({ text, model_id: 'eleven_v3', language_code: lang === 'th' ? 'th' : 'no', voice_settings: { stability: 0.5 } });

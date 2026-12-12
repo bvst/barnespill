@@ -9,8 +9,9 @@ let clips = {};           // nøkkel -> true når klippet finnes
 let audioEl = null, token = 0, silent = null;
 
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
-/* Nøkkel for en tekst: norsk tekst -> n_<hash>, thai -> t_<hash>. Samme regel brukes i tools/make-voice.js. */
-function keyOf(text, lang) { return (lang === 'th' ? 't_' : 'n_') + hash(text); }
+/* Nøkkel for en tekst: norsk tekst -> n_<hash>, thai -> t_<hash>. Samme regel brukes i tools/texts.js.
+   En norsk setning kan ha thai navn og ord ({sida}, {th:…=…}); de er en del av nøkkelen (RK.speechKey). */
+function keyOf(text, lang) { return lang === 'th' ? 't_' + hash(text) : 'n_' + hash(RK.speechKey(text)); }
 
 fetch('voice/index.json').then((r) => (r.ok ? r.json() : [])).then((list) => { for (const k of list) clips[k] = true; }).catch(() => {});
 
@@ -93,17 +94,26 @@ function say(text, lang) {
     }
     speak();
     function speak() {
-      const v = pickVoice(lang);
+      // Uten klipp: enhetens egen tale, bit for bit. Norske biter med norsk stemme, thai navn og ord med thai stemme.
       // Bare en ekte norsk (nb/no/nn) eller thai stemme. Aldri en annen stemme som later som (se CLAUDE.md).
-      if (!window.speechSynthesis || !v) return setTimeout(finish, estimate * 0.6);
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang === 'th' ? 'th-TH' : 'nb-NO';
-      u.voice = v;
-      u.rate = lang === 'th' ? 0.75 : 0.95;
-      u.pitch = 1.05;
-      u.onend = finish; u.onerror = finish;
-      speechSynthesis.speak(u);
-      setTimeout(finish, estimate + 4000); // sikkerhetsnett hvis onend aldri kommer
+      const parts = (lang === 'th' ? [{ lang: 'th', text }] : RK.parts(text)).filter((p) => /[\p{L}\p{N}]/u.test(p.text));
+      if (!window.speechSynthesis || !parts.length) return setTimeout(finish, estimate * 0.6);
+      setTimeout(finish, estimate + 6000); // sikkerhetsnett hvis onend aldri kommer
+      let i = 0;
+      (function next() {
+        if (done || my !== token) return;
+        if (i >= parts.length) return finish();
+        const p = parts[i++];
+        const v = pickVoice(p.lang);
+        if (!v) return next(); // mangler stemme for dette språket: hopp over biten
+        const u = new SpeechSynthesisUtterance(p.text);
+        u.lang = p.lang === 'th' ? 'th-TH' : 'nb-NO';
+        u.voice = v;
+        u.rate = p.lang === 'th' ? 0.75 : 0.95;
+        u.pitch = 1.05;
+        u.onend = next; u.onerror = next;
+        speechSynthesis.speak(u);
+      })();
     }
   });
 }
