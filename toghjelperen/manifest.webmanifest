@@ -1,0 +1,17 @@
+{
+  "name": "Toghjelperen",
+  "short_name": "Toghjelperen",
+  "description": "Toget kjører fra by til by. Hjelp til og bygg det som mangler!",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#BFE6FF",
+  "theme_color": "#E8443A",
+  "lang": "no",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
