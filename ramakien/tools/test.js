@@ -137,7 +137,7 @@ const wait = (p, ms) => p.waitForTimeout(ms);
     await page.evaluate(() => RK.game.menu()); await wait(page, 300);
     }
     if (process.env.PART) { await ctx.close(); continue; }
-    await page.evaluate(() => RK.game.startQuiz(RK.PARTS[RK.PARTS.length - 1])); await wait(page, 300);
+    await page.evaluate(() => { RK.game.startQuiz(RK.PARTS[RK.PARTS.length - 1]); }); await wait(page, 300);
     await page.evaluate(() => { RK.game.home(); }); await wait(page, 200);
     const sv = await page.evaluate(() => RK.game.save());
     check(sv.words.length === Object.keys(await page.evaluate(() => RK.WORDS)).length, name + ': all words learned (' + sv.words.length + ')');
