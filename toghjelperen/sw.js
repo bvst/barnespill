@@ -1,7 +1,7 @@
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
 // Øk versjonen i CACHE når du endrer filene, slik at enhetene henter den nye versjonen.
 // Flere spill deler samme nettside, så den sletter bare sine egne cacher (prefiks "toghjelperen-").
-const CACHE = 'toghjelperen-v3';
+const CACHE = 'toghjelperen-v4';
 const FILES = [
   './',
   './index.html',
@@ -33,6 +33,11 @@ const FILES = [
   './voice/line_bergen.mp3',
   './voice/line_dovre.mp3',
   './voice/line_nordland.mp3',
+  './voice/line_sor.mp3',
+  './voice/line_europa.mp3',
+  './voice/line_istanbul.mp3',
+  './voice/line_thailand.mp3',
+  './voice/pairs.mp3',
   './voice/go_0.mp3',
   './voice/at_0.mp3',
   './voice/go_1.mp3',
@@ -69,6 +74,42 @@ const FILES = [
   './voice/at_16.mp3',
   './voice/go_17.mp3',
   './voice/at_17.mp3',
+  './voice/go_18.mp3',
+  './voice/at_18.mp3',
+  './voice/go_19.mp3',
+  './voice/at_19.mp3',
+  './voice/go_20.mp3',
+  './voice/at_20.mp3',
+  './voice/go_21.mp3',
+  './voice/at_21.mp3',
+  './voice/go_22.mp3',
+  './voice/at_22.mp3',
+  './voice/go_23.mp3',
+  './voice/at_23.mp3',
+  './voice/go_24.mp3',
+  './voice/at_24.mp3',
+  './voice/go_25.mp3',
+  './voice/at_25.mp3',
+  './voice/go_26.mp3',
+  './voice/at_26.mp3',
+  './voice/go_27.mp3',
+  './voice/at_27.mp3',
+  './voice/go_28.mp3',
+  './voice/at_28.mp3',
+  './voice/go_29.mp3',
+  './voice/at_29.mp3',
+  './voice/go_30.mp3',
+  './voice/at_30.mp3',
+  './voice/go_31.mp3',
+  './voice/at_31.mp3',
+  './voice/go_32.mp3',
+  './voice/at_32.mp3',
+  './voice/go_33.mp3',
+  './voice/at_33.mp3',
+  './voice/go_34.mp3',
+  './voice/at_34.mp3',
+  './voice/go_35.mp3',
+  './voice/at_35.mp3',
 ];
 
 self.addEventListener('install', (e) => {

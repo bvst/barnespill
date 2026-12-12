@@ -72,8 +72,9 @@ let L = null;       // strekningen som spilles nå
 // Kartet over banene (forsiden i spillet)
 // =====================================================================
 const nextLeg = () => { const i = TH.LEGS.findIndex((l) => !S.done[l.n]); return i < 0 ? 0 : i; };
+let menuScroll = 0, menuMax = 0, menuAuto = true;   // lista over banene kan dras opp og ned
 function goMenu() {
-  scene = 'menu'; L = null; parts = []; smoke = [];
+  scene = 'menu'; L = null; parts = []; smoke = []; menuAuto = true;
   document.body.classList.add('title');
   A.stopVoice();
 }
@@ -85,22 +86,17 @@ function drawMenu(t) {
   c.fillStyle = '#9AD46B'; c.beginPath(); c.ellipse(W * 0.8, H * 1.1, W * 0.6, H * 0.28, 0, 0, TAU); c.fill();
 
   const titleH = clamp(H * 0.15, 46, 110), bottomH = clamp(H * 0.2, 70, 150);
-  const ts = titleH * 0.62;
-  text('Toghjelperen', W / 2 + ts * 0.9, safe.t + titleH * 0.55, ts, '#E8443A', { stroke: '#fff' });
-  c.font = '900 ' + Math.round(ts) + 'px ' + FONT;
-  const tw = c.measureText('Toghjelperen').width;
-  c.save(); c.translate(W / 2 + ts * 0.9 - tw / 2 - ts * 1.1, safe.t + titleH * 0.55); c.scale(ts * 1.9, ts * 1.9);
-  c.save(); c.translate(-0.56, 0); Art.wagon(c, '#2E86DE'); c.restore(); Art.loco(c, '#E8443A'); c.restore();
-
-  roundBtn('mute', W - safe.r - 34, safe.t + 34, 24, '#FFFAF0', (x, y, r) => Art.soundIcon(c, x, y, r * 0.9, S.muted), () => {
-    S.muted = !S.muted; A.setMuted(S.muted); save();
-  });
-
-  const top = safe.t + titleH, rowH = (H - top - bottomH - safe.b) / TH.LINES.length;
+  const top = safe.t + titleH, listH = H - top - bottomH - safe.b, rowH = clamp(listH / 3.2, 70, 124);
   const xl = safe.l + Math.max(34, W * 0.06), xr = W - safe.r - Math.max(34, W * 0.06);
   const nxt = nextLeg();
+  menuMax = Math.max(0, rowH * TH.LINES.length + rowH * 0.15 - listH);
+  if (menuAuto) { menuAuto = false; menuScroll = rowH * (TH.LEGS[nxt].line + 0.5) - listH / 2; }   // vis banen med neste strekning
+  menuScroll = clamp(menuScroll, 0, menuMax);
+
+  c.save(); c.beginPath(); c.rect(0, top, W, listH); c.clip();
   TH.LINES.forEach((line, li) => {
-    const y = top + rowH * (li + 0.5), n = line.cities.length, step = (xr - xl) / (n - 1);
+    const y = top + rowH * (li + 0.55) - menuScroll, n = line.cities.length, step = (xr - xl) / (n - 1);
+    if (y < top - rowH || y > top + listH + rowH) return;
     const fs = clamp(Math.min(step * 0.17, rowH * 0.2), 10, 22);
     text(line.name, xl - 14, y - rowH * 0.36, fs * 1.05, line.color, { align: 'left', stroke: '#fff' });
     for (let i = 0; i < n - 1; i++) {
@@ -118,7 +114,9 @@ function drawMenu(t) {
       if (isNext) {
         c.save(); c.translate(x0 + step * (0.5 + Math.sin(t * 2) * 0.12), y - Math.abs(Math.sin(t * 6)) * fs * 0.08); c.scale(fs * 3.2, fs * 3.2); Art.loco(c, '#E8443A'); c.restore();
       }
-      hits.push({ id: 'leg' + leg.n, x: x0, y: y - rowH * 0.45, w: step, h: rowH * 0.9, tap: () => startLeg(leg.n) });
+      // bare det som vises i lista kan trykkes på
+      const hy = Math.max(top, y - rowH * 0.45), hb = Math.min(top + listH, y + rowH * 0.45);
+      if (hb - hy > rowH * 0.3) hits.push({ id: 'leg' + leg.n, x: x0, y: hy, w: step, h: hb - hy, scroll: true, tap: () => startLeg(leg.n) });
     }
     line.cities.forEach((city, i) => {
       const x = xl + step * i, reached = (i > 0 && S.done[line.first + i - 1]) || (i < n - 1 && S.done[line.first + i]);
@@ -126,6 +124,27 @@ function drawMenu(t) {
       c.fillStyle = reached ? line.color : '#C9C2B4'; Art.circ(c, x, y, fs * 0.52); c.fill();
       text(city, x, y + fs * 1.75, fs, INK, { weight: 800, stroke: 'rgba(255,255,255,.85)' });
     });
+  });
+  c.restore();
+  // Piler som viser at det er flere baner over eller under
+  const chev = (y, dir, show) => {
+    if (!show) return;
+    const r = clamp(H * 0.035, 12, 20), yy = y + Math.sin(t * 4) * r * 0.25 * dir;
+    c.fillStyle = 'rgba(255,255,255,.9)'; Art.circ(c, W / 2, yy, r * 1.25); c.fill();
+    c.strokeStyle = '#FF8A2A'; c.lineWidth = r * 0.34; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(W / 2 - r * 0.55, yy - dir * r * 0.25); c.lineTo(W / 2, yy + dir * r * 0.3); c.lineTo(W / 2 + r * 0.55, yy - dir * r * 0.25); c.stroke();
+  };
+  chev(top + clamp(H * 0.035, 12, 20) * 1.3, -1, menuScroll > 4);
+  chev(top + listH - clamp(H * 0.035, 12, 20) * 1.3, 1, menuScroll < menuMax - 4);
+
+  const ts = titleH * 0.62;
+  text('Toghjelperen', W / 2 + ts * 0.9, safe.t + titleH * 0.55, ts, '#E8443A', { stroke: '#fff' });
+  c.font = '900 ' + Math.round(ts) + 'px ' + FONT;
+  const tw = c.measureText('Toghjelperen').width;
+  c.save(); c.translate(W / 2 + ts * 0.9 - tw / 2 - ts * 1.1, safe.t + titleH * 0.55); c.scale(ts * 1.9, ts * 1.9);
+  c.save(); c.translate(-0.56, 0); Art.wagon(c, '#2E86DE'); c.restore(); Art.loco(c, '#E8443A'); c.restore();
+  roundBtn('mute', W - safe.r - 34, safe.t + 34, 24, '#FFFAF0', (x, y, r) => Art.soundIcon(c, x, y, r * 0.9, S.muted), () => {
+    S.muted = !S.muted; A.setMuted(S.muted); save();
   });
   // Stor grønn knapp: neste strekning
   const pr = clamp(bottomH * 0.36, 26, 54), py = H - safe.b - bottomH * 0.5, pulse = 1 + Math.sin(t * 4) * 0.04;
@@ -154,6 +173,7 @@ function startLeg(n) {
   if (!S.told.hello) { A.say(['hello', 'go_' + n, 'how']); S.told.hello = 1; save(); }
   else A.say('go_' + n);
   if (!spec.ghost && !S.told.guess) { A.sayAfter('guess'); S.told.guess = 1; save(); }
+  if (spec.pairs && !S.told.pairs) { A.sayAfter('pairs'); S.told.pairs = 1; save(); }
 }
 function layout() {
   const lv = L.lv;
@@ -544,8 +564,8 @@ cv.addEventListener('pointerdown', (e) => {
   if (ptr) return;                         // bare én finger om gangen
   try { cv.setPointerCapture(e.pointerId); } catch (er) { /* */ }
   const x = e.clientX, y = e.clientY, h = hitAt(x, y);
-  ptr = { id: e.pointerId, sx: x, sy: y, hit: h };
-  if (h) { pressId = h.id; A.sfx.tap(); return; }
+  ptr = { id: e.pointerId, sx: x, sy: y, hit: h, ms: menuScroll };
+  if (h) { pressId = h.id; if (!h.scroll) A.sfx.tap(); return; }
   if (scene !== 'play' || L.state === 'arrived') return;
   const b = L.btns.find((q) => x >= q.x - 8 && x <= q.x + q.w + 8 && y >= q.y - 5 && y <= q.y + q.h + 5);
   if (b && L.counts[b.type]) { L.drag = { type: b.type, x, y, moved: false }; L.fly = null; A.sfx.pop(); }
@@ -556,8 +576,14 @@ cv.addEventListener('pointerdown', (e) => {
 cv.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 cv.addEventListener('touchend', () => A.init());   // eldre iOS: lyd må startes når fingeren slipper
 cv.addEventListener('pointermove', (e) => {
-  if (!ptr || ptr.id !== e.pointerId || !L) return;
+  if (!ptr || ptr.id !== e.pointerId) return;
   const x = e.clientX, y = e.clientY, far = Math.hypot(x - ptr.sx, y - ptr.sy) > 10;
+  if (scene === 'menu') {      // dra lista over banene opp og ned
+    if (far && (!ptr.hit || ptr.hit.scroll)) { ptr.scrolling = true; pressId = null; }
+    if (ptr.scrolling) menuScroll = clamp(ptr.ms - (y - ptr.sy), 0, menuMax);
+    return;
+  }
+  if (!L) return;
   if (L.drag) { L.drag.x = x; L.drag.y = y; if (far) L.drag.moved = true; }
   else if (L.pan) {
     if (far) L.pan.moved = true;
@@ -572,7 +598,8 @@ cv.addEventListener('pointermove', (e) => {
 function release(e, cancel) {
   if (!ptr || ptr.id !== e.pointerId) return;
   const p = ptr, x = e.clientX, y = e.clientY; ptr = null; pressId = null;
-  if (p.hit) { if (!cancel && Math.hypot(x - p.sx, y - p.sy) < 40) p.hit.tap(); return; }
+  if (p.scrolling) return;
+  if (p.hit) { if (!cancel && Math.hypot(x - p.sx, y - p.sy) < 40) { if (p.hit.scroll) A.sfx.tap(); p.hit.tap(); } return; }
   if (!L) return;
   const d = L.drag, pan = L.pan; L.drag = null; L.pan = null;
   if (d) {
@@ -585,6 +612,7 @@ function release(e, cancel) {
 cv.addEventListener('pointerup', (e) => release(e, false));
 cv.addEventListener('pointercancel', (e) => release(e, true));
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
+cv.addEventListener('wheel', (e) => { if (scene === 'menu') menuScroll = clamp(menuScroll + e.deltaY, 0, menuMax); }, { passive: true });
 
 // ---------- Hovedløkka ----------
 let last = performance.now();
@@ -608,6 +636,6 @@ function drawTurnPhone(t) {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 
-TH.game = { get L() { return L; }, get S() { return S; }, get scene() { return scene; }, startLeg, goMenu, sx, sy };
+TH.game = { get menuScroll() { return menuScroll; }, get L() { return L; }, get S() { return S; }, get scene() { return scene; }, startLeg, goMenu, sx, sy };
 requestAnimationFrame((n) => { last = n; frame(n); });
 })();

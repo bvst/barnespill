@@ -9,7 +9,7 @@ Spillene er delt i grupper, i samme rekkefølge som på forsiden.
 ### 🚂 Togspill
 | Spill | Mappe | Kort om spillet |
 |---|---|---|
-| 🛤️ Toghjelperen | [`toghjelperen/`](toghjelperen/) | Toget kjører fra by til by langs Bergensbanen, Dovrebanen og Nordlandsbanen, og barnet bygger det som mangler: skinner, svinger, broer, tunneler og planoverganger. Én ny ting av gangen. Først får hele banen plass på skjermen, senere må barnet dra i kartet for å finne hullene, snu skinnene riktig vei og selv se hvilken bit som mangler. |
+| 🛤️ Toghjelperen | [`toghjelperen/`](toghjelperen/) | Toget kjører fra by til by, først langs Bergensbanen, Dovrebanen og Nordlandsbanen og så ut i verden – gjennom Sverige, Danmark og Europa helt til Thailand (36 strekninger) – og barnet bygger det som mangler: skinner, svinger, broer, tunneler og planoverganger. Én ny ting av gangen. Først får hele banen plass på skjermen, senere må barnet dra i kartet for å finne hullene, snu skinnene riktig vei og selv se hvilken bit som mangler. |
 | 🚂 Togbyggeren | [`togbyggeren/`](togbyggeren/) | Byggespill med oppdrag som lærer bort én ting av gangen: bygg tog, kjør passasjerer, legg skinner, stasjoner, sporveksler og broer, frakt stein, melk og planker så byen vokser – og så fri bygging. Viser også hvordan damplok, sporveksel og bom virker. |
 | 🚂 Togreisen | [`togreisen/`](togreisen/) | Togspill om selve reisen: vær lokfører gjennom Norge, på safari i Kenya, Tanzania, Uganda og Rwanda, eller jorda rundt, se dyr og landskap, tut i fløyta og stopp på stasjonene. Dyrene du ser havner i et dyrealbum. |
 
