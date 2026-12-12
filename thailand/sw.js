@@ -1,7 +1,7 @@
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
 // Sletter bare sine egne gamle cacher (prefiks "thailand-"), så de andre spillene beholder sine.
 // Øk versjonen i CACHE når filer endres. tools/phrases.js --ta-i-bruk legger inn taleklippene her.
-const CACHE = 'thailand-v2';
+const CACHE = 'thailand-v3';
 const FILES = [
   './',
   './index.html',
