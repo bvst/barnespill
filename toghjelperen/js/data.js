@@ -75,5 +75,5 @@ for (const leg of TH.LEGS) {
   TH.PHRASES['at_' + leg.n] = 'Framme i ' + leg.to + '! Bra jobbet!';
 }
 // Taleklipp som finnes i voice/. Resten leses opp av enhetens egen norske stemme.
-TH.VOICE_FILES = [];
+TH.VOICE_FILES = ['hello', 'how', 'need_straight', 'need_curve', 'need_bridge', 'need_tunnel', 'need_cross', 'wrong', 'rotate', 'pan', 'find', 'guess', 'all_done', 'line_bergen', 'line_dovre', 'line_nordland', 'go_0', 'at_0', 'go_1', 'at_1', 'go_2', 'at_2', 'go_3', 'at_3', 'go_4', 'at_4', 'go_5', 'at_5', 'go_6', 'at_6', 'go_7', 'at_7', 'go_8', 'at_8', 'go_9', 'at_9', 'go_10', 'at_10', 'go_11', 'at_11', 'go_12', 'at_12', 'go_13', 'at_13', 'go_14', 'at_14', 'go_15', 'at_15', 'go_16', 'at_16', 'go_17', 'at_17'];
 })();

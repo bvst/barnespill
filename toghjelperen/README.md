@@ -33,13 +33,13 @@ Hver strekning er lik hver gang. Hvor vanskelig den er står i tabellen `SPECS` 
 ## Lyd og tale
 Spillet bruker taleklipp fra `voice/` når de er tatt i bruk, ellers enhetens egen norske stemme (bare `nb`/`no`/`nn`, se `CLAUDE.md`). Tekstene står i `js/data.js` (`TH.PHRASES`).
 
-**Taleklippene er laget, men ikke tatt i bruk ennå.** De 52 klippene i `voice/` er laget med Piper og den norske stemmen «talesyntese», i rolig tempo. Ingen har hørt på dem. Lytt gjennom dem først, særlig bynavnene (`go_0`–`go_17` og `at_0`–`at_17`). Ord som uttales feil rettes med lydskrift i ordlista i `tools/uttale.json` (Oslo, Bergen, Myrdal, Trondheim, Steinkjer, Mosjøen, Nordlandsbanen og planovergang er rettet der allerede).
+De 52 klippene i `voice/` er laget med Piper og den norske stemmen «talesyntese», i rolig tempo. Ord som uttales feil rettes med lydskrift i ordlista i `tools/uttale.json` (Oslo, Bergen, Myrdal, Trondheim, Steinkjer, Mosjøen, Nordlandsbanen og planovergang er rettet der). Bynavnene høres i `go_0`–`go_17` og `at_0`–`at_17`.
 
 ```sh
 pip install piper-tts                        # og ffmpeg
 node tools/phrases.js                        # etter endringer i tekstene: skriver tools/phrases.json
 node tools/make-voice-piper.js               # lager klippene som mangler (--all lager alle på nytt, eller gi navn: go_3 at_3)
-node tools/make-voice-piper.js --enable      # tar klippene i bruk: skriver dem inn i js/data.js og sw.js, og øker CACHE
+node tools/make-voice-piper.js --enable      # tar nye klipp i bruk: skriver dem inn i js/data.js og sw.js, og øker CACHE
 ```
 
 ## Filer
