@@ -37,8 +37,9 @@ const wait = (p, ms) => p.waitForTimeout(ms);
       for (const l of Object.values(RK.LINES)) need(l);
       for (const w of Object.values(RK.WORDS)) { need(w.th, 'th'); need(RK.LINES.means + ' ' + w.no + '.'); }
       for (const n of RK.NUMBERS) need(n.th, 'th');
-      for (const sc of RK.PARTS[0].scenes) for (const st of sc.steps) { if (st.n) need(RK.plain(st.n)); if (st.say) need(st.say); }
+      for (const sc of RK.PARTS[0].scenes) for (const st of sc.steps) { if (st.n) need(st.n); if (st.say) need(st.say); }
       for (const q of RK.PARTS[0].quiz) need(q.q);
+      for (const sc of RK.PARTS[0].scenes) for (const st of sc.steps) if (st.task === 'tapNames') for (const id of st.targets) need(RK.hello(RK.NAMES[sc.actors[id].kind] ? sc.actors[id].kind : id));
       return miss;
     });
     if (list.length) check(!noClip.length, name + ': lines without voice clip: ' + noClip.slice(0, 5).join(' | '));

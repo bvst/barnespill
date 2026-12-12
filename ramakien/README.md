@@ -38,7 +38,7 @@ Planen videre: **Del 2:** Hanuman, den hvite apen (หนุมาน). **Del 3:
 ## Lyd og tale
 Spillet bruker taleklipp fra `voice/` når de står i `voice/index.json`. Ellers bruker det enhetens egen talesyntese: en norsk stemme (`nb`/`no`/`nn`) for fortelleren og en thai stemme (`th`) for thai-ordene. Finnes ikke riktig stemme, er spillet stille i stedet for å bruke en stemme med feil språk.
 
-Taleklippene er laget med **Piper** (gratis, kjører lokalt) og er tatt i bruk, som i «Hos Yai i Thailand» og «Jorda og sola». Fortelleren bruker den norske stemmen `no_NO-talesyntese-medium`, og thai-ordene og navnene bruker den thailandske stemmen `th_TH-tsync2-medium`. Tekstene hentes automatisk fra `words.js` og `story.js` (`tools/texts.js`). Hvert klipp får et navn ut fra teksten sin, så når en setning endres, lages bare den på nytt.
+Taleklippene er laget med **Piper** (gratis, kjører lokalt) og er tatt i bruk, som i «Hos Yai i Thailand» og «Jorda og sola». Fortelleren bruker den norske stemmen `no_NO-talesyntese-medium`, og thai-ordene og navnene bruker den thailandske stemmen `th_TH-tsync2-medium`. Navn og thai ord inni de norske setningene (for eksempel Sida, Pra Ram og «Khop khun») sies også med thai uttale: i teksten er de merket med `{sida}` eller `{th:ขอบคุณ=Khop khun}`, og et slikt klipp lages bit for bit, med norsk stemme for det norske og thai stemme for det thailandske, og limes sammen. Uten klipp gjør spillet det samme med enhetens stemmer. Tekstene hentes automatisk fra `words.js` og `story.js` (`tools/texts.js`). Hvert klipp får et navn ut fra teksten sin, så når en setning endres, lages bare den på nytt.
 
 ```sh
 node tools/make-voice-piper.js            # lager klippene som mangler

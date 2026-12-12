@@ -31,19 +31,22 @@ RK.NUMBERS = [
   { th: 'เจ็ด', tr: 'tjet', n: 7 }, { th: 'แปด', tr: 'paet', n: 8 }, { th: 'เก้า', tr: 'kao', n: 9 },
   { th: 'สิบ', tr: 'sip', n: 10 },
 ];
-/* Navnene i historien, med thai skrift. */
+/* Navnene i historien, med thai skrift. Når fortelleren sier et navn, sies det med thai stemme (th). */
 RK.NAMES = {
   ram:    { no: 'Pra Ram',      th: 'พระราม' },
   lak:    { no: 'Pra Lak',      th: 'พระลักษมณ์' },
-  sida:   { no: 'Sida',         th: 'นางสีดา' },
-  totsarot: { no: 'kong Totsarot', th: 'ท้าวทศรถ' },
-  kaiyakesi: { no: 'dronning Kaiyakesi', th: 'นางไกยเกษี' },
+  sida:   { no: 'Sida',         th: 'สีดา' },
+  totsarot: { no: 'Totsarot',  th: 'ทศรถ' },
+  kaiyakesi: { no: 'Kaiyakesi', th: 'ไกยเกษี' },
   prot:   { no: 'Pra Prot',     th: 'พระพรต' },
   totsakan: { no: 'Totsakan',   th: 'ทศกัณฐ์' },
   samma:  { no: 'Sammanakha',   th: 'สำมนักขา' },
   marit:  { no: 'Marit',        th: 'มารีศ' },
   sadayu: { no: 'Sadayu',       th: 'สดายุ' },
   hanuman: { no: 'Hanuman',     th: 'หนุมาน' },
+  isuan:  { no: 'Isuan',        th: 'อิศวร' },
+  narai:  { no: 'Narai',        th: 'นารายณ์' },
+  ramakien: { no: 'Ramakien',   th: 'รามเกียรติ์' },
   ayutthaya: { no: 'Ayutthaya', th: 'อยุธยา' },
   longka: { no: 'Longka',       th: 'ลงกา' },
   suankhwan: { no: 'Suan Khwan', th: 'สวนขวัญ' },

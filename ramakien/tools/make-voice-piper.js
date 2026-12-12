@@ -1,6 +1,8 @@
 // Lager taleklippene for Ramakien med Piper (gratis, kjører lokalt uten nett etter første nedlasting).
 // Norsk forteller: Piper sin norske stemme «talesyntese» (no_NO-talesyntese-medium).
 // Thai ord og navn: Piper sin thailandske stemme «tsync2» (th_TH-tsync2-medium).
+// Navn og thai ord inni en norsk setning ({sida}, {th:ขอบคุณ=Khop khun}) sies med thai stemme: setningen lages bit for bit
+// og limes sammen til ett klipp.
 // Hvert språk har sin egen stemme, så uttalen blir riktig (se CLAUDE.md).
 // Tekstene hentes fra js/words.js og js/story.js (tools/texts.js), og klippene får samme navn som spillet leter etter
 // (n_<hash>.mp3 for norsk, t_<hash>.mp3 for thai). Endres en setning, lages bare den på nytt.
@@ -60,26 +62,38 @@ for (const v of Object.values(VOICES)) {
     if (!fs.existsSync(f)) { console.log('laster ned', v.id + ext); execFileSync('curl', ['-sSfL', '-o', f, 'https://huggingface.co/rhasspy/piper-voices/resolve/main/' + v.url + v.id + ext]); }
   }
 }
-const tmp = path.join(os.tmpdir(), 'piper-ramakien-' + process.pid + '.wav');
 
 let list = [...texts.entries()];
 if (SAMPLE) {
   // Et lite utvalg: noen fortellersetninger, en oppgave, og noen thai-ord og navn.
   const pick = (re, lang, n) => list.filter(([, t]) => t.lang === lang && re.test(t.text)).slice(0, n);
-  list = [...pick(/^For lenge|Langt borte|gullhjorten i skogen|Hjelp Sadayu å gi/, 'no', 4), ...pick(/^Det betyr troll|^Riktig/, 'no', 2),
-    ...pick(/^(ยักษ์|กวาง|ขอบคุณ|สวัสดี|พระราม|ทศกัณฐ์)$/, 'th', 6)];
+  list = [...pick(/^For lenge|prinsessen \{sida\}|\{th:ขอบคุณ|\{th:สวัสดี=Sawasdi\}, \{sida\}|Gull heter/, 'no', 5), ...pick(/^Det betyr troll/, 'no', 1),
+    ...pick(/^(ยักษ์|กวาง)$/, 'th', 2)];
 }
+// Gjør en norsk bit klar for opplesing: uten «» og uten skilletegn først (bitene limes sammen med en kort pause).
+const norsk = (t) => medOrd(t.replace(/[«»]/g, '').replace(/^[\s,.;:!?–-]+/, '').trim());
+const tmpPart = (i) => path.join(os.tmpdir(), 'piper-ramakien-' + process.pid + '-' + i + '.wav');
 let made = 0;
-for (const [key, { text, lang }] of list) {
+for (const [key, { text, lang, parts }] of list) {
   const out = path.join(outDir, key + '.mp3');
   if (!ALL && !SAMPLE && fs.existsSync(out)) continue;
-  const v = VOICES[lang];
-  execFileSync('python3', ['-W', 'ignore', '-m', 'piper', '-m', path.join(models, v.id + '.onnx'), '--length-scale', v.length, '--sentence-silence', SILENCE, '-f', tmp],
-    { input: lang === 'no' ? medOrd(text) : text, stdio: ['pipe', 'ignore', 'inherit'] });
+  // Hver bit sies med sin egen stemme: norsk forteller, thai navn og ord med thai stemme.
+  const bits = parts.map((p) => ({ lang: p.lang, text: p.lang === 'th' ? p.text.trim() : norsk(p.text) })).filter((p) => /[\p{L}\p{N}]/u.test(p.text));
+  const inputs = [], filters = [];
+  bits.forEach((b, i) => {
+    const v = VOICES[b.lang];
+    const f = tmpPart(i);
+    execFileSync('python3', ['-W', 'ignore', '-m', 'piper', '-m', path.join(models, v.id + '.onnx'), '--length-scale', v.length, '--sentence-silence', SILENCE, '-f', f],
+      { input: b.text, stdio: ['pipe', 'ignore', 'inherit'] });
+    inputs.push('-i', f);
+    // Stillheten Piper legger på slutten fjernes, og bitene får en kort, jevn pause mellom seg.
+    filters.push(`[${i}]aresample=22050,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse${i < bits.length - 1 ? ',apad=pad_dur=0.12' : ''}[a${i}]`);
+  });
+  const mix = filters.join(';') + ';' + bits.map((_, i) => `[a${i}]`).join('') + `concat=n=${bits.length}:v=0:a=1,loudnorm=I=-16:TP=-1.5`;
   // Mono 64 kbit/s holder for tale og gjør filene små, så de er raske å lagre offline.
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', tmp, '-af', 'loudnorm=I=-16:TP=-1.5', '-ar', '44100', '-ac', '1', '-b:a', '64k', out]);
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', ...inputs, '-filter_complex', mix, '-ar', '44100', '-ac', '1', '-b:a', '64k', out]);
+  bits.forEach((_, i) => fs.existsSync(tmpPart(i)) && fs.unlinkSync(tmpPart(i)));
   made++;
-  if (SAMPLE) console.log(key + '.mp3', lang, text);
+  if (SAMPLE) console.log(key + '.mp3', bits.map((b) => (b.lang === 'th' ? '[' + b.text + ']' : b.text)).join(' '));
 }
-if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
 console.log(`${made} klipp laget i ${path.relative(ROOT, outDir)}/ (${texts.size} tekster i alt).` + (SAMPLE ? '' : ' Lytt gjennom, og kjør så --enable.'));

@@ -29,8 +29,9 @@ for key, t in texts:
     if t['lang'] == 'th':
         ok = thai(heard) == thai(t['text'])
     else:
-        want = words(t['text']); got = set(words(heard))
+        # Bare de norske bitene sjekkes: navn og thai ord i setningen sies med thai stemme.
+        want = words(' '.join(x['text'] for x in t['parts'] if x['lang'] == 'no')); got = set(words(heard))
         ok = sum(w in got for w in want) >= 0.7 * len(want)
     bad += not ok
-    print(('ok   ' if ok else 'SJEKK'), key.ljust(10), t['text'][:60].ljust(60), '→', heard[:80])
+    print(('ok   ' if ok else 'SJEKK'), key.ljust(10), t['plain'][:60].ljust(60), '→', heard[:80])
 print(f'{n - bad} av {n} hørt likt')

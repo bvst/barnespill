@@ -21,7 +21,7 @@ function show(id) {
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function rich(text) {
-  return esc(text).replace(/\{(\w+)\}/g, (m, k) => {
+  return esc(text).replace(/\{th:([^=}]+)=([^}]+)\}/g, (m, th, lat) => `<span class="nm">${lat}<small lang="th">${th}</small></span>`).replace(/\{(\w+)\}/g, (m, k) => {
     const n = RK.NAMES[k]; if (!n) return k;
     return `<span class="nm">${esc(n.no)}<small lang="th">${n.th}</small></span>`;
   });
@@ -204,7 +204,7 @@ async function runStep(step, run) {
     return;
   }
   setText(step.n);
-  const spoken = A.say(RK.plain(step.n));
+  const spoken = A.say(step.n);
   // Knappen blir aktiv når talen er ferdig (eller man kan trykke før for å hoppe over).
   setNext(true, false);
   const skipped = await Promise.race([spoken.then(() => false), waitNext().then(() => true)]);
@@ -292,7 +292,7 @@ const TASKS = {
         go(id, { y: G.actors[id].y - 40 }, 200); go(id, { y: G.actors[id].y }, 250);
         if (!left.size) off();
         await A.say(n.th, 'th');
-        await A.say('Sawasdi, ' + n.no + '!');
+        await A.say(RK.hello(RK.NAMES[G.actors[id].kind] ? G.actors[id].kind : id));
         if (!left.size && run === G.running) resolve();
       });
     });
@@ -453,7 +453,7 @@ function quizQuestion(q, i, total, run) {
   return new Promise((resolve) => {
     const box = $('#quizBox');
     const w = q.listen ? RK.WORDS[q.listen] : null;
-    box.innerHTML = `<div class="qn">Spørsmål ${i + 1} av ${total}</div><h2>${esc(q.q)}</h2>` +
+    box.innerHTML = `<div class="qn">Spørsmål ${i + 1} av ${total}</div><h2>${rich(q.q)}</h2>` +
       (w ? `<button class="listen">🔊<span lang="th">${w.th}</span><i>«${esc(w.tr)}»</i></button>` : '') +
       `<div class="opts">${q.opts.map((o, j) => `<button class="opt" data-j="${j}"><span class="e">${o.e}</span>${esc(o.t)}</button>`).join('')}</div>`;
     const ask = async () => { if (await A.say(q.q) && w) A.say(w.th, 'th'); };
@@ -524,7 +524,7 @@ function boot() {
   $('#quizHome').onclick = () => { A.sfx.tap(); home(); };
   $('#bookHome').onclick = () => { A.sfx.tap(); home(); };
   $('#bookBtn').onclick = () => { A.sfx.tap(); book(); };
-  $('#replay').onclick = () => { const s = G.part && G.part.scenes[G.sceneIdx] && G.part.scenes[G.sceneIdx].steps[G.stepIdx]; if (s) A.say(RK.plain(s.n || s.say)); };
+  $('#replay').onclick = () => { const s = G.part && G.part.scenes[G.sceneIdx] && G.part.scenes[G.sceneIdx].steps[G.stepIdx]; if (s) A.say(s.n || s.say); };
   const mute = () => { A.setMuted(!A.muted); for (const b of document.querySelectorAll('.muteBtn')) b.textContent = A.muted ? '🔇' : '🔊'; };
   for (const b of document.querySelectorAll('.muteBtn')) b.onclick = mute;
   document.addEventListener('pointerdown', () => A.init(), { once: true });
