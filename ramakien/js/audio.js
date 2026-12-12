@@ -110,6 +110,7 @@ function say(text, lang) {
 
 RK.audio = {
   init, sfx, say, stop, keyOf, hasVoice, hash,
+  hasClip(text, lang) { return !!clips[keyOf(text, lang || 'no')]; },
   get muted() { return muted; },
   setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : 0.6; if (m) stop(); },
   lastSaid: null,

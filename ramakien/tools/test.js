@@ -29,6 +29,19 @@ const wait = (p, ms) => p.waitForTimeout(ms);
     await page.goto('http://localhost:8152/index.html');
     await wait(page, 500);
     if (shots) await page.screenshot({ path: `${shots}/${name}-00-title.png` });
+    // Alle tekstene spillet sier, må ha et taleklipp (når klippene er tatt i bruk).
+    const noClip = await page.evaluate(async () => {
+      for (let i = 0; i < 50 && !RK.audio.hasClip(RK.LINES.welcome); i++) await new Promise((r) => setTimeout(r, 100));
+      const miss = [];
+      const need = (t, l) => { if (!RK.audio.hasClip(t, l)) miss.push(t); };
+      for (const l of Object.values(RK.LINES)) need(l);
+      for (const w of Object.values(RK.WORDS)) { need(w.th, 'th'); need(RK.LINES.means + ' ' + w.no + '.'); }
+      for (const n of RK.NUMBERS) need(n.th, 'th');
+      for (const sc of RK.PARTS[0].scenes) for (const st of sc.steps) { if (st.n) need(RK.plain(st.n)); if (st.say) need(st.say); }
+      for (const q of RK.PARTS[0].quiz) need(q.q);
+      return miss;
+    });
+    if (list.length) check(!noClip.length, name + ': lines without voice clip: ' + noClip.slice(0, 5).join(' | '));
     await page.click('#startBtn', { force: true });
     await page.evaluate(() => RK.audio.setMuted(true));
     await wait(page, 300);
@@ -126,6 +139,7 @@ const wait = (p, ms) => p.waitForTimeout(ms);
     await ctx.setOffline(true);
     await page.reload(); await wait(page, 600);
     check(await page.evaluate(() => !!document.querySelector('#startBtn') && typeof RK.art === 'object'), name + ': works offline');
+    if (list.length) check(await page.evaluate(async (k) => { try { const r = await fetch('voice/' + k + '.mp3'); return r.ok && (await r.arrayBuffer()).byteLength > 1000; } catch (e) { return false; } }, list[list.length - 1]), name + ': voice clips work offline');
     await ctx.setOffline(false);
     check(errors.length === 0, name + ': console errors: ' + errors.join(' | '));
     await ctx.close();
