@@ -43,7 +43,8 @@ for (const g of games) {
 // The website's offline parts (service workers, manifest) are left out: the app has every file.
 home = home.replace(/\s*<!-- offline:start -->[\s\S]*?<!-- offline:end -->/g, '');
 const extra = fs.readFileSync(path.join(app, 'web/home-extra.html'), 'utf8');
-home = linkToIndex(home).replace(/(\s*<\/div>\s*<\/body>)/, `\n${extra.trim()}$1`);
+// The front page is grouped (an <h2> and a <div class="games"> per group): the app-only cards get a group of their own.
+home = linkToIndex(home).replace(/(\s*<\/div>\s*<\/body>)/, `\n  </div>\n  <h2>📡 Spill sammen</h2>\n  <div class="games">\n${extra.trim()}$1`);
 fs.writeFileSync(path.join(out, 'index.html'), home);
 // Barnelåsen til startsiden (spillene har sin egen kopi i mappen sin).
 fs.copyFileSync(path.join(repo, 'barnelas.js'), path.join(out, 'barnelas.js'));

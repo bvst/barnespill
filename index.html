@@ -23,6 +23,8 @@
     padding: calc(env(safe-area-inset-top) + 24px) 16px 24px;
   }
   h1 { text-align: center; font-size: 40px; margin: 0 0 20px; color: #ff7b2e; }
+  h2 { max-width: 900px; margin: 22px auto 10px; font-size: 24px; }
+  h2:first-of-type { margin-top: 0; }
   .games { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); max-width: 900px; margin: 0 auto; }
   a.game {
     display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit;
@@ -44,6 +46,33 @@
 <body>
   <h1>Barnespill 🎮</h1>
   <p id="offline"></p>
+  <h2>🚂 Togspill</h2>
+  <div class="games">
+    <a class="game" href="toghjelperen/">
+      <img src="toghjelperen/icons/icon-192.png" alt="">
+      <div><b>Toghjelperen</b><span>Toget kjører fra by til by – bygg skinnene, broene og tunnelene som mangler!</span></div>
+    </a>
+    <a class="game" href="togbyggeren/">
+      <img src="togbyggeren/icons/icon-192.png" alt="">
+      <div><b>Togbyggeren</b><span>Bygg jernbane, sett sammen tog, og se hvordan ting virker!</span></div>
+    </a>
+    <a class="game" href="togreisen/">
+      <img src="togreisen/icons/icon-192.png" alt="">
+      <div><b>Togreisen</b><span>Kjør toget gjennom Norge, på safari i Afrika og jorda rundt – se dyr og stopp på stasjonene!</span></div>
+    </a>
+  </div>
+  <h2>🇹🇭 Thai-spill</h2>
+  <div class="games">
+    <a class="game" href="thailand/">
+      <img src="thailand/icons/icon-192.png" alt="">
+      <div><b>Hos Yai i Thailand</b><span>Risåkeren, markedet, skikker og høytider – og thailandske ord!</span></div>
+    </a>
+    <a class="game" href="ramakien/">
+      <img src="ramakien/icons/icon-192.png" alt="">
+      <div><b>Ramakien</b><span>Eventyret om Pra Ram og trollkongen – lær thai-ord underveis!</span></div>
+    </a>
+  </div>
+  <h2>🏁 Fart og løp</h2>
   <div class="games">
     <a class="game" href="dyrelopet/">
       <img src="dyrelopet/icons/icon-192.png" alt="">
@@ -53,22 +82,9 @@
       <img src="rallypals/icons/icon-192.png" alt="">
       <div><b>Bilvenner</b><span>3D-bilspill med loop, snarveier, hummere, tunnel under havet og hopp!</span></div>
     </a>
-    <a class="game" href="dyrepasseren/">
-      <img src="dyrepasseren/icons/icon-192.png" alt="">
-      <div><b>Dyrepasseren</b><span>Gi dyrene mat, bad, lek og søvn – og pynt dem!</span></div>
-    </a>
-    <a class="game" href="togbyggeren/">
-      <img src="togbyggeren/icons/icon-192.png" alt="">
-      <div><b>Togbyggeren</b><span>Bygg jernbane, sett sammen tog, og se hvordan ting virker!</span></div>
-    </a>
-    <a class="game" href="labyrint/">
-      <img src="labyrint/icons/icon-192.png" alt="">
-      <div><b>Labyrinten</b><span>Tegn veien gjennom labyrinten – fra veldig lett til supervanskelig!</span></div>
-    </a>
-    <a class="game" href="finnfeil/">
-      <img src="finnfeil/icons/icon-192.png" alt="">
-      <div><b>Finn fem feil</b><span>100 bilder – finn de fem feilene!</span></div>
-    </a>
+  </div>
+  <h2>🎨 Bygg, tegn og stell</h2>
+  <div class="games">
     <a class="game" href="byggeplassen/">
       <img src="byggeplassen/icons/icon-192.png" alt="">
       <div><b>Byggeplassen</b><span>Grav, støp, løft og mal – og bygg din egen gate!</span></div>
@@ -77,10 +93,24 @@
       <img src="tegneakvariet/icons/icon-192.png" alt="">
       <div><b>Tegneakvariet</b><span>Tegn din egen fisk og se den svømme! Best på iPad.</span></div>
     </a>
-    <a class="game" href="togreisen/">
-      <img src="togreisen/icons/icon-192.png" alt="">
-      <div><b>Togreisen</b><span>Kjør toget gjennom Norge, på safari i Afrika og jorda rundt – se dyr og stopp på stasjonene!</span></div>
+    <a class="game" href="dyrepasseren/">
+      <img src="dyrepasseren/icons/icon-192.png" alt="">
+      <div><b>Dyrepasseren</b><span>Gi dyrene mat, bad, lek og søvn – og pynt dem!</span></div>
     </a>
+  </div>
+  <h2>🧩 Finn og tenk</h2>
+  <div class="games">
+    <a class="game" href="labyrint/">
+      <img src="labyrint/icons/icon-192.png" alt="">
+      <div><b>Labyrinten</b><span>Tegn veien gjennom labyrinten – fra veldig lett til supervanskelig!</span></div>
+    </a>
+    <a class="game" href="finnfeil/">
+      <img src="finnfeil/icons/icon-192.png" alt="">
+      <div><b>Finn fem feil</b><span>100 bilder – finn de fem feilene!</span></div>
+    </a>
+  </div>
+  <h2>🎓 Lær</h2>
+  <div class="games">
     <a class="game" href="tallmonsteret/">
       <img src="tallmonsteret/icons/icon-192.png" alt="">
       <div><b>Tallmonsteret</b><span>Tell, mat monsteret, pluss og minus – lek med tall!</span></div>
@@ -92,14 +122,6 @@
     <a class="game" href="jordogsola/">
       <img src="jordogsola/icons/icon-192.png" alt="">
       <div><b>Jorda og sola</b><span>Hvorfor blir det natt? Og hvorfor er det sommer og vinter i Norge?</span></div>
-    </a>
-    <a class="game" href="thailand/">
-      <img src="thailand/icons/icon-192.png" alt="">
-      <div><b>Hos Yai i Thailand</b><span>Risåkeren, markedet, skikker og høytider – og thailandske ord!</span></div>
-    </a>
-    <a class="game" href="ramakien/">
-      <img src="ramakien/icons/icon-192.png" alt="">
-      <div><b>Ramakien</b><span>Eventyret om Pra Ram og trollkongen – lær thai-ord underveis!</span></div>
     </a>
   </div>
 <!-- offline:start -->

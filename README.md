@@ -4,22 +4,46 @@ En samling enkle spill for barn. Spillene virker offline og kan installeres på 
 
 Hvert spill ligger i sin egen mappe og er en selvstendig webapp (PWA) med egen service worker og eget app-ikon.
 
+Spillene er delt i grupper, i samme rekkefølge som på forsiden.
+
+### 🚂 Togspill
+| Spill | Mappe | Kort om spillet |
+|---|---|---|
+| 🛤️ Toghjelperen | [`toghjelperen/`](toghjelperen/) | Toget kjører fra by til by langs Bergensbanen, Dovrebanen og Nordlandsbanen, og barnet bygger det som mangler: skinner, svinger, broer, tunneler og planoverganger. Én ny ting av gangen. Først får hele banen plass på skjermen, senere må barnet dra i kartet for å finne hullene, snu skinnene riktig vei og selv se hvilken bit som mangler. |
+| 🚂 Togbyggeren | [`togbyggeren/`](togbyggeren/) | Byggespill med oppdrag som lærer bort én ting av gangen: bygg tog, kjør passasjerer, legg skinner, stasjoner, sporveksler og broer, frakt stein, melk og planker så byen vokser – og så fri bygging. Viser også hvordan damplok, sporveksel og bom virker. |
+| 🚂 Togreisen | [`togreisen/`](togreisen/) | Togspill om selve reisen: vær lokfører gjennom Norge, på safari i Kenya, Tanzania, Uganda og Rwanda, eller jorda rundt, se dyr og landskap, tut i fløyta og stopp på stasjonene. Dyrene du ser havner i et dyrealbum. |
+
+### 🇹🇭 Thai-spill
+| Spill | Mappe | Kort om spillet |
+|---|---|---|
+| 🇹🇭 Hos Yai i Thailand | [`thailand/`](thailand/) | Besøk Yai i Khao Wong i Isan. Dyrk ris gjennom årstidene med vannbøffel og bang fai-rakett, handle frukt på markedet og betal med baht, lær skikker (wai, sko av, tak bat, åndehuset), feir Songkran, Bun Bang Fai og Loi Krathong, og kle opp en Phu Thai-dukke. Norsk tale med thailandske ord skrevet på thai og sagt med thailandsk stemme. |
+| 👹 Ramakien | [`ramakien/`](ramakien/) | Fortellerspill om Ramakien, Thailands kjente eventyr om prins Pra Ram og trollkongen Totsakan (troll = ยักษ์ *yák*). Barnet lærer historien og thai-ord underveis, med oppgaver, ordbok og quiz. Fire deler: Gullhjorten, Hanuman, Broen over havet og Det store slaget. Norsk tale, thai-ordene med thai stemme. |
+
+### 🏁 Fart og løp
 | Spill | Mappe | Kort om spillet |
 |---|---|---|
 | 🏁 Dyreløpet | [`dyrelopet/`](dyrelopet/) | To baner: Dyrebanen (gepard, kanin, bjørn, pingvin) og Kattebanen (løve, tiger, gepard, leopard). Bytt dyr underveis, samle ting og få ekstra fart. |
 | 🏎️ Bilvenner | [`rallypals/`](rallypals/) | 3D-bilspill: velg sjåfør og kjøretøy, og kjør 9 baner som blir vanskeligere – med hemmelige snarveier bak busker (fulle av hummere!), loop, kjøring på veggen, tunnel under havet og hopp over vann. |
-| 🚂 Togbyggeren | [`togbyggeren/`](togbyggeren/) | Byggespill med oppdrag som lærer bort én ting av gangen: bygg tog, kjør passasjerer, legg skinner, stasjoner, sporveksler og broer, frakt stein, melk og planker så byen vokser – og så fri bygging. Viser også hvordan damplok, sporveksel og bom virker. |
-| 🐾 Dyrepasseren | [`dyrepasseren/`](dyrepasseren/) | Rolig stellespill uten tidspress: gi gepard, kanin, bjørn og pingvin mat, bad, lek og søvn, og pynt dem. Tale med enhetens norske stemme, så barn som ikke kan lese kan spille selv. |
-| 🧩 Labyrinten | [`labyrint/`](labyrint/) | Finn veien gjennom en labyrint ved å tegne med fingeren. Visk ut, angre og velg mellom 5 vanskelighetsgrader. |
-| 🔍 Finn fem feil | [`finnfeil/`](finnfeil/) | To bilder som er nesten like. Trykk der de er forskjellige og finn de fem feilene. 100 bilder som blir litt vanskeligere etter hvert – bare trykk Start. |
+
+### 🎨 Bygg, tegn og stell
+| Spill | Mappe | Kort om spillet |
+|---|---|---|
 | 🏗️ Byggeplassen | [`byggeplassen/`](byggeplassen/) | Rolig byggespill: velg hus, høyhus, låve, butikk eller fyrtårn. Grav hull, støp grunnmur, løft vegger med kran, mal og sett inn vinduer. Husene blir stående og blir til en gate. |
 | 🐠 Tegneakvariet | [`tegneakvariet/`](tegneakvariet/) | Laget for iPad: tegn en fisk, manet, krabbe eller sjøstjerne og slipp den ut i et stort akvarium der den svømmer, spiser og vokser. Rolig, uten tidspress og uten tekst. Støtter Apple Pencil, flere fingre og vipping. |
-| 🚂 Togreisen | [`togreisen/`](togreisen/) | Togspill om selve reisen: vær lokfører gjennom Norge, på safari i Kenya, Tanzania, Uganda og Rwanda, eller jorda rundt, se dyr og landskap, tut i fløyta og stopp på stasjonene. Dyrene du ser havner i et dyrealbum. |
+| 🐾 Dyrepasseren | [`dyrepasseren/`](dyrepasseren/) | Rolig stellespill uten tidspress: gi gepard, kanin, bjørn og pingvin mat, bad, lek og søvn, og pynt dem. Tale med enhetens norske stemme, så barn som ikke kan lese kan spille selv. |
+
+### 🧩 Finn og tenk
+| Spill | Mappe | Kort om spillet |
+|---|---|---|
+| 🧩 Labyrinten | [`labyrint/`](labyrint/) | Finn veien gjennom en labyrint ved å tegne med fingeren. Visk ut, angre og velg mellom 5 vanskelighetsgrader. |
+| 🔍 Finn fem feil | [`finnfeil/`](finnfeil/) | To bilder som er nesten like. Trykk der de er forskjellige og finn de fem feilene. 100 bilder som blir litt vanskeligere etter hvert – bare trykk Start. |
+
+### 🎓 Lær
+| Spill | Mappe | Kort om spillet |
+|---|---|---|
 | 👾 Tallmonsteret | [`tallmonsteret/`](tallmonsteret/) | Mattespill for 4–6 år: tell, mat monsteret med akkurat riktig antall, finn hvor det er flest, pluss og minus med ting man ser, og mønstre og tallrekker. Alt leses opp, og hvert spill tilpasser nivået til barnet. |
 | ✏️ Skriveleken | [`skriveleken/`](skriveleken/) | Lær å skrive for 4–6 år: følg streker og bokstaver med fingeren i riktig retning, store og små bokstaver A–Å, skriv ord og navnet ditt, og en fri tavle. Alt leses opp, og hjelpen blir mindre etter hvert. |
 | 🌍 Jorda og sola | [`jordogsola/`](jordogsola/) | Hvorfor blir det morgen, dag, kveld og natt, og hvorfor har vi sommer og vinter i Norge? Snurr jorda foran sola og se hvordan det ser ut hjemme, flytt jorda rundt sola gjennom året, og se midnattssol og mørketid i Nord-Norge. Alt leses opp. |
-| 🇹🇭 Hos Yai i Thailand | [`thailand/`](thailand/) | Besøk Yai i Khao Wong i Isan. Dyrk ris gjennom årstidene med vannbøffel og bang fai-rakett, handle frukt på markedet og betal med baht, lær skikker (wai, sko av, tak bat, åndehuset), feir Songkran, Bun Bang Fai og Loi Krathong, og kle opp en Phu Thai-dukke. Norsk tale med thailandske ord skrevet på thai og sagt med thailandsk stemme. |
-| 👹 Ramakien | [`ramakien/`](ramakien/) | Fortellerspill om Ramakien, Thailands kjente eventyr om prins Pra Ram og trollkongen Totsakan (troll = ยักษ์ *yák*). Barnet lærer historien og thai-ord underveis, med oppgaver, ordbok og quiz. Fire deler: Gullhjorten, Hanuman, Broen over havet og Det store slaget. Norsk tale, thai-ordene med thai stemme. |
 
 `index.html` i rota er en forside med lenker til alle spillene.
 
@@ -41,7 +65,7 @@ Mappen [`app/`](app/) pakker spillene som en app for iOS (TestFlight) og Android
 2. For offline-bruk: legg en `sw.js` og en `manifest.webmanifest` i mappen, og bruk relative stier (`./`) slik at alt holder seg innenfor mappen.
    Alle spillene deler samme nettside, så en service worker må **bare slette sine egne cacher** (gi cachene et eget prefiks, f.eks. `mittspill-v1`), ellers sletter den offline-dataene til de andre spillene.
    `sw.js` må ligge rett i spillmappen og lagre **alle** filene spillet trenger (også lyd og taleklipp) når den installeres. Forsiden registrerer den automatisk.
-3. Legg spillet til i tabellen over og i `index.html` i rota (som `<a class="game" href="mittspill/">`).
+3. Legg spillet til i riktig gruppe i tabellene over og i `index.html` i rota (som `<a class="game" href="mittspill/">` inne i gruppens `<div class="games">`). Passer det ikke i noen gruppe, lag en ny med en `<h2>` og en ny `<div class="games">`. Mappene flyttes ikke når spill grupperes: adressen til et spill er også adressen til det som er lagret på Hjem-skjermen.
 4. Kjør `node rallypals/tools/site-test.js`. Testen åpner bare forsiden med nett, slår av nettet og sjekker at alle spillene starter.
 
 ## Publisering
