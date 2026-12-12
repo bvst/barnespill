@@ -1,0 +1,17 @@
+{
+  "name": "Sang Thong – prinsen i gullskjellet",
+  "short_name": "Sang Thong",
+  "description": "Eventyret om prinsen som ble født i et gullskjell – lær historien og thai-ord underveis.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#fff3d6",
+  "theme_color": "#c98a13",
+  "lang": "no",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
