@@ -66,7 +66,7 @@ async function playAll(browser, vp, name) {
     if (leg.fit) check(!s.panX && !s.panY, `${name} leg ${leg.n}: the whole map fits the screen`);
     if (!leg.fit && leg.n >= 5) check(s.panX || s.panY, `${name} leg ${leg.n}: the map is bigger than the screen`);
     if (leg.fit) check(s.holes.every((h) => h.x > 20 && h.x < s.PW - 20 && h.y > 20 && h.y < vp.height - 20), `${name} leg ${leg.n}: every hole is on the screen`);
-    if (shots && [0, 2, 4, 6, 9, 13, 17].includes(leg.n)) { await page.waitForTimeout(500); await page.screenshot({ path: path.join(shots, `${name}-leg${leg.n}.png`) }); }
+    if (shots && [0, 4, 9, 17, 20, 26, 29, 31, 33, 35].includes(leg.n)) { await page.waitForTimeout(500); await page.screenshot({ path: path.join(shots, `${name}-leg${leg.n}.png`) }); }
     for (const hole of s.holes) {
       pans += await bringIntoView(page, hole.i, vp.height);
       s = await state(page);
@@ -105,7 +105,7 @@ async function playAll(browser, vp, name) {
     s = await state(page);
     check(s.state === 'arrived', `${name} leg ${leg.n}: the train arrives`);
     check(s.done >= leg.n + 1, `${name} leg ${leg.n}: is saved as done`);
-    if (shots && [0, 7, 17].includes(leg.n)) await page.screenshot({ path: path.join(shots, `${name}-arrived${leg.n}.png`) });
+    if (shots && [0, 7, 35].includes(leg.n)) await page.screenshot({ path: path.join(shots, `${name}-arrived${leg.n}.png`) });
     // neste strekning (grønn knapp), eller kartet etter den siste
     const r = Math.max(34, Math.min(60, vp.height * 0.12)), y = vp.height - r * 1.6;
     const lastLeg = leg.n === legs.length - 1;
@@ -150,7 +150,9 @@ async function playAll(browser, vp, name) {
     check(miss.length === leg.miss, `leg ${leg.n}: ${leg.miss} missing pieces`);
     check((leg.need || []).every((ty) => miss.some((t) => t.type === ty)), `leg ${leg.n}: the new piece is among the missing ones`);
     check(JSON.stringify(lv.path) === JSON.stringify(again.path), `leg ${leg.n}: the same map every time`);
-    check(lv.path.every((t, i) => !t.missing || !lv.path[i - 1].missing), `leg ${leg.n}: no two holes next to each other`);
+    const runs = lv.path.filter((t, i) => t.missing && lv.path[i - 1].missing).length;
+    check(runs === (leg.pairs || 0), `leg ${leg.n}: ${leg.pairs || 0} places with two holes in a row (${runs})`);
+    check(lv.path.every((t, i) => !(t.missing && lv.path[i - 1].missing && lv.path[i - 2].missing)), `leg ${leg.n}: never three holes in a row`);
     check(lv.path.every((t) => t.x >= 0 && t.x < lv.w && t.y >= 1 && t.y < lv.h), `leg ${leg.n}: the track stays on the map`);
     check(new Set(lv.path.map((t) => t.x + ',' + t.y)).size === lv.path.length, `leg ${leg.n}: the track never crosses itself`);
   }
@@ -185,7 +187,13 @@ async function playAll(browser, vp, name) {
     await page.waitForTimeout(100);
     check(await page.evaluate(() => TH.game.S.muted === true && TH.audio.isMuted()), 'the sound button mutes the game');
     // en strekning kan velges rett fra kartet
-    await page.mouse.click(844 * 0.5, 390 * 0.15 + (390 - 390 * 0.15 - 78) / 3 * 1.5);
+    // lista over banene kan dras: dra opp til den siste banen og ned igjen
+    await drag(page, 200, 250, 200, 80); await drag(page, 200, 250, 200, 80); await drag(page, 200, 250, 200, 80);
+    check(await page.evaluate(() => TH.game.scene === 'menu' && TH.game.menuScroll > 100), 'the list of lines can be dragged');
+    if (shots) await page.screenshot({ path: path.join(shots, 'menu-scrolled.png') });
+    for (let i = 0; i < 6; i++) await drag(page, 200, 100, 200, 280);
+    check(await page.evaluate(() => TH.game.scene === 'menu' && TH.game.menuScroll === 0), 'dragging the list does not start a leg');
+    await page.mouse.click(844 * 0.5, 390 * 0.15 + (390 - 390 * 0.15 - 78) / 3.2 * 1.55);
     await page.waitForTimeout(150);
     check(await page.evaluate(() => TH.game.scene === 'play' && TH.game.L.spec.line === 1), 'a leg can be chosen from the map');
     // Telefon på høykant: spillet ber om å snu skjermen

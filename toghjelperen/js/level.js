@@ -104,7 +104,8 @@ function build(spec, seed) {
   const free = (i) => i >= 2 && i <= n - 2 && path[i].type !== 'station' && !path[i].missing &&
     !path[i - 1].missing && !(path[i + 1] && path[i + 1].missing);
   const take = (i) => { path[i].missing = true; path[i].locked = false; };
-  let left = Math.min(spec.miss, Math.floor((n - 3) / 2));
+  const pairs = spec.pairs || 0;
+  let left = Math.min(spec.miss, Math.floor((n - 3) / 2)) - pairs;
   for (const type of spec.need || []) {
     const c = path.map((t, i) => i).filter((i) => path[i].type === type && free(i));
     if (c.length && left > 0) { take(pick(c)); left--; }
@@ -119,6 +120,12 @@ function build(spec, seed) {
   for (let tries = 0; left > 0 && tries < 400; tries++) {
     const i = ri(2, n - 2);
     if (free(i) && allowed(path[i])) { take(i); left--; }
+  }
+  // To hull etter hverandre (men aldri tre)
+  for (let k = 0, tries = 0; k < pairs && tries < 600; tries++) {
+    const i = ri(3, n - 2), t = path[i];
+    if (t.missing || t.type === 'station' || !path[i - 1].missing || path[i - 2].missing || path[i + 1].missing || (path[i + 2] && path[i + 2].missing)) continue;
+    take(i); k++;
   }
 
   // Bakken: vann, vei og fjell
@@ -136,6 +143,9 @@ function build(spec, seed) {
     forest: [['pine', 8], ['tree', 3], ['bush', 2], ['rock', 1], ['cabin', 0.7], ['flowers', 1], ['pond', 0.5], ['', 4]],
     highland: [['rock', 3], ['bush', 3], ['sheep', 2], ['pine', 2], ['flowers', 2], ['cabin', 0.7], ['pond', 0.6], ['', 8]],
     snow: [['pine', 5], ['rock', 2], ['snowman', 0.8], ['cabin', 1], ['drift', 3], ['', 8]],
+    plain: [['tree', 4], ['windmill', 1.3], ['hay', 2], ['flowers', 3], ['bush', 2], ['house', 1.5], ['sheep', 1], ['pond', 0.5], ['', 7]],
+    desert: [['cactus', 3], ['rock', 3], ['camel', 1.3], ['palm', 1.6], ['pond', 0.4], ['bush', 1], ['', 9]],
+    jungle: [['palm', 6], ['tree', 3], ['bush', 3], ['elephant', 1.1], ['temple', 0.9], ['flowers', 2], ['pond', 0.6], ['', 5]],
   }[spec.theme || 'green'];
   const total = T.reduce((a, e) => a + e[1], 0);
   const decor = [];

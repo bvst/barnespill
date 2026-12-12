@@ -11,7 +11,7 @@ Spillet er laget for barn på 4–6 år, og for telefon på tvers (det virker li
 - Passer ikke biten, hopper den tilbake til hylla. Tallet på biten viser hvor mange som mangler.
 - **Toget viser i en tankeboble** hvilken bit det venter på. Trykk på et hull for å høre hva som mangler. Trykk på toget for å tute.
 - **Dra i kartet** for å flytte det når kartet er større enn skjermen. En oransje pil viser hvilken vei toget står når det er utenfor skjermen. Holder man en bit helt ute ved kanten, flytter kartet seg den veien.
-- Knappen nede til venstre går tilbake til kartet over banene. Der er alle strekningene åpne, og den grønne knappen starter neste strekning som ikke er gjort.
+- Knappen nede til venstre går tilbake til kartet over banene. Der er alle strekningene åpne, og den grønne knappen starter neste strekning som ikke er gjort. Lista over banene kan dras opp og ned.
 
 ## Det blir vanskeligere, én ting av gangen
 | Bane | Strekning | Nytt |
@@ -27,13 +27,17 @@ Spillet er laget for barn på 4–6 år, og for telefon på tvers (det virker li
 | Dovrebanen | Oslo → Hamar | **Skinnene må snus.** Biten havner feil vei, og barnet trykker på den til den passer. |
 | | Hamar → Trondheim (4 strekninger) | Sporet går fram og tilbake over kartet, så kartet er både bredere og høyere enn skjermen. Flere biter mangler for hver strekning. |
 | Nordlandsbanen | Trondheim → Bodø (5 strekninger) | **Hullene viser ikke lenger hvilken bit som mangler.** Barnet må se på sporet ved siden av. Kartene er store, og opptil 14 biter mangler. |
+| Sørover til København | Oslo → Halden → Göteborg → Malmö → København | **Reisen ut i verden begynner.** Noen steder mangler to biter etter hverandre. Flatt land med vindmøller, og mange broer inn til København. |
+| Gjennom Europa | København → Hamburg → Berlin → Praha → Wien → Budapest | Sporet går fire ganger over kartet, og opptil 18 biter mangler. |
+| Mot Istanbul | Budapest → Beograd → Sofia → Istanbul | Enda større kart, opptil 20 biter. Det siste stykket går gjennom ørken. |
+| Til Thailand | Istanbul → Ankara → Teheran → Delhi → Kolkata → Yangon → Bangkok | Ørken med kameler og kaktus, snøfjell, og jungel med palmer, elefanter og templer. De største kartene, opptil 26 biter. |
 
 Hver strekning er lik hver gang. Hvor vanskelig den er står i tabellen `SPECS` i `js/data.js` (størrelse, svinger, elver, fjell, veier, hvor mye som mangler). Det er lett å endre en strekning eller legge til en ny bane der.
 
 ## Lyd og tale
 Spillet bruker taleklipp fra `voice/` når de er tatt i bruk, ellers enhetens egen norske stemme (bare `nb`/`no`/`nn`, se `CLAUDE.md`). Tekstene står i `js/data.js` (`TH.PHRASES`).
 
-De 52 klippene i `voice/` er laget med Piper og den norske stemmen «talesyntese», i rolig tempo. Ord som uttales feil rettes med lydskrift i ordlista i `tools/uttale.json` (Oslo, Bergen, Myrdal, Trondheim, Steinkjer, Mosjøen, Nordlandsbanen og planovergang er rettet der). Bynavnene høres i `go_0`–`go_17` og `at_0`–`at_17`.
+De 93 klippene i `voice/` er laget med Piper og den norske stemmen «talesyntese», i rolig tempo. Ord som uttales feil rettes med lydskrift i ordlista i `tools/uttale.json` (for eksempel Oslo, Bergen, Steinkjer, Göteborg, København, Wien, Teheran og Bangkok er rettet der). Bynavnene høres i `go_0`–`go_35` og `at_0`–`at_35`. Utenfor Norge sier spillet også hvilket land byen ligger i («Framme i Berlin i Tyskland!»).
 
 ```sh
 pip install piper-tts                        # og ffmpeg
