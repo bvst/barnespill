@@ -160,7 +160,7 @@ async function playAll(browser, vp, name) {
 
   // Enhetens egen stemme: bare en norsk stemme skal brukes, aldri dansk eller engelsk.
   {
-    const ctx = await browser.newContext({ viewport: { width: 844, height: 390 } });
+    const ctx = await browser.newContext({ viewport: { width: 844, height: 390 }, serviceWorkers: 'block' });
     const page = await ctx.newPage();
     await page.addInitScript(() => {
       const voices = [{ name: 'Samantha', lang: 'en-US', localService: true }, { name: 'Sara', lang: 'da-DK', localService: true },
@@ -170,6 +170,7 @@ async function playAll(browser, vp, name) {
         speak(u) { window.__spoken.push({ text: u.text, voice: u.voice && u.voice.name, lang: u.lang }); setTimeout(() => u.onend && u.onend(), 50); } } });
       Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, value: function (t) { this.text = t; } });
     });
+    await page.route('**/voice/*.mp3', (r) => r.abort());   // uten taleklipp: enhetens stemme tar over
     await page.goto(URL);
     await page.waitForTimeout(300);
     await page.mouse.click(422, 390 - 39);     // den grønne knappen
@@ -191,6 +192,29 @@ async function playAll(browser, vp, name) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(200);
     if (shots) await page.screenshot({ path: path.join(shots, 'portrait.png') });
+    await ctx.close();
+  }
+
+  // Taleklippene: spillet laster alle klippene det skal bruke, og sier dem i stedet for enhetens stemme.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 844, height: 390 } });
+    const page = await ctx.newPage();
+    await page.addInitScript(() => {
+      window.__spoken = [];
+      Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: () => [], addEventListener() {}, cancel() {}, resume() {}, paused: false,
+        speak(u) { if (u.text.trim()) window.__spoken.push(u.text); setTimeout(() => u.onend && u.onend(), 50); } } });
+      Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, value: function (t) { this.text = t; } });
+    });
+    await page.goto(URL);
+    await page.waitForTimeout(300);
+    await page.mouse.click(820, 200);          // første trykk starter lyden og laster klippene
+    await page.waitForFunction(() => TH.VOICE_FILES.every((k) => TH.audio.hasVoice(k)), null, { timeout: 20000 }).catch(() => {});
+    const missing = await page.evaluate(() => TH.VOICE_FILES.filter((k) => !TH.audio.hasVoice(k)));
+    check(!missing.length, 'every voice clip loads ' + missing.join(','));
+    check(await page.evaluate(() => Object.keys(TH.PHRASES).every((k) => TH.VOICE_FILES.includes(k))), 'every phrase has a voice clip');
+    await page.evaluate(() => TH.game.startLeg(3));
+    await page.waitForTimeout(400);
+    check(await page.evaluate(() => TH.audio.nowSaying() === 'hello' && !window.__spoken.length), 'the clips are used instead of the device voice');
     await ctx.close();
   }
 
