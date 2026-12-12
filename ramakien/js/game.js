@@ -186,7 +186,7 @@ async function runScene() {
     await runStep(scene.steps[G.stepIdx], run);
     if (run !== G.running) return;
   }
-  G.sceneIdx++;
+  G.sceneIdx++; G.stepIdx = 0;
   if (G.sceneIdx < G.part.scenes.length) runScene();
   else { delete save.prog[G.part.id]; store(); startQuiz(G.part); }
 }
@@ -334,6 +334,28 @@ const TASKS = {
       });
     });
   },
+  /* Tell ting: trykk på hver av dem. Tallet sies på thai. Tingen kan flytte seg (dest), forsvinne (hide) eller bli til noe annet (kindTo). */
+  countTap(step) {
+    return new Promise((resolve) => {
+      const left = new Set(step.targets); let n = 0; let busy = false;
+      step.targets.forEach((t) => glow(t, true));
+      const off = onStage(async (ev) => {
+        const id = actorFrom(ev); if (busy || !left.has(id)) return;
+        left.delete(id); glow(id, false); n++;
+        A.sfx.pop();
+        if (step.kindTo) { fx('sparkle', G.actors[id].x, G.actors[id].y - 80); op(['kind', id, step.kindTo]); }
+        if (step.dest) { const [x, y, sc] = step.dest[n - 1]; go(id, { x, y: Math.min(G.actors[id].y, y) - 160 }, 300); go(id, { x, y, s: sc || G.actors[id].s }, 300); }
+        if (step.hide) { const a = G.actors[id]; go(id, { x: a.x + (a.x < 800 ? -900 : 900), y: a.y - 300 }, 700); }
+        const N = RK.NUMBERS[n - 1];
+        $('#bignum').innerHTML = `<b>${n}</b><span lang="th">${N.th}</span><i>${N.tr}</i>`;
+        $('#bignum').hidden = false;
+        busy = true;
+        await A.say(N.th, 'th');
+        busy = false;
+        if (!left.size) { off(); await sleep(600); $('#bignum').hidden = true; resolve(); }
+      });
+    });
+  },
   /* Finn hjorten bak en av buskene. */
   find(step) {
     return new Promise((resolve) => {
@@ -395,7 +417,7 @@ const TASKS = {
       const bar = $('#bar'); bar.hidden = false; bar.firstElementChild.style.width = '0%';
       const off = onStage(() => {
         if (n >= step.taps) return;
-        n++; A.sfx.flap();
+        n++; (A.sfx[step.sfx] || A.sfx.flap)();
         b.el.classList.remove('flapping'); void b.el.getBBox(); b.el.classList.add('flapping');
         const k = n / step.taps;
         go(step.bird, { x: sx + (step.to[0] - sx) * k, y: sy + (step.to[1] - sy) * k }, 250);
@@ -480,12 +502,13 @@ function finishPart(part) {
   save.stars[part.id] = true; store();
   show('done');
   const words = Object.entries(RK.WORDS).filter(([k, w]) => w.part === part.id);
+  const nextPart = RK.PARTS.find((p) => p.id === part.id + 1 && p.ready);
   $('#doneBox').innerHTML = `<div class="star">⭐</div><h2>Hurra! Del ${part.id} er ferdig!</h2>
     <p>Du har lært ${words.length} thai-ord:</p><div class="chips">${words.map(([k, w]) => `<span lang="th">${w.e} ${w.th}</span>`).join('')}</div>
-    <p class="next">Neste gang: <b>Del ${part.id + 1}</b> – Hanuman, den hvite apen 🐒</p>
+    ${nextPart ? `<p class="next">Neste: <b>Del ${nextPart.id}</b> – ${esc(nextPart.title)}</p>` : '<p class="next">Nå har du hørt hele eventyret om Ramakien! 🎉</p>'}
     <div class="row"><button class="big" id="toBook">📖 Ordboka</button><button class="big" id="toMenu">🏠 Til menyen</button></div>`;
   A.sfx.fanfare();
-  setTimeout(() => A.say(RK.LINES.done), 900);
+  setTimeout(() => A.say(nextPart ? RK.LINES.done : RK.LINES.doneAll), 900);
   $('#toBook').onclick = () => { A.sfx.tap(); book(); };
   $('#toMenu').onclick = () => { A.sfx.tap(); menu(); };
 }

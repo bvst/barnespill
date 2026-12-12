@@ -204,7 +204,7 @@ RK.PARTS = [
         steps: [
           { n: 'Brødrene gikk og gikk, helt til de kom til det store havet. Men hvordan skulle de komme over til {longka}?' },
           { n: 'Snart skulle de møte en hvit ape med store krefter. Han het {hanuman}!', word: 'ling', do: [['go', 'hanuman', { x: 1150 }, 1200], ['fx', 'sparkle', 1150, 500]] },
-          { n: 'Det får du høre om i del to. Men først: hvor mye husker du?' },
+          { n: 'Det får du høre om i neste del. Men først: hvor mye husker du?' },
         ],
       },
     ],
@@ -219,18 +219,6 @@ RK.PARTS = [
       { listen: 'khopkhun', q: 'Hør godt! Hva betyr dette ordet?', opts: [{ t: 'takk', e: '💛' }, { t: 'hei', e: '🙏' }, { t: 'hjelp!', e: '🆘' }], a: 0 },
       { q: 'Hvor tok {totsakan} {sida} med seg?', opts: [{ t: 'Til Ayutthaya', e: '🏯' }, { t: 'Til Longka', e: '🏝️' }, { t: 'Til skogen', e: '🌳' }], a: 1 },
     ],
-  },
-  {
-    id: 2, title: 'Hanuman, den hvite apen', th: 'หนุมาน', tr: 'ha-nu-maan', ready: false,
-    blurb: 'Pra Ram møter apekongene og den sterke, hvite apen Hanuman – som hopper over havet til Longka.',
-  },
-  {
-    id: 3, title: 'Broen over havet', th: 'จองถนน', tr: 'tjång ta-non', ready: false,
-    blurb: 'Apene bygger en bro av stein helt over havet til Longka.',
-  },
-  {
-    id: 4, title: 'Det store slaget', th: 'ศึกลงกา', tr: 'suek long-kaa', ready: false,
-    blurb: 'Pra Ram, Pra Lak og Hanuman kjemper mot trollkongen Totsakan for å få Sida hjem.',
   },
 ];
 
@@ -261,13 +249,15 @@ RK.hello = (k) => `{th:สวัสดี=Sawasdi}, {${k}}!`;
 RK.speechKey = function (text) {
   return RK.parts(text).map((p) => (p.lang === 'th' ? '‹' + p.text + '›' : p.text)).join('');
 };
+/* Del 2–4 ligger i egne filer (story2.js, story3.js, story4.js) og legger seg til i RK.PARTS. */
 /* Faste setninger spillet sier. */
 RK.LINES = {
   welcome: 'Velkommen til {ramakien}! Det er et gammelt eventyr fra Thailand, om prins {ram} og trollkongen {totsakan}.',
   right: 'Riktig! Så flink du er!',
   wrong: 'Nesten! Prøv en gang til.',
   quizStart: 'Nå skal vi se hva du husker!',
-  done: 'Hurra! Du klarte hele del en! Du har fått en stjerne, og nye thai-ord i ordboka di.',
+  done: 'Hurra! Du klarte hele delen! Du har fått en stjerne, og nye thai-ord i ordboka di.',
+  doneAll: 'Hurra! Nå har du hørt hele eventyret om {ram} og {sida}! Du har fått en stjerne, og nye thai-ord i ordboka di.',
   means: 'Det betyr',
   notHere: 'Ikke her!',
   found: 'Der er den!',

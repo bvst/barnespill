@@ -156,3 +156,6 @@ button.icon { background: rgba(255,250,240,.92); width: 56px; height: 56px; bord
   #quizBox h2 { font-size: 22px; } .opt .e { font-size: 40px; } .opt { padding: 8px; font-size: 18px; }
   #bignum b { font-size: 44px; } #bignum span { font-size: 30px; }
 }
+.flame { animation: flick .5s ease-in-out infinite alternate; transform-origin: 0 0; }
+@keyframes flick { from { transform: scale(1, 1); } to { transform: scale(.92, 1.1); } }
+.actor.flapping .wing { animation-duration: .25s; }

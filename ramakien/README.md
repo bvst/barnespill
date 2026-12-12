@@ -26,14 +26,24 @@ Detaljene er sjekket mot thai gjenfortellinger av Ramakien (se «Kilder» neders
 
 Til slutt kommer en quiz med 9 spørsmål om historien og thai-ordene, noen med lytting. Man kan ikke tape: feil svar gir bare et «Prøv en gang til». Når del 1 er ferdig, får barnet en stjerne. **Ordboka** viser alle ordene man har funnet og tallene 1–10, og man trykker for å høre dem.
 
-## Legge til del 2, del 3 …
-Alt innholdet ligger i `js/story.js` (`RK.PARTS`) og `js/words.js`:
-1. Legg nye thai-ord i `RK.WORDS` med `part: 2`, og nye navn i `RK.NAMES` (for eksempel Hanuman, Sukrip, Phiphek).
-2. Fyll ut del 2 i `RK.PARTS` med `scenes` og `quiz`, og sett `ready: true`. En scene har en bakgrunn, figurer og steg. Et steg er enten fortellertekst (`n`, gjerne med `word`) eller en oppgave (`task`: `tapNames`, `walk`, `count`, `find`, `chase`, `reveal`, `flap` eller `drag`). Beskrivelsen står øverst i `story.js`.
-3. Nye figurer og bakgrunner tegnes i `js/art.js` (`RK.art.actor` og `RK.BG`).
-4. Lag tale (se under), øk versjonen i `sw.js`, og kjør testen.
+## Del 2–4
+Alle fire delene er ferdige. Hver del har ni til tolv scener, egne oppgaver, nye thai-ord og en quiz med 9 spørsmål.
 
-Planen videre: **Del 2:** Hanuman, den hvite apen (หนุมาน). **Del 3:** Broen over havet (จองถนน). **Del 4:** Det store slaget i Longka.
+| Del | Handling (slik den fortelles i Thailand) | Noen av thai-ordene |
+|---|---|---|
+| **2: Hanuman, den hvite apen** (หนุมาน) | Hanuman rister blader ned på brødrene, og Pra Ram ser øreringene og krystalltanna hans. Sukhrip, Pali og bøffelen Thoraphi i hulen. Pali griper pilen. Ringen og sjalet sendes med Hanuman, Ongkhot og Chomphuphan. Fuglen Samphathi får fjærene tilbake når apene roper hurra tre ganger. Hanuman hopper over havet, forbi havtrollet, finner Sida, og setter fyr på Longka med halen. Eremitten Narot og «den lille brønnen». | ขาว hvit, เพื่อน venn, ดาว stjerne, ควาย bøffel, กระโดด hoppe, ไฟ ild, หาง hale |
+| **3: Broen over havet** (จองถนน) | Totsakans drøm og det snille trollet Phiphek. Benyakai som flyter mot strømmen. Apene bygger veien av stein. Krangelen mellom Hanuman og Nilaphat, og fristen på sju dager. Havfruen Suphannamatcha og fiskene som tar steinene. Ongkhot ruller halen til en stol hos Totsakan. | ฝัน drøm, ถนน vei, หิน stein, ปลา fisk, นางเงือก havfrue, รัก å være glad i |
+| **4: Det store slaget** (ศึกลงกา) | Maiyarap og tryllepulveret, Hanumans sønn Matchanu med fiskehale. Kumphakans spyd, medisinplanten og sola som gjemmer seg. Inthorachits slangepil og fuglen Khrut. Inthorachit forkledd som gud på den hvite elefanten. Hjertet til Totsakan i boksen hos eremitten Kobut. Phiphek blir konge i Longka, Sida går gjennom ilden på lotusblomster, og alle reiser hjem til Ayutthaya. | นอน sove, ยา medisin, งู slange, ช้าง elefant, หัวใจ hjerte, ดอกบัว lotusblomst, บ้าน hjem |
+
+Historien er tilpasset små barn: kampene er korte, og når noen taper, sies det rolig («lukket øynene for alltid», «kunne aldri gjøre noe vondt igjen»). Noen mørke detaljer er utelatt.
+
+## Legge til eller endre en del
+Hver del ligger i sin egen fil (`js/story.js` for del 1, `js/story2.js`, `js/story3.js` og `js/story4.js`), og ordene ligger i `js/words.js`:
+1. Legg nye thai-ord i `RK.WORDS` med riktig `part`, og nye navn i `RK.NAMES`.
+2. Skriv delen med `scenes` og `quiz`. En scene har en bakgrunn, figurer og steg. Et steg er enten fortellertekst (`n`, gjerne med `word`) eller en oppgave (`task`: `tapNames`, `walk`, `count`, `countTap`, `find`, `chase`, `reveal`, `flap` eller `drag`). Beskrivelsen står øverst i `story.js`.
+3. Nye figurer og bakgrunner tegnes i `js/art.js` (`RK.art.actor` og `RK.BG`).
+4. En ny fil må lastes i `index.html`, lagres i `sw.js` og leses i `tools/texts.js`.
+5. Lag tale (se under), øk versjonen i `sw.js`, og kjør testen.
 
 ## Lyd og tale
 Spillet bruker taleklipp fra `voice/` når de står i `voice/index.json`. Ellers bruker det enhetens egen talesyntese: en norsk stemme (`nb`/`no`/`nn`) for fortelleren og en thai stemme (`th`) for thai-ordene. Finnes ikke riktig stemme, er spillet stille i stedet for å bruke en stemme med feil språk.
@@ -54,11 +64,11 @@ Det virker som de andre spillene: forsiden registrerer `sw.js`, så spillet last
 
 ## Filer
 - `js/words.js`: thai-ordene, tallene 1–10 og navnene med thai skrift
-- `js/story.js`: historien, del for del, med scener, oppgaver og quiz
+- `js/story.js`, `js/story2.js`, `js/story3.js`, `js/story4.js`: historien, del for del, med scener, oppgaver og quiz
 - `js/art.js`: figurene (Pra Ram, Pra Lak, Sida, Totsakan med ti ansikter, gullhjorten, Sadayu, Hanuman …) og bakgrunnene
 - `js/audio.js`: lydeffekter og tale
 - `js/game.js`: tittel, meny, fortelling, oppgaver, ordkort, quiz og ordbok
-- `tools/test.js`: spiller gjennom hele del 1 på tre skjermstørrelser og sjekker offline (`node tools/test.js [mappe-for-skjermbilder]`)
+- `tools/test.js`: spiller gjennom alle delene på tre skjermstørrelser og sjekker offline (`node tools/test.js [mappe-for-skjermbilder]`; `PART=2` og `ONLY=ipad-land` tester bare én del eller én størrelse)
 - `tools/make-icons.js`: lager app-ikonene
 - `tools/make-voice.js`: lager taleklippene
 
@@ -69,3 +79,5 @@ Kjør lokalt: `python3 -m http.server` i rota av repoet, og åpne http://localho
 - Marit som gullhjort og ropet med Pra Rams stemme: [มารีศ](https://th.wikipedia.org/wiki/มารีศ), [poets.org: Ramakien, «Abduction of Nang Sida»](https://poets.org/poem/ramakien-abduction-nang-sida)
 - Totsakan som eremitt, Sadayu og ringen, hagen Suan Khwan og avskjeden med Sadayu: [เล่าเรื่องรามเกียรติ์: ลักนางสีดา](https://www.bloggang.com/m/viewdiary.php?id=nayrotsung&group=5&month=06-2009&date=19), [สดายุ](https://th.wikipedia.org/wiki/สดายุ)
 - Pra Ram grønn og Pra Lak gull: [Thailex: hodemasken til Pra Ram](https://thailex.info/THAILEX/THAILEXENG/LEXICON/khon%20mask%20of%20Phra%20Ram.htm), [trueplookpanya](https://www.trueplookpanya.com/learning/detail/152)
+- Del 2–4 er sjekket mot thai Wikipedia ([หนุมาน](https://th.wikipedia.org/wiki/หนุมาน), [สุครีพ](https://th.wikipedia.org/wiki/สุครีพ), [พาลี](https://th.wikipedia.org/wiki/พาลี), [องคต](https://th.wikipedia.org/wiki/องคต), [นิลพัท](https://th.wikipedia.org/wiki/นิลพัท), [พิเภก](https://th.wikipedia.org/wiki/พิเภก), [นางเบญกาย](https://th.wikipedia.org/wiki/นางเบญกาย), [สุพรรณมัจฉา](https://th.wikipedia.org/wiki/สุพรรณมัจฉา), [ไมยราพณ์](https://th.wikipedia.org/wiki/ไมยราพณ์), [กุมภกรรณ](https://th.wikipedia.org/wiki/กุมภกรรณ), [อินทรชิต](https://th.wikipedia.org/wiki/อินทรชิต), [ทศกัณฐ์](https://th.wikipedia.org/wiki/ทศกัณฐ์)) og mot NECTECs «สารานุกรมวรรณคดีไทย เรื่องรามเกียรติ์», som gjengir veggmaleriene i Wat Phra Kaew rom for rom (lst.nectec.or.th/encyclopedia/wikipedia/ramakien).
+- To detaljer er fra vanlige thai gjenfortellinger og ble ikke funnet i kildene over: at Ongkhot var med da Hanuman lurte eremitten Kobut, og at Pra Prot styrte byen mens Pra Ram var borte.

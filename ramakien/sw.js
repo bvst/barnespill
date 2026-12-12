@@ -1,6 +1,6 @@
 // Service worker: lagrer hele spillet (også taleklippene i voice/index.json) slik at det virker uten nett.
 // Øk versjonen i CACHE når du endrer filene. Sletter bare sine egne cacher (prefiks "ramakien-").
-const CACHE = 'ramakien-v6';
+const CACHE = 'ramakien-v7';
 const FILES = [
   './',
   './index.html',
@@ -9,6 +9,9 @@ const FILES = [
   './manifest.webmanifest',
   './js/words.js',
   './js/story.js',
+  './js/story2.js',
+  './js/story3.js',
+  './js/story4.js',
   './js/art.js',
   './js/audio.js',
   './js/game.js',

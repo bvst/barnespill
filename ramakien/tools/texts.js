@@ -6,7 +6,7 @@ const vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 const sandbox = { window: {} };
 vm.createContext(sandbox);
-for (const f of ['js/words.js', 'js/story.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), sandbox);
+for (const f of ['js/words.js', 'js/story.js', 'js/story2.js', 'js/story3.js', 'js/story4.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), sandbox);
 const RK = sandbox.window.RK;
 
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
