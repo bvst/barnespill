@@ -122,12 +122,18 @@
 
   // ---------- 3. Liggende skjerm (Android) og 4. tilbake-knappen ----------
   const standalone = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone;
+  // Chrome hopper over historikk-steg som er lagt til uten at brukeren har trykket på noe. Steget vi
+  // legger til rett etter et «tilbake» teller derfor ikke: neste «tilbake» ville gått ut av spillet.
+  // Derfor legges det et nytt steg ved neste trykk (da teller det).
+  let renew = false;
   function trapBack() {
-    if (!history.state || !history.state.barnelas) history.pushState({ barnelas: true }, '');
+    if (renew || !history.state || !history.state.barnelas) history.pushState({ barnelas: true }, '');
+    renew = false;
   }
   window.addEventListener('popstate', () => {
-    // Tilbake ble trykket: bli her. Forsiden nås med «Alle spill» (hold inne).
+    // Tilbake ble trykket (eller sveipet fra skjermkanten): bli her. Forsiden nås med «Alle spill» (hold inne).
     if (!history.state || !history.state.barnelas) history.pushState({ barnelas: true }, '');
+    renew = true;
   });
   function onGesture() {
     trapBack();

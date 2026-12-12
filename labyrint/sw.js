@@ -1,5 +1,5 @@
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
-const CACHE = 'labyrint-v3';
+const CACHE = 'labyrint-v4';
 const FILES = [
   './',
   './index.html',

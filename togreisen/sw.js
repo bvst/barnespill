@@ -1,6 +1,6 @@
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
 // Sletter bare sine egne gamle cacher (prefiks "togreisen-"), så de andre spillene beholder sine.
-const CACHE = 'togreisen-v5';
+const CACHE = 'togreisen-v6';
 const FILES = [
   './',
   './index.html',

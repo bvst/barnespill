@@ -158,7 +158,9 @@ function startLeg(n) {
 function layout() {
   const lv = L.lv;
   L.TW = clamp(H * 0.25, 84, 132);
-  L.PW = W - L.TW - safe.r;
+  // Bitene ligger et stykke inn fra høyre kant. Et drag som starter helt ute ved kanten er
+  // «tilbake» på telefonen (Android) eller «fram/tilbake» (iPhone), og da hopper barnet ut av spillet.
+  L.PW = W - L.TW - Math.max(safe.r, EDGE);
   const fit = Math.min(L.PW / (lv.w + 0.7), H / (lv.h + 0.7));
   const minTile = clamp(Math.min(W, H) / 6.5, 54, 92);
   L.ts = Math.min(140, L.spec.fit ? fit : Math.max(fit, minTile));
@@ -166,6 +168,7 @@ function layout() {
   const bs = Math.min(L.TW - 20, availH / n - 10), x = L.PW + (L.TW - bs) / 2, y0 = safe.t + 6 + (availH - n * (bs + 10) + 10) / 2;
   L.btns = lv.types.map((type, i) => ({ type, x, y: y0 + i * (bs + 10), w: bs, h: bs }));
 }
+const EDGE = 44;   // så bred er stripa langs høyre kant der ingenting kan dras
 const M = 0.35;   // litt luft rundt kartet
 function clampCam() {
   const lv = L.lv, vw = L.PW / L.ts, vh = H / L.ts;
@@ -450,6 +453,9 @@ function drawHud(t, k) {
   c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(L.PW - 5, 0, 5, H);
   c.fillStyle = '#F7E6C4'; c.fillRect(L.PW, 0, W - L.PW, H);
   c.fillStyle = '#E9D2A4'; c.fillRect(L.PW, 0, 4, H);
+  // kanten av hylla: her skal ingen finger trenge å være
+  c.fillStyle = '#E9D2A4'; c.fillRect(L.PW + L.TW, 0, W - L.PW - L.TW, H);
+  c.fillStyle = '#D9BE8A'; c.fillRect(L.PW + L.TW, 0, 3, H);
   for (const b of L.btns) {
     const n = L.counts[b.type], sel = L.sel === b.type, held = L.drag && L.drag.type === b.type;
     const pul = L.pulse && L.pulse.type === b.type ? 1 + Math.abs(Math.sin(L.pulse.t * 6)) * 0.08 : 1;
@@ -545,6 +551,9 @@ cv.addEventListener('pointerdown', (e) => {
   if (b && L.counts[b.type]) { L.drag = { type: b.type, x, y, moved: false }; L.fly = null; A.sfx.pop(); }
   else if (x < L.PW) L.pan = { cx: L.cam.x, cy: L.cam.y, moved: false };
 });
+// Si fra til nettleseren at spillet tar seg av alle trykk på lerretet selv. På iPhone/iPad stopper det
+// sveip fra skjermkanten (fram og tilbake i historikken) når fingeren starter på lerretet.
+cv.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 cv.addEventListener('touchend', () => A.init());   // eldre iOS: lyd må startes når fingeren slipper
 cv.addEventListener('pointermove', (e) => {
   if (!ptr || ptr.id !== e.pointerId || !L) return;
