@@ -19,7 +19,7 @@ Hvert spill ligger i sin egen mappe og er en selvstendig webapp (PWA) med egen s
 | ✏️ Skriveleken | [`skriveleken/`](skriveleken/) | Lær å skrive for 4–6 år: følg streker og bokstaver med fingeren i riktig retning, store og små bokstaver A–Å, skriv ord og navnet ditt, og en fri tavle. Alt leses opp, og hjelpen blir mindre etter hvert. |
 | 🌍 Jorda og sola | [`jordogsola/`](jordogsola/) | Hvorfor blir det morgen, dag, kveld og natt, og hvorfor har vi sommer og vinter i Norge? Snurr jorda foran sola og se hvordan det ser ut hjemme, flytt jorda rundt sola gjennom året, og se midnattssol og mørketid i Nord-Norge. Alt leses opp. |
 | 🇹🇭 Hos Yai i Thailand | [`thailand/`](thailand/) | Besøk Yai i Khao Wong i Isan. Dyrk ris gjennom årstidene med vannbøffel og bang fai-rakett, handle frukt på markedet og betal med baht, lær skikker (wai, sko av, tak bat, åndehuset), feir Songkran, Bun Bang Fai og Loi Krathong, og kle opp en Phu Thai-dukke. Norsk tale med thailandske ord skrevet på thai og sagt med thailandsk stemme. |
-| 👹 Ramakien | [`ramakien/`](ramakien/) | Fortellerspill om Ramakien, Thailands kjente eventyr om prins Pra Ram og trollkongen Totsakan (troll = ยักษ์ *yák*). Barnet lærer historien og thai-ord underveis, med oppgaver, ordbok og quiz. Del 1: Gullhjorten, flere deler kommer. Norsk tale, thai-ordene med thai stemme. |
+| 👹 Ramakien | [`ramakien/`](ramakien/) | Fortellerspill om Ramakien, Thailands kjente eventyr om prins Pra Ram og trollkongen Totsakan (troll = ยักษ์ *yák*). Barnet lærer historien og thai-ord underveis, med oppgaver, ordbok og quiz. Fire deler: Gullhjorten, Hanuman, Broen over havet og Det store slaget. Norsk tale, thai-ordene med thai stemme. |
 
 `index.html` i rota er en forside med lenker til alle spillene.
 
