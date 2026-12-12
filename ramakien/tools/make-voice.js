@@ -3,37 +3,18 @@
 // til en thai stemme; ellers sier spillet thai-ordene med enhetens thai stemme. Se CLAUDE.md.
 // Nye klipp skal sendes til eieren for gjennomlytting før de tas i bruk.
 // Alle tekster hentes fra js/words.js og js/story.js, så nye deler får tale automatisk.
-// Hvert klipp heter n_<hash>.mp3 (norsk) eller t_<hash>.mp3 (thai), og voice/index.json lister dem.
+// Hvert klipp heter n_<hash>.mp3 (norsk) eller t_<hash>.mp3 (thai). voice/index.json (lages med
+// make-voice-piper.js --enable) sier hvilke spillet bruker.
 // Bruk: ELEVENLABS_API_KEY=... node tools/make-voice.js        (lager bare klippene som mangler)
 //       node tools/make-voice.js --list                         (viser hva som mangler)
 const fs = require('fs');
 const path = require('path');
-const vm = require('vm');
 const { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const VOICE_NO = process.env.VOICE_ID || 'uNsWM1StCcpydKYOjKyu';
 const VOICE_TH = process.env.VOICE_ID_TH || '';
 
-const sandbox = { window: {} };
-vm.createContext(sandbox);
-for (const f of ['js/words.js', 'js/story.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), sandbox);
-const RK = sandbox.window.RK;
-
-function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
-const texts = new Map(); // nøkkel -> [tekst, språk]
-const add = (t, lang) => texts.set((lang === 'th' ? 't_' : 'n_') + hash(t), [t, lang]);
-
-for (const l of Object.values(RK.LINES)) add(l, 'no');
-for (const w of Object.values(RK.WORDS)) { add(w.th, 'th'); add(RK.LINES.means + ' ' + w.no + '.', 'no'); }
-for (const n of RK.NUMBERS) add(n.th, 'th');
-for (const p of RK.PARTS) {
-  for (const sc of p.scenes || []) for (const st of sc.steps) {
-    if (st.n) add(RK.plain(st.n), 'no');
-    if (st.say) add(st.say, 'no');
-    if (st.task === 'tapNames') for (const id of st.targets) { const n = RK.NAMES[sc.actors[id].kind] || RK.NAMES[id]; add(n.th, 'th'); add('Sawasdi, ' + n.no + '!', 'no'); }
-  }
-  for (const q of p.quiz || []) add(q.q, 'no');
-}
+const texts = new Map([...require('./texts').texts].map(([k, t]) => [k, [t.text, t.lang]]));
 
 const dir = path.join(ROOT, 'voice');
 let missing = 0;
@@ -50,7 +31,5 @@ for (const [key, [text, lang]] of texts) {
   if (code !== '200') { console.error(key, code, fs.readFileSync(out, 'utf8').slice(0, 200)); fs.unlinkSync(out); process.exitCode = 1; continue; }
   console.log('wrote', key, text);
 }
-// index.json: alle klipp som finnes og fortsatt brukes
-const have = [...texts.keys()].filter((k) => fs.existsSync(path.join(dir, k + '.mp3'))).sort();
-fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify(have) + '\n');
-console.log(`${texts.size} tekster, ${have.length} klipp finnes, ${missing} manglet.`);
+// Klippene tas ikke i bruk av seg selv: lytt gjennom dem, og kjør så node tools/make-voice-piper.js --enable.
+console.log(`${texts.size} tekster, ${missing} manglet.`);
