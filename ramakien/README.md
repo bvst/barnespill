@@ -26,6 +26,8 @@ Detaljene er sjekket mot thai gjenfortellinger av Ramakien (se «Kilder» neders
 
 Til slutt kommer en quiz med 9 spørsmål om historien og thai-ordene, noen med lytting. Man kan ikke tape: feil svar gir bare et «Prøv en gang til». Når del 1 er ferdig, får barnet en stjerne. **Ordboka** viser alle ordene man har funnet og tallene 1–10, og man trykker for å høre dem.
 
+**Thai-ord av og på:** Knappen «ก Thai-ord» i menyen (og den runde ก-knappen øverst mens man spiller) skrur ordkortene av. Da går historien uten avbrudd, og quizen spør bare om historien. Ordene legges i ordboka likevel, og valget huskes.
+
 ## Del 2–4
 Alle fire delene er ferdige. Hver del har ni til tolv scener, egne oppgaver, nye thai-ord og en quiz med 9 spørsmål.
 

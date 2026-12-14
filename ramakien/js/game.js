@@ -11,6 +11,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const SAVE = 'ramakien-v1';
 let save = { words: [], stars: {}, prog: {} };
 try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE) || '{}')); } catch (e) { /* ny start */ }
+/* Thai-ordkortene kan skrus av, så historien går uten avbrudd. Ordene havner i ordboka likevel. */
+const cardsOn = () => save.cards !== false;
+function showCards() {
+  for (const b of document.querySelectorAll('.thaiBtn')) {
+    b.classList.toggle('off', !cardsOn());
+    b.setAttribute('aria-pressed', cardsOn());
+    if (!b.classList.contains('icon')) b.textContent = 'ก Thai-ord: ' + (cardsOn() ? 'på' : 'av');
+  }
+}
 function store() { try { localStorage.setItem(SAVE, JSON.stringify(save)); } catch (e) { /* privat modus */ } }
 
 /* ---------- skjermer ---------- */
@@ -212,7 +221,7 @@ async function runStep(step, run) {
   if (skipped) { A.stop(); } else {
     if (wait > 0) await sleep(Math.max(0, wait - 1500));
   }
-  if (step.word) { await wordCard(step.word); if (run !== G.running) return; }
+  if (step.word) { if (cardsOn()) { await wordCard(step.word); if (run !== G.running) return; } else learn(step.word); }
   if (!skipped) { setNext(true, true); await waitNext(); }
   A.sfx.tap();
 }
@@ -464,9 +473,11 @@ async function startQuiz(part) {
   show('quiz');
   const run = ++G.running;
   await A.say(RK.LINES.quizStart);
-  for (let i = 0; i < part.quiz.length; i++) {
+  // Uten thai-ordkort spør vi ikke om thai-ordene heller, bare om historien.
+  const qs = part.quiz.filter((q) => cardsOn() || !q.listen);
+  for (let i = 0; i < qs.length; i++) {
     if (run !== G.running) return;
-    await quizQuestion(part.quiz[i], i, part.quiz.length, run);
+    await quizQuestion(qs[i], i, qs.length, run);
   }
   if (run !== G.running) return;
   finishPart(part);
@@ -504,7 +515,7 @@ function finishPart(part) {
   const words = Object.entries(RK.WORDS).filter(([k, w]) => w.part === part.id);
   const nextPart = RK.PARTS.find((p) => p.id === part.id + 1 && p.ready);
   $('#doneBox').innerHTML = `<div class="star">⭐</div><h2>Hurra! Del ${part.id} er ferdig!</h2>
-    <p>Du har lært ${words.length} thai-ord:</p><div class="chips">${words.map(([k, w]) => `<span lang="th">${w.e} ${w.th}</span>`).join('')}</div>
+    <p>${cardsOn() ? `Du har lært ${words.length} thai-ord:` : `${words.length} thai-ord fra denne delen ligger i ordboka:`}</p><div class="chips">${words.map(([k, w]) => `<span lang="th">${w.e} ${w.th}</span>`).join('')}</div>
     ${nextPart ? `<p class="next">Neste: <b>Del ${nextPart.id}</b> – ${esc(nextPart.title)}</p>` : '<p class="next">Nå har du hørt hele eventyret om Ramakien! 🎉</p>'}
     <div class="row"><button class="big" id="toBook">📖 Ordboka</button><button class="big" id="toMenu">🏠 Til menyen</button></div>`;
   A.sfx.fanfare();
@@ -550,6 +561,8 @@ function boot() {
   $('#replay').onclick = () => { const s = G.part && G.part.scenes[G.sceneIdx] && G.part.scenes[G.sceneIdx].steps[G.stepIdx]; if (s) A.say(s.n || s.say); };
   const mute = () => { A.setMuted(!A.muted); for (const b of document.querySelectorAll('.muteBtn')) b.textContent = A.muted ? '🔇' : '🔊'; };
   for (const b of document.querySelectorAll('.muteBtn')) b.onclick = mute;
+  for (const b of document.querySelectorAll('.thaiBtn')) b.onclick = () => { save.cards = !cardsOn(); store(); A.sfx.tap(); showCards(); };
+  showCards();
   document.addEventListener('pointerdown', () => A.init(), { once: true });
   titleScreen();
 }
