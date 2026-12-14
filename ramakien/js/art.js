@@ -344,16 +344,18 @@ function hut(x, y) {
   return `<g transform="translate(${x} ${y})"><rect x="-130" y="-170" width="260" height="170" fill="#c99a5b"/><g stroke="#a87a3f" stroke-width="5">${[-100, -60, -20, 20, 60, 100].map((a) => `<path d="M${a} -170 V0"/>`).join('')}</g>
     <path d="M-190 -160 L0 -300 L190 -160 Z" fill="#d8b25a"/><path d="M-190 -160 L0 -300 L190 -160" stroke="#a07a2a" stroke-width="8" fill="none"/><rect x="-36" y="-110" width="72" height="110" fill="#6b4320"/></g>`;
 }
+/* Bakken bak i bildet, fra horisonten og ned. Trær og hus lenger bak står på den, så de ikke svever. */
+function back(y, col) { return `<path d="M0 ${y} Q800 ${y - 24} 1600 ${y} V900 H0 Z" fill="${col}"/>`; }
 function grass(col) { return `<path d="M0 760 Q400 720 800 750 T1600 740 V900 H0 Z" fill="${col}"/>`; }
 function waves(y, col) { let s = ''; for (let x = 0; x < 1700; x += 120) s += `<path d="M${x} ${y} q30 -18 60 0 q30 18 60 0" stroke="${col}" stroke-width="6" fill="none"/>`; return s; }
 
 RK.BG = {
   /* Apebyen Khitkhin: en by inne i skogen. */
-  khitkhin: () => sky('#9edcff', '#eaffd0') + cloud(300, 130, 0.9) + tree(120, 700, 1.3) + tree(1480, 700, 1.3) +
+  khitkhin: () => sky('#9edcff', '#eaffd0') + back(664, '#a5d67c') + cloud(300, 130, 0.9) + tree(120, 700, 1.3) + tree(1480, 700, 1.3) +
     `<rect x="560" y="470" width="480" height="200" fill="#f1dca8"/><g fill="#b98a4a">${[620, 720, 880, 980].map((x) => `<rect x="${x - 12}" y="490" width="24" height="180"/>`).join('')}</g>` + thaiRoof(800, 480, 600, 210, '#2f7a46', '#e2a531') +
     tree(380, 720, 0.9, ['#3e9a5e', '#52b06e', '#64c47e']) + tree(1220, 720, 0.9, ['#3e9a5e', '#52b06e', '#64c47e']) + grass('#8ccb62'),
   /* Fjellet med hulen der Pali sloss mot bøffelen. */
-  cave: () => sky('#a9c7e8', '#e9f3d8') + cloud(1250, 130, 0.9) +
+  cave: () => sky('#a9c7e8', '#e9f3d8') + back(706, '#8fce70') + cloud(1250, 130, 0.9) +
     `<path d="M500 790 Q700 240 1000 200 Q1350 240 1600 620 V790 Z" fill="#8a8f9c"/><path d="M700 500 q60 -80 140 -90 M1150 380 q80 20 130 90" stroke="#a9aebb" stroke-width="10" fill="none" stroke-linecap="round"/>` +
     `<path d="M930 790 Q930 520 1080 510 Q1240 520 1240 790 Z" fill="#2a2433"/>` + tree(160, 760, 1.2) + tree(420, 720, 0.8) + grass('#79c15a'),
   /* Fjelltoppen Hemtiran: herfra ser man over havet til Longka. */
@@ -380,10 +382,10 @@ RK.BG = {
   river: () => sky('#ffd9a8', '#fff3d6') + cloud(400, 140, 0.9) + tree(140, 700, 1.1) + tree(1480, 700, 1.2) + tree(1250, 680, 0.8) +
     `<path d="M0 700 Q800 660 1600 700 V900 H0 Z" fill="#8ccb62"/><path d="M0 790 Q400 760 800 790 T1600 780 V900 H0 Z" fill="#4a9fe0"/>` + waves(830, '#9fd0f5') + waves(880, '#9fd0f5'),
   /* Leiren til apehæren. */
-  camp: () => sky('#8fd3ff', '#fff0c4') + cloud(260, 150, 1) + cloud(1200, 120, 0.8) + tree(100, 740, 1.2) + tree(1520, 740, 1.2) +
+  camp: () => sky('#8fd3ff', '#fff0c4') + back(676, '#b2dc84') + cloud(260, 150, 1) + cloud(1200, 120, 0.8) + tree(100, 740, 1.2) + tree(1520, 740, 1.2) +
     `<g transform="translate(330 700) scale(.8)">${tent()}</g><g transform="translate(1280 700) scale(.8)">${tent()}</g><g transform="translate(800 690) scale(1)">${tent()}</g>` + grass('#9ccf6a'),
   /* Leiren om natta. */
-  campnight: () => sky('#1f2a5a', '#4a4a8a') + orb(`<circle cx="1280" cy="170" r="60" fill="#fff6d0"/>`) + `<g fill="#fff">${[[200, 120], [420, 80], [700, 160], [960, 90], [1500, 120], [1100, 230], [300, 260]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3"/>`).join('')}</g>` +
+  campnight: () => sky('#1f2a5a', '#4a4a8a') + back(676, '#3a7a58') + orb(`<circle cx="1280" cy="170" r="60" fill="#fff6d0"/>`) + `<g fill="#fff">${[[200, 120], [420, 80], [700, 160], [960, 90], [1500, 120], [1100, 230], [300, 260]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3"/>`).join('')}</g>` +
     tree(100, 740, 1.2, ['#2a5a4a', '#33705a', '#3f8a6a']) + tree(1520, 740, 1.2, ['#2a5a4a', '#33705a', '#3f8a6a']) +
     `<g transform="translate(330 700) scale(.8)">${tent()}</g><g transform="translate(1280 700) scale(.8)">${tent()}</g>` + grass('#2f6a4a'),
   /* Inne i byen Longka om natta. */
@@ -395,7 +397,7 @@ RK.BG = {
     [140, 470, 1130, 1460].map((x) => `<rect x="${x - 30}" y="0" width="60" height="800" fill="${GOLD2}"/><rect x="${x - 40}" y="0" width="80" height="40" fill="${GOLD}"/>`).join('') +
     `<rect x="0" y="780" width="1600" height="120" fill="#2b1d4a"/><rect x="0" y="780" width="1600" height="14" fill="${GOLD}"/>`,
   /* Slagmarken utenfor Longka. */
-  battle: () => sky('#e58a6a', '#ffe2b0') + cloud(400, 150, 1, 0.7) + cloud(1100, 110, 0.8, 0.7) +
+  battle: () => sky('#e58a6a', '#ffe2b0') + back(654, '#c8ab70') + cloud(400, 150, 1, 0.7) + cloud(1100, 110, 0.8, 0.7) +
     `<g fill="#2b1d4a" opacity=".8">${[[1250, 660, 0.9], [1420, 660, 1.1]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-60" y="-160" width="120" height="160"/><path d="M-80 -160 L0 -330 L80 -160 Z"/></g>`).join('')}</g>` +
     `<path d="M0 700 Q500 640 900 690 T1600 660 V900 H0 Z" fill="#b99a5a"/>` + grass('#a8a05a'),
   /* Underverdenen Badan, dypt under jorda. */
@@ -404,7 +406,7 @@ RK.BG = {
   /* Fjellet Sanphaya ved soloppgang: her vokser den magiske planten. */
   mountain: () => sky('#6a5aa8', '#ffc98a') + `<g fill="#fff">${[[200, 120], [420, 80], [700, 60]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="3"/>`).join('')}</g>` +
     `<path d="M200 790 Q500 300 800 260 Q1150 300 1500 790 Z" fill="#5f8a6a"/><path d="M620 420 q80 -70 180 -80 q100 10 170 80" stroke="#7fae8a" stroke-width="12" fill="none" stroke-linecap="round"/>` + tree(180, 770, 0.9) + tree(1460, 770, 0.9) + grass('#79c15a'),
-  city: () => sky('#8fd3ff', '#fff0c4') + cloud(260, 150, 1) + cloud(1300, 110, 0.8) +
+  city: () => sky('#8fd3ff', '#fff0c4') + back(688, '#b4dc8a') + cloud(260, 150, 1) + cloud(1300, 110, 0.8) +
     chedi(300, 640, 1, '#f0d18a') + chedi(1320, 640, 0.9, '#f0d18a') +
     `<rect x="480" y="440" width="640" height="220" fill="#f7e3b5"/><g fill="#c9a25c">${[540, 640, 740, 860, 960, 1060].map((x) => `<rect x="${x - 12}" y="460" width="24" height="200"/>`).join('')}</g>` +
     thaiRoof(800, 450, 760, 240, '#d6333f', '#2b5fae') +
@@ -413,14 +415,14 @@ RK.BG = {
     [140, 470, 1130, 1460].map((x) => `<rect x="${x - 30}" y="0" width="60" height="800" fill="${GOLD}"/><rect x="${x - 40}" y="0" width="80" height="40" fill="${GOLD2}"/>`).join('') +
     `<path d="M600 800 L640 380 L960 380 L1000 800 Z" fill="${GOLD2}" opacity=".5"/>` + thaiRoof(800, 380, 420, 170, '#7d4cc2', '#d6333f') +
     `<rect x="0" y="780" width="1600" height="120" fill="#6b2a2a"/><rect x="0" y="780" width="1600" height="14" fill="${GOLD}"/>`,
-  road: () => sky('#9edcff', '#e8ffd8') + cloud(1100, 140, 0.9) +
-    `<g opacity=".7">${thaiRoof(180, 520, 300, 150, '#d6333f', '#2b5fae')}${chedi(330, 560, 0.55, '#f0d18a')}</g>` +
+  road: () => sky('#9edcff', '#e8ffd8') + back(690, '#a9d67c') + cloud(1100, 140, 0.9) +
+    `<g opacity=".75"><rect x="70" y="520" width="220" height="170" fill="#f7e3b5"/><g fill="#c9a25c">${[100, 150, 210, 260].map((x) => `<rect x="${x - 7}" y="530" width="14" height="160"/>`).join('')}</g>${thaiRoof(180, 520, 300, 150, '#d6333f', '#2b5fae')}${chedi(360, 690, 0.55, '#f0d18a')}</g>` +
     tree(900, 720, 0.8) + tree(1150, 740, 1) + tree(1400, 730, 1.1) + tree(1550, 760, 0.9) + tree(1000, 760, 0.7) +
     `<path d="M0 900 L0 790 Q800 760 1600 790 V900 Z" fill="#d9b880"/>` + `<path d="M0 760 Q400 740 700 770 L0 790 Z" fill="#9ccf6a"/>`,
-  forest: () => sky('#b6ecc7', '#f4ffe0') + tree(120, 760, 1.2) + tree(1500, 760, 1.25) + tree(380, 700, 0.8, ['#3e9a5e', '#52b06e', '#64c47e']) +
+  forest: () => sky('#b6ecc7', '#f4ffe0') + back(684, '#93d274') + tree(120, 760, 1.2) + tree(1500, 760, 1.25) + tree(380, 700, 0.8, ['#3e9a5e', '#52b06e', '#64c47e']) +
     palm(1250, 760, 0.9) + hut(1360, 790) + tree(660, 690, 0.6, ['#4aa868', '#5cba78', '#70ca8a']) + grass('#79c15a') +
     `<g fill="#ffe36e">${[[200, 840], [520, 860], [900, 850], [1180, 870], [1480, 850]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="8"/>`).join('')}</g>`,
-  forest2: () => sky('#a8e2bb', '#eafcd6') + tree(80, 760, 1.3) + tree(300, 720, 0.9) + tree(560, 700, 0.7) + tree(1000, 700, 0.75) + tree(1300, 730, 1.1) + tree(1560, 760, 1.3) + grass('#6db552'),
+  forest2: () => sky('#a8e2bb', '#eafcd6') + back(690, '#86c66a') + tree(80, 760, 1.3) + tree(300, 720, 0.9) + tree(560, 700, 0.7) + tree(1000, 700, 0.75) + tree(1300, 730, 1.1) + tree(1560, 760, 1.3) + grass('#6db552'),
   longka: () => sky('#4b2d7f', '#e58a6a') + orb(`<circle cx="1300" cy="200" r="70" fill="#ffd98a"/>`) +
     `<path d="M300 700 Q800 520 1300 700 Z" fill="#3a2a5a"/>` +
     `<g fill="#2b1d4a">${[[520, 640, 0.9], [800, 600, 1.2], [1080, 640, 0.9]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-60" y="-160" width="120" height="160"/><path d="M-80 -160 L0 -330 L80 -160 Z"/><path d="M-6 -320 L0 -400 L6 -320 Z"/></g>`).join('')}</g>` +
