@@ -17,6 +17,8 @@ Spillet bruker samme motor som [Ramakien](../ramakien/): historien er delt i fir
 
 **Ordboka** viser alle ordene barnet har funnet (42 ord) og tallene 1–10, og man trykker for å høre dem.
 
+**Thai-ord av og på:** Knappen «ก Thai-ord» i menyen (og den runde ก-knappen øverst mens man spiller) skrur ordkortene av. Da går historien uten avbrudd, og quizen spør bare om historien. Ordene legges i ordboka likevel, og valget huskes.
+
 ### Tilpasset små barn
 Historien følger teaterteksten til kong Rama II, men noen ting er dempet eller utelatt:
 - Forsøkene på å skade gutten er utelatt. Det sies bare at soldatene kastet ham i elva, og at slangekongen tok imot ham.

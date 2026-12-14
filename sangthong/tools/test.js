@@ -48,10 +48,16 @@ const wait = (p, ms) => p.waitForTimeout(ms);
     await wait(page, 300);
     check(await page.evaluate(() => RK.game.screen) === 'menu', name + ': start -> menu');
     if (shots) await page.screenshot({ path: `${shots}/${name}-01-menu.png` });
+    // THAI=off: thai-ordkortene skrus av med knappen i menyen. Da skal ingen ordkort vises, og quizen har bare spørsmål om historien.
+    const thaiOff = process.env.THAI === 'off';
+    if (thaiOff) {
+      await page.click('#menu .thaiBtn', { force: true });
+      check(await page.evaluate(() => RK.game.save().cards === false && /av$/.test(document.querySelector('#menu .thaiBtn').textContent)), name + ': thai-ord skrudd av');
+    }
     const nParts = await page.evaluate(() => RK.PARTS.length);
     for (let pi = 0; pi < nParts; pi++) {
     if (process.env.PART && +process.env.PART !== pi + 1) continue;
-    const nq = await page.evaluate((i) => RK.PARTS[i].quiz.length, pi);
+    const nq = await page.evaluate(([i, off]) => RK.PARTS[i].quiz.filter((q) => !off || !q.listen).length, [pi, thaiOff]);
     await page.evaluate((i) => document.querySelectorAll('.part .play')[i].click(), pi);
     const seen = new Set();
     let guard = 0;
@@ -62,6 +68,7 @@ const wait = (p, ms) => p.waitForTimeout(ms);
         return { screen: G.screen, scene: sc && sc.id, step: G.stepIdx, task: step && step.task, card: !document.querySelector('#card').hidden, next: !document.querySelector('#next').hidden };
       });
       if (st.screen !== 'play') break;
+      if (thaiOff && st.card) { check(false, name + ' del ' + (pi + 1) + ': ordkort vist selv om thai-ord er av'); break; }
       const tag = st.scene + '-' + st.step;
       if (process.env.DEBUG) console.log(tag, st.task || '', st.card ? 'card' : '', st.next ? 'next' : '');
       if (!seen.has(tag)) {
@@ -124,7 +131,7 @@ const wait = (p, ms) => p.waitForTimeout(ms);
     for (let i = 0; i < nq; i++) {
       await page.evaluate(() => {
         const n = document.querySelectorAll('.opt').length;
-        const q = RK.game.part.quiz[+document.querySelector('.qn').textContent.match(/\d+/)[0] - 1];
+        const q = RK.game.part.quiz.filter((x) => RK.game.save().cards !== false || !x.listen)[+document.querySelector('.qn').textContent.match(/\d+/)[0] - 1];
         document.querySelectorAll('.opt')[(q.a + 1) % n].click();
         setTimeout(() => document.querySelectorAll('.opt')[q.a].click(), 400);
       });
