@@ -43,6 +43,8 @@ node tools/make-voice-piper.js --enable   # tar klippene i bruk (skriver voice/i
 
 Klippene skal lyttes gjennom av eieren før de tas i bruk (se CLAUDE.md). Etter `--enable` øker du `CACHE` i `sw.js`.
 
+Taleklippene lagres i sin egen cache (`VOICE` i `sw.js`), atskilt fra resten av spillet. Når spillet oppdateres, beholdes klippene som alt er lagret, og bare nye klipp lastes ned. Øk tallet i `VOICE` bare hvis klipp lages på nytt med samme filnavn. Klarer ikke spillet å spille et klipp, prøver det én gang til før enhetens egen stemme tar over.
+
 ## Filer
 - `js/words.js`: thai-ordene, tallene og navnene.
 - `js/story.js`, `js/story2.js`, `js/story3.js`, `js/story4.js`: de fire delene. Beskrivelsen av scener, steg og oppgaver står øverst i `story.js`, sammen med innstillingene i `RK.GAME`.
