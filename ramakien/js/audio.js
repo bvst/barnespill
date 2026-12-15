@@ -86,14 +86,30 @@ function say(text, lang) {
     const estimate = Math.min(9000, 900 + text.length * (lang === 'th' ? 140 : 65));
     if (muted) return setTimeout(finish, Math.min(estimate, 1200));
     const key = keyOf(text, lang);
+    let spoke = false;
     if (clips[key] && audioEl) {
-      audioEl.src = 'voice/' + key + '.mp3';
-      audioEl.onended = finish; audioEl.onerror = () => speak();
-      audioEl.play().catch(() => speak());
+      // Klarer vi ikke å spille klippet, prøver vi én gang til før enhetens egen stemme tar over.
+      let tries = 0;
+      const play = () => {
+        if (done || my !== token) return;
+        let failed = false;
+        const fail = () => {
+          if (failed || done || my !== token) return;
+          failed = true;
+          if (tries++ < 1) setTimeout(play, 400); else speak();
+        };
+        audioEl.onended = finish; audioEl.onerror = fail;
+        audioEl.src = 'voice/' + key + '.mp3' + (tries ? '?r=' + tries : '');
+        const p = audioEl.play(); if (p && p.catch) p.catch(fail);
+      };
+      play();
       return;
     }
     speak();
     function speak() {
+      if (spoke || done || my !== token) return; // aldri to ganger samme setning
+      spoke = true;
+      if (audioEl) { audioEl.onended = audioEl.onerror = null; }
       // Uten klipp: enhetens egen tale, bit for bit. Norske biter med norsk stemme, thai navn og ord med thai stemme.
       // Bare en ekte norsk (nb/no/nn) eller thai stemme. Aldri en annen stemme som later som (se CLAUDE.md).
       const parts = (lang === 'th' ? [{ lang: 'th', text }] : RK.parts(text)).filter((p) => /[\p{L}\p{N}]/u.test(p.text));

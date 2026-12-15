@@ -61,6 +61,8 @@ node tools/make-voice-piper.js --enable   # tar klippene i bruk (skriver voice/i
 
 Klippene skal lyttes gjennom av eieren før de tas i bruk (se CLAUDE.md). Etter `--enable` øker du `CACHE` i `sw.js`. Service workeren lagrer da alle klippene for bruk uten nett. `tools/make-voice.js` kan lage klippene med ElevenLabs i stedet.
 
+Taleklippene lagres i sin egen cache (`VOICE` i `sw.js`), atskilt fra resten av spillet. Når spillet oppdateres, beholdes klippene som alt er lagret, og bare nye klipp lastes ned. Øk tallet i `VOICE` bare hvis klipp lages på nytt med samme filnavn. Klarer ikke spillet å spille et klipp, prøver det én gang til før enhetens egen stemme tar over.
+
 ## Offline og installasjon
 Det virker som de andre spillene: forsiden registrerer `sw.js`, så spillet lastes ned når forsiden åpnes med nett. Spillet laster `barnelas.js` som de andre spillene, og ber om `audioSession` «playback» slik at lyden virker i lydløs modus på iPhone/iPad. All grafikk er tegnet med kode (SVG). Fremgang, ord og stjerner lagres på enheten. Spillet virker både på høykant og på tvers.
 

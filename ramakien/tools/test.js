@@ -159,6 +159,9 @@ const wait = (p, ms) => p.waitForTimeout(ms);
     await page.reload(); await wait(page, 600);
     check(await page.evaluate(() => !!document.querySelector('#startBtn') && typeof RK.art === 'object'), name + ': works offline');
     if (list.length) check(await page.evaluate(async (k) => { try { const r = await fetch('voice/' + k + '.mp3'); return r.ok && (await r.arrayBuffer()).byteLength > 1000; } catch (e) { return false; } }, list[list.length - 1]), name + ': voice clips work offline');
+    // Safari ber om lyd i biter. Service workeren skal da svare 206 med akkurat de bytene, også uten nett.
+    if (list.length) check(await page.evaluate(async (k) => { try { const r = await fetch('voice/' + k + '.mp3', { headers: { Range: 'bytes=0-1' } }); return r.status === 206 && (await r.arrayBuffer()).byteLength === 2 && /^bytes 0-1\/\d+$/.test(r.headers.get('Content-Range')); } catch (e) { return false; } }, list[0]), name + ': voice clips answer range requests offline');
+    if (list.length) check(await page.evaluate(async (n) => { const ks = (await caches.keys()).filter((k) => /-voice-\d+$/.test(k)); return ks.length === 1 && (await (await caches.open(ks[0])).keys()).length === n; }, list.length), name + ': every voice clip is in the voice cache');
     await ctx.setOffline(false);
     check(errors.length === 0, name + ': console errors: ' + errors.join(' | '));
     await ctx.close();
