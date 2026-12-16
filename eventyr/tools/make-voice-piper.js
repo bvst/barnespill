@@ -46,7 +46,8 @@ function medOrd(t) {
   for (const [w, ph] of ordliste) {
     const re = new RegExp('(?<!\\p{L})' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!\\p{L})([!.?,]?)', 'giu');
     // Etter et slikt ord deler ikke Piper setningene selv, så vi deler her (¶) og får den vanlige pausen mellom setninger.
-    t = t.replace(re, (m, p) => '[[' + ph + (p || '') + ']]' + (/[.!?]/.test(p) ? '¶' : ''));
+    // Slutter lydskriften selv med et skilletegn, brukes det i stedet for tegnet i teksten (komma gir en tone som går opp).
+    t = t.replace(re, (m, p) => '[[' + ph + (/[,.!?]$/.test(ph) ? '' : p || '') + ']]' + (/[.!?]/.test(p) ? '¶' : ''));
   }
   return t;
 }
