@@ -65,7 +65,7 @@ RK.PARTS = [
           b3: { kind: 'bukk3', x: 1150, y: 810, s: 1.1 },
         },
         steps: [
-          { n: 'Det var en gang tre bukker som skulle gå til seters og gjøre seg fete. Og alle tre så het de Bukken Bruse.' },
+          { n: 'Det var en gang tre bukker som skulle gå til seters og gjøre seg fete. Det var de tre bukkene Bruse.' },
           { task: 'tapNames', say: 'Trykk på hver av bukkene, og si hei!', targets: ['b1', 'b2', 'b3'] },
           { n: 'Én var liten, én var mellomstor, og én var stor og sterk.', do: [['mood', 'b1', 'happy'], ['mood', 'b2', 'happy'], ['mood', 'b3', 'happy']] },
           { task: 'walk', say: 'Hjelp bukkene å gå til seters. Trykk på skjermen!', group: ['b1', 'b2', 'b3'], taps: 5, dx: 180 },
@@ -114,7 +114,7 @@ RK.PARTS = [
           { n: '«Hvem er det som tramper på min bro?» skrek trollet.', do: trollOpp },
           { n: '«Det er den store Bukken Bruse!» sa bukken. Den var så grov i målet.', do: [['mood', 'b3', 'angry']] },
           { n: '«Nå kommer jeg og tar deg!» skrek trollet.', do: [['go', 'troll', { x: 980 }, 300]] },
-          { n: '«Ja, kom du! Jeg har to spyd, med dem skal jeg stinge dine øyne ut! Jeg har to store kampesteiner, med dem skal jeg knuse både marg og bein!» sa bukken.' },
+          { n: '«Ja, kom du! Jeg har to spyd, med dem skal jeg stinge dine øyne ut! Jeg har to store kampestene, med dem skal jeg knuse både marg og bene!» sa bukken.' },
           { task: 'flap', say: 'Trykk fort, fort! Hjelp den store bukken å stange trollet!', bird: 'b3', taps: 8, to: [800, 650], sfx: 'step' },
           { n: 'Og så røk bukken på trollet og stanget det utfor broen, rett ned i fossen. Plask!', do: [['mood', 'troll', 'scared'], ['go', 'troll', { x: 1200, y: 380 }, 400], ['go', 'troll', { x: 1240, y: 1300 }, 700], ['fx', 'poof', 1200, 800]] },
           { n: 'Og så gikk den store bukken til seters, den også.', do: [['mood', 'b3', 'happy'], ['go', 'b3', { x: 1750 }, 2200], ['go', 'b1', { x: 1700 }, 1500], ['go', 'b2', { x: 1800 }, 1800]] },
