@@ -148,7 +148,7 @@ RK.PARTS.push({
         { n: 'Og denne gangen hadde han de riktige tingene med seg hjem til moren.', do: [['mood', 'gutt', 'happy']] },
         { task: 'reveal', say: 'Trykk på duken, så sier vi trylleordene!', target: 'duk' },
         { n: 'Nå dekket duken opp, og bukken gjorde gullpenger. Det var god betaling for melet!', do: [['kind', 'duk', 'dukmat'], ['fx', 'sparkle', 590, 740], ['show', 'mynter'], ['mood', 'mor', 'happy'], ['mood', 'bukk', 'happy']] },
-        { n: 'Snipp, snapp, snute, så var eventyret ute.' },
+        { n: 'Snipp, snapp, snute, så er eventyret ute.' },
       ],
     },
   ],

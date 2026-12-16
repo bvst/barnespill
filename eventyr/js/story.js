@@ -135,7 +135,7 @@ RK.PARTS = [
             dest: [[410, 690, 0.1], [410, 690, 0.1], [800, 640, 0.1], [1250, 600, 0.1], [1250, 600, 0.1], [800, 640, 0.1]] },
           { n: 'Der ble bukkene så fete, så fete at de nesten ikke orket å gå hjem igjen.', do: [['kind', 'b1', 'bukk1fet'], ['kind', 'b2', 'bukk2fet'], ['kind', 'b3', 'bukk3fet'], ['fx', 'sparkle', 760, 560]] },
           { n: 'Og er ikke fettet gått av dem, så er de det ennå.' },
-          { n: 'Og snipp, snapp, snute, her er det eventyret ute.' },
+          { n: 'Snipp, snapp, snute, så er eventyret ute.' },
         ],
       },
     ],

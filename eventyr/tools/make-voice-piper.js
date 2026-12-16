@@ -62,7 +62,7 @@ let list = [...texts.entries()];
 if (SAMPLE) {
   // Et lite utvalg fra alle fire eventyrene: forteller, replikker, regler, en oppgave og et tall.
   const pick = (re, n) => list.filter(([, t]) => re.test(t.text)).slice(0, n);
-  list = [...pick(/^Det var en gang tre bukker|^«Hvem er det som tripper|^«Ja, kom du|^«Å kjære, vakre, vene, gode, snille, søte|hane pane», sa pannekaken\.$|^«Nøff|^«Tier du ikke still|^«Vil du som jeg|^«Jeg har ikke noe mel», sa nordenvinden\. «Men siden|kjeppen til å slå|^Og snipp, snapp/, 11), ...pick(/^Hjelp bukkene å spise|^Sju\.$/, 2)];
+  list = [...pick(/^Det var en gang tre bukker|^«Hvem er det som tripper|^«Ja, kom du|^«Å kjære, vakre, vene, gode, snille, søte|hane pane», sa pannekaken\.$|^«Nøff|^«Tier du ikke still|^«Vil du som jeg|^«Jeg har ikke noe mel», sa nordenvinden\. «Men siden|kjeppen til å slå|^Snipp, snapp/, 11), ...pick(/^Hjelp bukkene å spise|^Sju\.$/, 2)];
 }
 // Gjør en norsk bit klar for opplesing: uten «» og uten skilletegn først (bitene limes sammen med en kort pause).
 const norsk = (t) => medOrd(t.replace(/[«»]/g, '').replace(/^[\s,.;:!?–-]+/, '').trim());
