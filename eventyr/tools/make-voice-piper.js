@@ -15,6 +15,7 @@
 //       LENGTH=1.4 node tools/make-voice-piper.js --all   (roligere tale)
 // Uttale: tools/uttale.json kan gi navn en lydskrift for den norske stemmen, for eksempel
 //   { "ord": { "Bruse": "brˈʉːsə" } }   (ordet leses med denne lydskriften)
+//   { "ord": { "ble med": "blˈeː]] ‖ [[mˈeː" } }   (‖ gir en liten pause mellom ordene)
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -44,7 +45,8 @@ const ordliste = Object.entries(uttale.ord || {}).sort((a, b) => b[0].length - a
 function medOrd(t) {
   for (const [w, ph] of ordliste) {
     const re = new RegExp('(?<!\\p{L})' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!\\p{L})([!.?,]?)', 'giu');
-    t = t.replace(re, (m, p) => '[[' + ph + (p || '') + ']]');
+    // Etter et slikt ord deler ikke Piper setningene selv, så vi deler her (¶) og får den vanlige pausen mellom setninger.
+    t = t.replace(re, (m, p) => '[[' + ph + (p || '') + ']]' + (/[.!?]/.test(p) ? '¶' : ''));
   }
   return t;
 }
@@ -71,8 +73,8 @@ let made = 0;
 for (const [key, { text, lang, parts }] of list) {
   const out = path.join(outDir, key + '.mp3');
   if (!ALL && !SAMPLE && fs.existsSync(out)) continue;
-  // Hver bit sies med sin egen stemme: norsk forteller, thai navn og ord med thai stemme.
-  const bits = parts.map((p) => ({ lang: p.lang, text: p.lang === 'th' ? p.text.trim() : norsk(p.text) })).filter((p) => /[\p{L}\p{N}]/u.test(p.text));
+  // Tegnet ‖ i uttalen (tools/uttale.json) gir en liten pause: setningen leses i to biter som limes sammen.
+  const bits = parts.flatMap((p) => norsk(p.text).split(/(?<=[‖¶])/).map((t) => ({ lang: 'no', text: t.replace(/[‖¶]/, '').trim(), pause: t.endsWith('¶') ? SILENCE : '0.12' }))).filter((p) => /[\p{L}\p{N}]/u.test(p.text));
   const inputs = [], filters = [];
   bits.forEach((b, i) => {
     const v = VOICES[b.lang];
@@ -81,7 +83,7 @@ for (const [key, { text, lang, parts }] of list) {
       { input: b.text, stdio: ['pipe', 'ignore', 'inherit'] });
     inputs.push('-i', f);
     // Stillheten Piper legger på slutten fjernes, og bitene får en kort, jevn pause mellom seg.
-    filters.push(`[${i}]aresample=22050,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse${i < bits.length - 1 ? ',apad=pad_dur=0.12' : ''}[a${i}]`);
+    filters.push(`[${i}]aresample=22050,${i ? 'silenceremove=start_periods=1:start_threshold=-45dB,' : ''}areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse${i < bits.length - 1 ? ',apad=pad_dur=' + b.pause : ''}[a${i}]`);
   });
   const mix = filters.join(';') + ';' + bits.map((_, i) => `[a${i}]`).join('') + `concat=n=${bits.length}:v=0:a=1,loudnorm=I=-16:TP=-1.5`;
   // Mono 64 kbit/s holder for tale og gjør filene små, så de er raske å lagre offline.
