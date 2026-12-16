@@ -1,0 +1,32 @@
+{
+  "name": "Dinograveren",
+  "short_name": "Dinograveren",
+  "description": "Grav fram dinosaurbein, sett dem sammen og fyll din egen dinopark!",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#e8c98a",
+  "theme_color": "#d9a557",
+  "lang": "no",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
