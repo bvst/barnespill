@@ -45,6 +45,7 @@ Spillene er delt i grupper, i samme rekkefølge som på forsiden.
 | 👾 Tallmonsteret | [`tallmonsteret/`](tallmonsteret/) | Mattespill for 4–6 år: tell, mat monsteret med akkurat riktig antall, finn hvor det er flest, pluss og minus med ting man ser, og mønstre og tallrekker. Alt leses opp, og hvert spill tilpasser nivået til barnet. |
 | ✏️ Skriveleken | [`skriveleken/`](skriveleken/) | Lær å skrive for 4–6 år: følg streker og bokstaver med fingeren i riktig retning, store og små bokstaver A–Å, skriv ord og navnet ditt, og en fri tavle. Alt leses opp, og hjelpen blir mindre etter hvert. |
 | 🌍 Jorda og sola | [`jordogsola/`](jordogsola/) | Hvorfor blir det morgen, dag, kveld og natt, og hvorfor har vi sommer og vinter i Norge? Snurr jorda foran sola og se hvordan det ser ut hjemme, flytt jorda rundt sola gjennom året, og se midnattssol og mørketid i Nord-Norge. Alt leses opp. |
+| 🐐 Norske eventyr | [`eventyr/`](eventyr/) | Fortellerspill med fire norske folkeeventyr fra Asbjørnsen og Moe, ett eventyr per del: De tre bukkene Bruse, Pannekaken, Askeladden som kappåt med trollet og Gutten som gikk til nordenvinden. Fortelleren leser, og barnet hjelper til med små oppgaver (gå over broen, tell ungene, klem osten, si trylleordene) og får en liten quiz til slutt. Se [eventyr/README.md](eventyr/README.md). |
 
 `index.html` i rota er en forside med lenker til alle spillene.
 
