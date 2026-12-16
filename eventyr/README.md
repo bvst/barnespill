@@ -18,7 +18,7 @@ Spillet bruker samme motor som [Ramakien](../ramakien/) og [Sang Thong](../sangt
 ## Tekstene
 Tekstene følger Asbjørnsen og Moe (sjekket mot «Norske Folkeeventyr» hos Project Runeberg, og Bukkene Bruse også mot Gyldendals utgave fra 1928 på Wikisource). De faste replikkene og reglene er beholdt: «Hvem er det som tripper på min bro?», «kone krone, gamlefar og sju skrikerunger», «skal jeg klemme deg, som jeg klemmer vannet av denne hvite steinen», «Duk, bre deg ut».
 
-Språket er forsiktig modernisert, slik de fleste barnebøker gjør: «bi» er blitt «vent», «mi bru» er blitt «min bro», «ete» er blitt «spise», «statt still» er blitt «stå still», «Gu'signe» er blitt «Gud signe», og «gulldukater» er blitt «gullpenger». Grisen sier «Nøff, nøff».
+Språket er forsiktig modernisert, slik de fleste barnebøker gjør: «bi» er blitt «vent», «mi bru» er blitt «min bro», «ete» er blitt «spise», «statt still» er blitt «stå still», «her er det eventyret ute» er blitt «så er eventyret ute», «Gu'signe» er blitt «Gud signe», og «gulldukater» er blitt «gullpenger». Grisen sier «Nøff, nøff».
 
 ### Tilpasset små barn
 - **Bukkene Bruse:** Bukkens regle («Jeg har to spyd …») er med, slik barna kjenner den. Men det fortelles bare at bukken stanget trollet utfor broen og ned i fossen.

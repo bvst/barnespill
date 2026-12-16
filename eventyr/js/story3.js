@@ -146,7 +146,7 @@ RK.PARTS.push({
         { n: 'Men gutten tok alt det sølv og gull som fantes i berget.', do: [['mood', 'askeladd', 'happy']] },
         { task: 'drag', say: 'Dra gullet bort til Askeladden!', item: 'gull', target: 'askeladd' },
         { n: 'Og så gikk han hjem med det. Med det kunne han få betalt noe av gjelden.', do: [['bg', 'gard'], ['show', 'far'], ['mood', 'far', 'happy'], ['put', 'askeladd', { x: 620, y: 810 }], ['put', 'gull', { x: 760, y: 840, s: 0.8 }]] },
-        { n: 'Snipp, snapp, snute, så var eventyret ute.' },
+        { n: 'Snipp, snapp, snute, så er eventyret ute.' },
       ],
     },
   ],
