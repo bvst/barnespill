@@ -75,7 +75,7 @@ for (const [key, { text, lang, parts }] of list) {
   const out = path.join(outDir, key + '.mp3');
   if (!ALL && !SAMPLE && fs.existsSync(out)) continue;
   // Tegnet ‖ i uttalen (tools/uttale.json) gir en liten pause: setningen leses i to biter som limes sammen.
-  const bits = parts.flatMap((p) => norsk(p.text).split(/(?<=[‖¶])/).map((t) => ({ lang: 'no', text: t.replace(/[‖¶]/, '').trim(), pause: t.endsWith('¶') ? SILENCE : '0.12' }))).filter((p) => /[\p{L}\p{N}]/u.test(p.text));
+  const bits = parts.flatMap((p) => norsk(p.text).split(/(?<=[‖¶])/).map((t) => ({ lang: 'no', text: t.replace(/[‖¶]/, '').trim(), pause: t.endsWith('¶') ? SILENCE : '0.03' }))).filter((p) => /[\p{L}\p{N}]/u.test(p.text));
   const inputs = [], filters = [];
   bits.forEach((b, i) => {
     const v = VOICES[b.lang];
