@@ -1,0 +1,30 @@
+'use strict';
+/* Dinograveren – taletekster. Finnes voice/<nøkkel>.mp3, spilles den; ellers leser enhetens norske talesyntese teksten. */
+window.DINO = window.DINO || {};
+DINO.PHRASES = {
+  hello: 'Hei, dinosaurforsker! Skal vi grave etter dinosaurer?',
+  dig_go: 'Gni bort sanden med fingeren, og finn dinosaurbeina!',
+  bone1: 'Du fant et bein!',
+  bone2: 'Enda et bein!',
+  bone3: 'Så flink du er til å grave!',
+  all_bones: 'Du fant alle beina! Nå setter vi dem sammen.',
+  build_go: 'Dra beina på riktig plass.',
+  park: 'Her er dinoparken din. Trykk på hakken for å grave etter flere!',
+  all_found: 'Hurra! Du har funnet alle dinosaurene!',
+  found_trex: 'Det er en Tyrannosaurus rex! Den hadde kjempestore tenner og bitte små armer.',
+  found_triceratops: 'Det er en Triceratops! Den hadde tre horn og en stor krage.',
+  found_stegosaurus: 'Det er en Stegosaurus! Den hadde store plater på ryggen og pigger på halen.',
+  found_brachiosaurus: 'Det er en Brachiosaurus! Den hadde kjempelang hals og spiste blader høyt oppe i trærne.',
+  found_ankylosaurus: 'Det er en Ankylosaurus! Den hadde rustning på ryggen og en klubbe på halen.',
+  found_velociraptor: 'Det er en Velociraptor! Den var liten og rask, og den hadde fjær.',
+  found_parasaurolophus: 'Det er en Parasaurolophus! Den hadde en lang kam på hodet og kunne tute som en trompet.',
+  found_spinosaurus: 'Det er en Spinosaurus! Den hadde et stort seil på ryggen og spiste fisk.',
+  name_trex: 'Tyrannosaurus rex!',
+  name_triceratops: 'Triceratops!',
+  name_stegosaurus: 'Stegosaurus!',
+  name_brachiosaurus: 'Brachiosaurus!',
+  name_ankylosaurus: 'Ankylosaurus!',
+  name_velociraptor: 'Velociraptor!',
+  name_parasaurolophus: 'Parasaurolophus!',
+  name_spinosaurus: 'Spinosaurus!',
+};
