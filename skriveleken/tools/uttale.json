@@ -1,0 +1,44 @@
+{
+  "ord": {
+    "gulrota": "ɡˈʉlərˌuːtɑ",
+    "elefant": "ɛləfˈɑnt",
+    "pingvin": "pˌiŋvˈiːn",
+    "ape": "ˈɑːpə",
+    "apen": "ˈɑːpən",
+    "due": "dˈʉːə",
+    "løve": "lˈøːvə",
+    "nese": "nˈeːsə",
+    "ugle": "ˈʉːɡlə",
+    "øre": "ˈøːrə",
+    "åtte": "ˈɔtːə",
+    "skrive": "skrˈiːvə",
+    "grønne": "ɡrˈœnːə",
+    "tegne": "tˈæɪnə",
+    "måne": "mˈoːnə",
+    "eple": "ˈɛplə",
+    "kake": "kˈɑːkə",
+    "wienerpølse": "vˈiːnərpˌœlsə",
+    "banan": "bɑnˈɑːn",
+    "bananen": "bɑnˈɑːnən",
+    "kaninen": "kɑnˈiːnən",
+    "beinet": "bˈæɪnə",
+    "and": "ˈɑn",
+    "jordbær": "jˈuːrbæːr",
+    "Blyanten": "blyˈɑntən"
+  },
+  "hei_jeg_er_blyanten_trykk_paa_en_lek": {
+    "tekst": "[[hˈæːɪ!]] Jeg er [[blyˈɑntən.]] Trykk på en lek!"
+  },
+  "hi_hi_det_kiler": {
+    "deler": [
+      {
+        "tekst": "[[hˈi hˈi hˈi!]]",
+        "lengde": 1.2,
+        "lys": 1.26
+      },
+      {
+        "tekst": "Det kiler!"
+      }
+    ]
+  }
+}

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Spill sammen – test</title>
+<style>
+  :root { --ink: #2b2140; --me: #ff7b2e; --other: #2e8bff; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; color: var(--ink); background: #fff3d6; overflow: hidden;
+    font-family: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, -apple-system, Roboto, sans-serif;
+    display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    -webkit-user-select: none; user-select: none;
+  }
+  header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; flex-wrap: wrap; }
+  header a { color: inherit; text-decoration: none; font-size: 18px; }
+  h1 { font-size: 22px; margin: 0; flex: 1; }
+  #status { font-weight: bold; }
+  .stats { font-size: 14px; opacity: .8; }
+  .panel { padding: 0 16px 10px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  button {
+    font: inherit; font-size: 18px; border: 0; border-radius: 16px; padding: 12px 18px; cursor: pointer;
+    background: #fffaf0; color: var(--ink); box-shadow: 0 4px 0 rgba(0,0,0,.15);
+  }
+  button.primary { background: var(--me); color: #fff; }
+  button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.15); }
+  #hosts button { background: var(--other); color: #fff; }
+  #field { flex: 1; position: relative; margin: 0 16px; border-radius: 20px; background: #fffaf0; touch-action: none; min-height: 200px; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #log { height: 90px; overflow-y: auto; margin: 10px 16px 12px; font: 12px ui-monospace, Menlo, monospace; background: #2b2140; color: #e8e0ff; border-radius: 12px; padding: 8px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <header>
+    <a href="../index.html">‹ Spill</a>
+    <h1>📡 Spill sammen – test</h1>
+    <span id="status">Ikke koblet</span>
+  </header>
+
+  <div class="panel" id="start">
+    <button class="primary" id="btnHost">Vær vert</button>
+    <button id="btnJoin">Bli med</button>
+    <span class="stats">Én enhet trykker «Vær vert», den andre «Bli med». Bluetooth må være på (det går fint i flymodus).</span>
+  </div>
+  <div class="panel hidden" id="hosts"><span>Fant:</span></div>
+  <div class="panel hidden" id="live">
+    <span class="stats" id="stats">–</span>
+    <button id="btnBig">Send stor melding</button>
+    <button id="btnStop">Koble fra</button>
+  </div>
+
+  <div id="field"><canvas id="cv"></canvas></div>
+  <div id="log"></div>
+
+<script src="../shared/capacitor.js"></script>
+<script src="../shared/link.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const status = $('status');
+  const logEl = $('log');
+  function log(t) {
+    const line = document.createElement('div');
+    const d = new Date();
+    line.textContent = d.toTimeString().slice(0, 8) + '  ' + t;
+    logEl.appendChild(line);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function show(id, on) { $(id).classList.toggle('hidden', !on); }
+
+  // ---- positions are 0..1 so screens of different size match
+  const me = { x: 0.3, y: 0.5 };
+  const other = { x: 0.7, y: 0.5, seen: 0 };
+  let otherTarget = { x: 0.7, y: 0.5 };
+  let recvCount = 0, sentCount = 0, recvRate = 0, sentRate = 0, lastSeqGap = 0, lastSeq = -1;
+  let seq = 0;
+
+  const field = $('field');
+  const cv = $('cv');
+  const ctx = cv.getContext('2d');
+  function resize() {
+    const r = field.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(r.width * dpr);
+    cv.height = Math.round(r.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function pointer(e) {
+    const r = field.getBoundingClientRect();
+    me.x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+    me.y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+  }
+  field.addEventListener('pointerdown', (e) => { field.setPointerCapture(e.pointerId); pointer(e); });
+  field.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') pointer(e); });
+
+  function dot(p, color, label) {
+    const r = field.getBoundingClientRect();
+    const x = p.x * r.width, y = p.y * r.height;
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x, y, 28, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 16px system-ui';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, x, y);
+  }
+  function draw() {
+    const r = field.getBoundingClientRect();
+    ctx.clearRect(0, 0, r.width, r.height);
+    ctx.fillStyle = 'rgba(43,33,64,.35)';
+    ctx.font = '18px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText(Link.connected ? 'Dra fingeren – den andre ser prikken din' : 'Koble til først', r.width / 2, 28);
+    // Smooth the other dot towards the last received position.
+    other.x += (otherTarget.x - other.x) * 0.35;
+    other.y += (otherTarget.y - other.y) * 0.35;
+    if (Link.connected) dot(other, '#2e8bff', 'Venn');
+    dot(me, '#ff7b2e', 'Meg');
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+
+  // ---- send my position 30 times a second, like a game would
+  setInterval(() => {
+    if (!Link.connected) return;
+    Link.send({ t: 'pos', s: seq++, x: +me.x.toFixed(4), y: +me.y.toFixed(4) });
+    sentCount++;
+  }, 1000 / 30);
+
+  setInterval(() => {
+    recvRate = recvCount; sentRate = sentCount; recvCount = 0; sentCount = 0;
+    if (Link.connected) {
+      const rtt = Link.rtt == null ? '–' : Math.round(Link.rtt) + ' ms';
+      $('stats').textContent = `Ping: ${rtt} · mottar ${recvRate}/s · sender ${sentRate}/s · tapt ${lastSeqGap}`;
+    }
+  }, 1000);
+
+  Link.on('message', (m) => {
+    if (m.t === 'pos') {
+      recvCount++;
+      if (lastSeq >= 0 && m.s > lastSeq + 1) lastSeqGap += m.s - lastSeq - 1;
+      lastSeq = m.s;
+      otherTarget = { x: m.x, y: m.y };
+    } else if (m.t === 'big') {
+      const ok = m.text.length === m.len && m.text === 'ABCDEFGHIJ'.repeat(m.len / 10);
+      log(`stor melding mottatt: ${m.len} tegn, ${ok ? 'OK ✅' : 'FEIL ❌'}`);
+    }
+  });
+
+  // ---- connection UI
+  const hostsEl = $('hosts');
+  const seenHosts = new Set();
+  Link.on('hostFound', (h) => {
+    if (seenHosts.has(h.id)) return;
+    seenHosts.add(h.id);
+    show('hosts', true);
+    const b = document.createElement('button');
+    b.textContent = `${h.name} (${h.rssi} dBm)`;
+    b.onclick = async () => {
+      status.textContent = 'Kobler til…';
+      try { await Link.connect(h.id); } catch (e) { status.textContent = Link.errorText(e); }
+    };
+    hostsEl.appendChild(b);
+    log(`fant ${h.name}`);
+  });
+  Link.on('connected', (e) => {
+    status.textContent = e.role === 'host' ? '✅ Koblet (vert)' : '✅ Koblet (gjest)';
+    log(`koblet som ${e.role}, mtu ${e.mtu}`);
+    lastSeq = -1; lastSeqGap = 0;
+    show('start', false); show('hosts', false); show('live', true);
+  });
+  Link.on('disconnected', (e) => {
+    log('frakoblet: ' + e.reason);
+    status.textContent = e.role === 'host' && e.reason === 'remote' ? 'Den andre forsvant – venter på ny…' : 'Ikke koblet';
+    show('live', false);
+    if (!(e.role === 'host' && e.reason === 'remote')) show('start', true);
+  });
+  Link.on('log', (t) => log(t));
+  Link.on('error', (e) => { log('feil: ' + e.message); status.textContent = e.message; });
+
+  function resetHosts() {
+    seenHosts.clear();
+    hostsEl.querySelectorAll('button').forEach((b) => b.remove());
+    show('hosts', false);
+  }
+
+  $('btnHost').onclick = async () => {
+    resetHosts();
+    try {
+      await Link.host(Link.platform === 'ios' ? 'iPad/iPhone' : 'Android');
+      status.textContent = 'Venter på den andre…';
+    } catch (e) { status.textContent = Link.errorText(e); log(Link.errorText(e)); }
+  };
+  $('btnJoin').onclick = async () => {
+    resetHosts();
+    try {
+      await Link.scan();
+      status.textContent = 'Leter…';
+    } catch (e) { status.textContent = Link.errorText(e); log(Link.errorText(e)); }
+  };
+  $('btnStop').onclick = () => Link.disconnect().catch(() => {});
+  $('btnBig').onclick = () => {
+    const len = 2000;
+    Link.send({ t: 'big', len, text: 'ABCDEFGHIJ'.repeat(len / 10) });
+    log(`sendte stor melding (${len} tegn)`);
+  };
+
+  if (!Link.available) {
+    status.textContent = 'Virker bare i appen';
+    log('Denne siden må åpnes i Barnespill-appen på iOS eller Android.');
+  } else {
+    log('klar på ' + Link.platform);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,10 +1,11 @@
-// Service worker: lagrer hele spillet (også talen) på enheten slik at det virker uten nett.
+// Service worker: lagrer hele spillet (og eventuelle taleklipp i voice/) på enheten slik at det virker uten nett.
 // Øk versjonen i CACHE når du endrer filene, slik at enhetene henter den nye versjonen.
 // Flere spill deler samme nettside, så den sletter bare sine egne cacher (prefiks "dyrepasseren-").
-const CACHE = 'dyrepasseren-v1';
+const CACHE = 'dyrepasseren-v7';
 const FILES = [
   './',
   './index.html',
+  './barnelas.js',
   './style.css',
   './manifest.webmanifest',
   './js/data.js',
@@ -40,7 +41,16 @@ const FILES = [
   './voice/caught.mp3',
   './voice/fun.mp3',
   './voice/sleep_go.mp3',
+  './voice/not_tired.mp3',
   './voice/goodnight.mp3',
+  './voice/goodmorning.mp3',
+  './voice/happy.mp3',
+  './voice/star.mp3',
+  './voice/new_item.mp3',
+  './voice/dress_go.mp3',
+  './voice/locked.mp3',
+  './voice/tickle.mp3',
+  './voice/pretty.mp3',
 ];
 
 self.addEventListener('install', (e) => {

@@ -125,6 +125,9 @@ function hitAt(x, y) {
   }
   return null;
 }
+function insideHit(h, x, y, pad) {
+  return x >= h.x - pad && x <= h.x + h.w + pad && y >= h.y - pad && y <= h.y + h.h + pad;
+}
 cv.addEventListener('pointerdown', (e) => {
   A.init();
   if (press && press.id !== e.pointerId) return;   // bare én finger om gangen
@@ -135,6 +138,8 @@ cv.addEventListener('pointerdown', (e) => {
   if (h) { if (h.down) h.down(x, y); if (h.hold) press.holdStart = performance.now(); return; }
   if (scene && scene.down) scene.down(x, y);
 });
+// Eldre iOS godtar bare slutten på et trykk som tillatelse til å starte lyd og tale.
+cv.addEventListener('touchend', () => A.init());
 cv.addEventListener('pointermove', (e) => {
   if (!press || press.id !== e.pointerId) return;
   const x = e.clientX, y = e.clientY;
@@ -150,7 +155,8 @@ function endPress(e, cancel) {
   if (p.hit) {
     if (p.hit.up) p.hit.up(x, y, p.moved);
     else if (!cancel && p.hit.tap && !p.moved) p.hit.tap(x, y);
-    else if (!cancel && p.hit.tap && p.moved && hitAt(x, y) === p.hit) p.hit.tap(x, y);
+    // fingeren har sklidd litt: trykket gjelder fortsatt hvis den slippes på (eller like ved) samme knapp
+    else if (!cancel && p.hit.tap && p.moved && insideHit(p.hit, x, y, 14)) p.hit.tap(x, y);
     return;
   }
   if (scene && scene.up) scene.up(x, y, p.moved, cancel);

@@ -1,12 +1,13 @@
 // Laget av tools/dino/build.js – ikke endre her, endre i tools/dino/ og bygg på nytt.
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
 // Flere spill deler samme nettside, så den sletter bare sine egne cacher (prefiks "dinoegget-").
-const CACHE = 'dinoegget-b2bf5bd2cb';
+const CACHE = 'dinoegget-7118d8900d';
 const FILES = [
   './',
   './index.html',
   './style.css',
   './manifest.webmanifest',
+  './barnelas.js',
   './js/phrases.js',
   './js/voicelist.js',
   './js/core.js',

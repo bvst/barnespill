@@ -35,6 +35,7 @@ const html = (g) => `<!doctype html>
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
+<script src="barnelas.js"></script>
 </head>
 <body class="title">
 <canvas id="game"></canvas>
@@ -128,10 +129,11 @@ for (const g of GAMES) {
   const w = (f, s) => fs.writeFileSync(path.join(dir, f), s);
   w('js/core.js', fs.readFileSync(path.join(__dirname, 'core.js')));
   w('js/dino.js', fs.readFileSync(path.join(__dirname, 'dino.js')));
+  w('barnelas.js', fs.readFileSync(path.join(__dirname, '..', 'barnelas.js')));
   w('index.html', html(g)); w('style.css', css(g)); w('manifest.webmanifest', manifest(g));
   const voices = fs.readdirSync(path.join(dir, 'voice')).filter((f) => f.endsWith('.mp3')).sort();
   w('js/voicelist.js', `// ${GEN}\n// Taleklippene som finnes i voice/. Resten leses opp med enhetens egen norske talesyntese.\nwindow.DINO = window.DINO || {};\nDINO.VOICE_FILES = ${JSON.stringify(voices.map((f) => f.slice(0, -4)))};\n`);
-  const files = ['index.html', 'style.css', 'manifest.webmanifest', 'js/phrases.js', 'js/voicelist.js', 'js/core.js', 'js/dino.js', 'js/game.js',
+  const files = ['index.html', 'style.css', 'manifest.webmanifest', 'barnelas.js', 'js/phrases.js', 'js/voicelist.js', 'js/core.js', 'js/dino.js', 'js/game.js',
     ...fs.readdirSync(path.join(dir, 'icons')).sort().map((f) => 'icons/' + f), ...voices.map((f) => 'voice/' + f)];
   const h = crypto.createHash('sha1');
   for (const f of files) { const p = path.join(dir, f); h.update(f); if (fs.existsSync(p)) h.update(fs.readFileSync(p)); else console.warn('mangler', g.id + '/' + f); }

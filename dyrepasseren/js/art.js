@@ -69,9 +69,165 @@ function mouth(c, P, x, y, w) {
   }
 }
 
-function arm(c, x, y, ang, len, w, col, side) {
+function arm(c, x, y, ang, len, w, col, side, top) {
   c.save(); c.translate(x, y); c.rotate(side * ang);
   c.fillStyle = col; ell(c, 0, len * 0.5, w, len * 0.55); c.fill();
+  if (top) {
+    // genserermet dekker armen, men ikke labben
+    c.fillStyle = top.pat === 'rainbow' ? RAINBOW[4] : top.col; ell(c, 0, len * 0.36, w + 2, len * 0.44); c.fill();
+    c.fillStyle = ribCol(top); ell(c, 0, len * 0.76, w + 2, 5); c.fill();
+  }
+  c.restore();
+}
+
+
+// ---------- Klær og pynt som tegnes med kode ----------
+function heartPath(c, x, y, r) {
+  c.beginPath();
+  c.moveTo(x, y + r * 0.9);
+  c.bezierCurveTo(x - r * 1.5, y - r * 0.1, x - r * 0.75, y - r * 1.15, x, y - r * 0.45);
+  c.bezierCurveTo(x + r * 0.75, y - r * 1.15, x + r * 1.5, y - r * 0.1, x, y + r * 0.9);
+  c.closePath();
+}
+function starShape(c, x, y, r) {
+  c.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.48 : r;
+    c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+  }
+  c.closePath();
+}
+const RAINBOW = ['#E8423F', '#FF8A1F', '#FFC83D', '#3FBF5F', '#2B7DE9', '#9B5DE5'];
+// Fyller et område (som allerede er klippet) med plaggets farge og mønster. (mx, my, ms) er der et motiv på brystet havner.
+function fillPat(c, it, x0, y0, x1, y1, mx, my, ms) {
+  c.fillStyle = it.col; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+  const p = it.pat, w = x1 - x0, h = y1 - y0;
+  if (p === 'stripes') {
+    c.fillStyle = it.col2;
+    for (let y = y0 + ms * 0.35; y < y1; y += ms * 0.9) c.fillRect(x0, y, w, ms * 0.4);
+  } else if (p === 'rainbow') {
+    const bh = h / RAINBOW.length;
+    RAINBOW.forEach((col, i) => { c.fillStyle = col; c.fillRect(x0, y0 + i * bh, w, bh + 1); });
+  } else if (p === 'dots') {
+    c.fillStyle = it.col2;
+    const g = ms * 0.75;
+    for (let y = y0 + g * 0.5, r = 0; y < y1 + g; y += g, r++) for (let x = x0 + (r % 2 ? g / 2 : 0); x < x1 + g; x += g) { ell(c, x, y, ms * 0.14, ms * 0.14); c.fill(); }
+  } else if (p === 'check') {
+    c.fillStyle = it.col2; c.globalAlpha = 0.45;
+    const g = ms * 0.9;
+    for (let x = x0; x < x1; x += g) c.fillRect(x, y0, g * 0.32, h);
+    for (let y = y0; y < y1; y += g) c.fillRect(x0, y, w, g * 0.32);
+    c.globalAlpha = 1;
+  } else if (p === 'heart') {
+    c.fillStyle = it.col2; heartPath(c, mx, my, ms * 0.75); c.fill();
+  } else if (p === 'star') {
+    c.fillStyle = it.col2; starShape(c, mx, my, ms); c.fill();
+  } else if (p === 'jeans') {
+    c.strokeStyle = it.col2; c.lineWidth = Math.max(1.5, ms * 0.08); c.setLineDash([ms * 0.2, ms * 0.15]);
+    c.beginPath(); c.moveTo(mx, y0 + ms * 0.5); c.lineTo(mx, y1); c.stroke();
+    c.setLineDash([]);
+  }
+}
+// Linning, mansjett og vrangbord: en mørkere stripe nederst på genseren og øverst på buksa.
+function ribCol(it) { return it.pat === 'rainbow' ? '#9B5DE5' : it.pat === 'plain' ? it.col2 : shade(it.col); }
+function shade(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const f = (v) => Math.round(v * 0.78);
+  return 'rgb(' + f(n >> 16) + ',' + f((n >> 8) & 255) + ',' + f(n & 255) + ')';
+}
+
+// Bursdagshatt: kjegle med striper og dusk. (x, y) er midt på kanten nederst.
+function partyHat(c, it, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s); c.rotate(-0.12);
+  c.beginPath(); c.moveTo(-32, 0); c.lineTo(0, -82); c.lineTo(32, 0); c.quadraticCurveTo(0, 10, -32, 0); c.closePath();
+  c.fillStyle = it.col; c.fill();
+  c.save(); c.clip();
+  c.strokeStyle = it.col2; c.lineWidth = 9;
+  for (let i = -2; i <= 3; i++) { c.beginPath(); c.moveTo(-50, -14 * i * 1.6 + 6); c.lineTo(50, -14 * i * 1.6 - 30); c.stroke(); }
+  c.restore();
+  c.fillStyle = '#fff'; ell(c, 0, -86, 13, 13); c.fill();
+  c.fillStyle = it.col2; ell(c, -3, -89, 6, 6); c.fill();
+  c.restore();
+}
+// Tversløyfe. (x, y) er midten.
+function bowtie(c, it, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.fillStyle = it.col;
+  for (const sx of [-1, 1]) {
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(sx * 34, -20); c.quadraticCurveTo(sx * 42, 0, sx * 34, 20); c.closePath(); c.fill();
+  }
+  c.fillStyle = it.col2;
+  for (const [dx, dy] of [[-22, -6], [-14, 8], [-28, 6], [22, -6], [14, 8], [28, 6]]) { ell(c, dx, dy, 3.5, 3.5); c.fill(); }
+  c.fillStyle = shade(it.col); ell(c, 0, 0, 10, 12); c.fill();
+  c.restore();
+}
+// Blomsterkrans rundt halsen. (x, y) er midten, rx/ry er hvor bred og dyp kransen er.
+function garland(c, x, y, rx, ry, s) {
+  const cols = ['#FF8FB8', '#FFFFFF', '#FFD23F', '#B58CFF'];
+  c.strokeStyle = '#4C9C3A'; c.lineWidth = 5 * s;
+  c.beginPath(); c.ellipse(x, y, rx, ry, 0, Math.PI * 0.05, Math.PI * 0.95); c.stroke();
+  for (let i = 0; i < 7; i++) {
+    const a = Math.PI * (0.1 + i * 0.8 / 6);
+    const fx = x + Math.cos(a) * rx, fy = y + Math.sin(a) * ry;
+    c.fillStyle = cols[i % cols.length];
+    for (let k = 0; k < 5; k++) { const b = k * TAU / 5 + i; ell(c, fx + Math.cos(b) * 7 * s, fy + Math.sin(b) * 7 * s, 6 * s, 6 * s); c.fill(); }
+    c.fillStyle = '#F39C1E'; ell(c, fx, fy, 4.5 * s, 4.5 * s); c.fill();
+  }
+}
+// Briller som tegnes: glassene er gjennomsiktige, så øynene synes. (x, y) er midt mellom øynene, dx er avstanden til hvert øye.
+function glasses(c, it, x, y, dx, s) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  const shape = (sx) => {
+    const ex = sx * dx;
+    if (it.shape === 'heart') heartPath(c, ex, 2, 24);
+    else if (it.shape === 'star') starShape(c, ex, 2, 30);
+    else { c.beginPath(); c.arc(ex, 0, 21, 0, TAU); }
+  };
+  for (const sx of [-1, 1]) {
+    shape(sx);
+    c.fillStyle = it.shape === 'round' ? 'rgba(210,235,255,.3)' : it.col; c.globalAlpha = it.shape === 'round' ? 1 : 0.3; c.fill(); c.globalAlpha = 1;
+    c.strokeStyle = it.col; c.lineWidth = 6; c.stroke();
+  }
+  c.strokeStyle = it.col; c.lineWidth = 5;
+  c.beginPath(); c.moveTo(-dx + 18, -4); c.quadraticCurveTo(0, -14, dx - 18, -4); c.stroke();
+  c.beginPath(); c.moveTo(-dx - 20, -6); c.lineTo(-dx - 34, -10); c.moveTo(dx + 20, -6); c.lineTo(dx + 34, -10); c.stroke();
+  c.restore();
+}
+
+// Ikonet for en ting i pynt-panelet, midt i (x, y) og omtrent size stort.
+function wearIcon(c, it, x, y, size) {
+  if (it.emoji) { emoji(c, it.emoji, x, y, size * 0.62); return; }
+  c.save();
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  const u = size / 100;
+  if (it.draw === 'glasses') glasses(c, it, x, y + 2 * u, 25, u * 0.78);
+  else if (it.draw === 'partyhat') partyHat(c, it, x + 2 * u, y + 30 * u, u * 0.7);
+  else if (it.draw === 'bowtie') bowtie(c, it, x, y, u * 0.95);
+  else if (it.draw === 'garland') garland(c, x, y - 18 * u, 30 * u, 34 * u, u * 0.85);
+  else if (it.draw === 'top') {
+    c.translate(x, y); c.scale(u, u);
+    c.beginPath();
+    c.moveTo(-14, -30); c.quadraticCurveTo(0, -22, 14, -30);
+    c.lineTo(32, -24); c.lineTo(42, 2); c.lineTo(28, 7); c.lineTo(24, -6);
+    c.lineTo(24, 30); c.lineTo(-24, 30); c.lineTo(-24, -6);
+    c.lineTo(-28, 7); c.lineTo(-42, 2); c.lineTo(-32, -24); c.closePath();
+    c.save(); c.clip();
+    fillPat(c, it, -45, -32, 45, 31, 0, 2, 16);
+    c.fillStyle = ribCol(it); c.fillRect(-45, 24, 90, 7);
+    c.restore();
+    c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 2; c.stroke();
+  } else if (it.draw === 'legs') {
+    c.translate(x, y); c.scale(u, u);
+    c.beginPath();
+    c.moveTo(-24, -30); c.lineTo(24, -30); c.lineTo(28, 32); c.lineTo(6, 32); c.lineTo(0, -6);
+    c.lineTo(-6, 32); c.lineTo(-28, 32); c.closePath();
+    c.save(); c.clip();
+    fillPat(c, it, -30, -32, 30, 33, 0, -10, 16);
+    c.fillStyle = ribCol(it); c.fillRect(-30, -32, 60, 7);
+    c.restore();
+    c.strokeStyle = 'rgba(0,0,0,.18)'; c.lineWidth = 2; c.stroke();
+  }
   c.restore();
 }
 
@@ -119,12 +275,40 @@ function drawAnimal(c, id, P) {
   c.fillStyle = S.belly; ell(c, 0, by + 12, S.bodyRx * 0.68, S.bodyRy * 0.74); c.fill();
   if (id === 'gepard') { c.fillStyle = S.spot; for (const s of GEP_SPOTS) { ell(c, s[0], s[1], s[2], s[2]); c.fill(); } }
 
+  // bukser og genser (klippet til kroppen)
+  const W8 = P.wear || {};
+  const bodyClip = () => {
+    c.beginPath(); c.ellipse(0, by, S.bodyRx + breathe * 0.4, S.bodyRy, 0, 0, TAU);
+    if (id === 'pingvin') c.ellipse(0, -150, 70, 80, 0, 0, TAU);
+  };
+  if (W8.legs) {
+    const it = W8.legs, waist = by + 18;
+    c.save();
+    bodyClip(); c.rect(-64, -42, 50, 30); c.rect(14, -42, 50, 30);
+    c.clip('nonzero');
+    fillPat(c, it, -100, waist, 100, 2, 0, waist, 24);
+    c.fillStyle = ribCol(it); c.fillRect(-100, waist, 200, 9);
+    c.restore();
+    c.strokeStyle = 'rgba(0,0,0,.16)'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(0, waist + 12); c.lineTo(0, -16); c.stroke();
+  }
+  if (W8.top) {
+    const it = W8.top, hem = by + 24;
+    c.save();
+    bodyClip(); c.clip();
+    // det synlige av genseren er fra under haka (ca. -150) ned til kanten; regnbuen skal fordeles der
+    c.fillStyle = it.col; c.fillRect(-100, -250, 200, 102);
+    fillPat(c, it, -100, -150, 100, hem, 0, by - 18, 24);
+    c.fillStyle = ribCol(it); c.fillRect(-100, hem - 10, 200, 10);
+    c.restore();
+  }
+
   // armer / vinger
   const aL = P.armL != null ? P.armL : 0.25 + Math.sin(t * 2.4) * 0.03;
   const aR = P.armR != null ? P.armR : 0.25 + Math.sin(t * 2.4 + 1) * 0.03;
   const armCol = id === 'pingvin' ? S.dark : S.fur;
-  arm(c, -S.bodyRx + 14, -132, aL, id === 'pingvin' ? 78 : 62, id === 'pingvin' ? 15 : 18, armCol, 1);
-  arm(c, S.bodyRx - 14, -132, aR, id === 'pingvin' ? 78 : 62, id === 'pingvin' ? 15 : 18, armCol, -1);
+  arm(c, -S.bodyRx + 14, -132, aL, id === 'pingvin' ? 78 : 62, id === 'pingvin' ? 15 : 18, armCol, 1, W8.top);
+  arm(c, S.bodyRx - 14, -132, aR, id === 'pingvin' ? 78 : 62, id === 'pingvin' ? 15 : 18, armCol, -1, W8.top);
 
   // dyne når dyret sover
   if (P.blanket) {
@@ -139,7 +323,12 @@ function drawAnimal(c, id, P) {
   }
 
   // pynt rundt halsen
-  if (P.wear && P.wear.neck) emoji(c, P.wear.neck, 0, -140, 74);
+  if (W8.neck) {
+    const it = W8.neck;
+    if (it.draw === 'bowtie') bowtie(c, it, 0, -138, 0.9);
+    else if (it.draw === 'garland') garland(c, 0, -150, S.headR * 0.85, 26, 1);
+    else emoji(c, it.emoji, 0, -140, 74);
+  }
 
   // hode
   c.save();
@@ -214,9 +403,13 @@ function drawAnimal(c, id, P) {
   }
 
   // pynt på hodet og øynene
-  if (P.wear && P.wear.eyes) emoji(c, P.wear.eyes, 0, -214, 96);
-  if (P.wear && P.wear.head) {
-    const h = P.wear.head;
+  if (W8.eyes) {
+    if (W8.eyes.draw === 'glasses') glasses(c, W8.eyes, 0, -214, 27, 1);
+    else emoji(c, W8.eyes.emoji, 0, -214, 96);
+  }
+  if (W8.head && W8.head.draw === 'partyhat') partyHat(c, W8.head, id === 'kanin' ? 0 : 8, S.hatY + 22, 1);
+  else if (W8.head) {
+    const h = W8.head.emoji;
     if (h === '🌸') emoji(c, h, 44, S.hatY + 14, 50, 0.3);
     else if (h === '🎀') emoji(c, h, id === 'kanin' ? 0 : 30, S.hatY + 10, 56, id === 'kanin' ? 0 : 0.25);
     else emoji(c, h, 0, S.hatY - 8, 78);
@@ -342,5 +535,5 @@ function drawHabitat(c, hab, x, y, w, h, t, ground) {
   }
 }
 
-DP.art = { drawAnimal, drawHabitat, emoji, ell, SPEC, HEAD_Y };
+DP.art = { drawAnimal, drawHabitat, emoji, ell, wearIcon, SPEC, HEAD_Y };
 })();

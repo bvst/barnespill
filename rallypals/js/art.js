@@ -55,7 +55,9 @@
   }
 
   // Draws a character face centred on (0,0), radius r, "up" = -y.
-  RG.drawCharacter = function (ctx, id, r) {
+  // opts.back: draw the back of the head (no face), used when seen from behind.
+  RG.drawCharacter = function (ctx, id, r, opts) {
+    const back = !!(opts && opts.back);
     ctx.save();
     ctx.lineJoin = 'round';
     switch (id) {
@@ -65,6 +67,7 @@
           poly(ctx, [s * 0.42 * r, -0.74 * r, s * 0.8 * r, -1.06 * r, s * 0.82 * r, -0.5 * r], '#4a2a1a');
         }
         circ(ctx, 0, 0, r, '#f28c28', OUT, r * 0.07);
+        if (back) { circ(ctx, 0, r * 0.75, r * 0.22, '#fff4e6'); break; }
         ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r * 0.965, 0, TAU); ctx.clip();
         ell(ctx, -0.45 * r, 0.5 * r, 0.52 * r, 0.42 * r, '#fff4e6');
         ell(ctx, 0.45 * r, 0.5 * r, 0.52 * r, 0.42 * r, '#fff4e6');
@@ -80,6 +83,7 @@
           circ(ctx, s * 0.7 * r, -0.72 * r, 0.18 * r, '#e0b07a');
         }
         circ(ctx, 0, 0, r, '#a0632d', OUT, r * 0.07);
+        if (back) break;
         ell(ctx, 0, 0.38 * r, 0.46 * r, 0.34 * r, '#e8c08e');
         eyes(ctx, r, 0.36, -0.18, 0.17, '#4a2a12');
         ell(ctx, 0, 0.24 * r, 0.16 * r, 0.11 * r, '#2a1a14');
@@ -96,6 +100,7 @@
         // stripes
         ctx.strokeStyle = '#6f7a86'; ctx.lineWidth = r * 0.09; ctx.lineCap = 'round';
         for (const x of [-0.22, 0, 0.22]) { ctx.beginPath(); ctx.moveTo(x * r, -0.95 * r); ctx.lineTo(x * r, -0.65 * r); ctx.stroke(); }
+        if (back) break;
         ell(ctx, 0, 0.4 * r, 0.42 * r, 0.3 * r, '#f3f3f3');
         eyes(ctx, r, 0.37, -0.15, 0.21, '#5fbf3f');
         poly(ctx, [-0.1 * r, 0.22 * r, 0.1 * r, 0.22 * r, 0, 0.34 * r], '#f07a9a');
@@ -111,6 +116,7 @@
         ell(ctx, 0, 0.05 * r, 1.05 * r, 0.85 * r, '#4fb83f');
         ctx.lineWidth = r * 0.07; ctx.strokeStyle = OUT; ctx.stroke();
         for (const s of [-1, 1]) circ(ctx, s * 0.45 * r, -0.68 * r, 0.36 * r, '#4fb83f');
+        if (back) break;
         eyes(ctx, r, 0.45, -0.7, 0.26, null);
         ctx.beginPath(); ctx.arc(0, 0.05 * r, 0.6 * r, 0.12 * Math.PI, 0.88 * Math.PI);
         ctx.lineWidth = r * 0.08; ctx.lineCap = 'round'; ctx.strokeStyle = '#1f5e1a'; ctx.stroke();
@@ -121,6 +127,7 @@
       }
       case 'penguin': {
         circ(ctx, 0, 0, r, '#263b55', OUT, r * 0.07);
+        if (back) break;
         circ(ctx, -0.3 * r, 0.08 * r, 0.52 * r, '#fff');
         circ(ctx, 0.3 * r, 0.08 * r, 0.52 * r, '#fff');
         ell(ctx, 0, 0.42 * r, 0.55 * r, 0.42 * r, '#fff');
@@ -136,6 +143,7 @@
           ell(ctx, s * 0.36 * r, -1.02 * r, 0.12 * r, 0.45 * r, '#f5a3b5', s * 0.15);
         }
         circ(ctx, 0, 0, r, '#fbe7ee', OUT, r * 0.07);
+        if (back) { circ(ctx, 0, 0.8 * r, 0.2 * r, '#ffffff'); break; }
         eyes(ctx, r, 0.35, -0.12, 0.2, '#c2386e');
         ell(ctx, 0, 0.24 * r, 0.12 * r, 0.09 * r, '#f07a9a');
         fillRR(ctx, -0.09 * r, 0.36 * r, 0.18 * r, 0.16 * r, 0.04 * r, '#fff', OUT, r * 0.03);
@@ -155,6 +163,7 @@
         poly(ctx, [-0.16 * r, -0.86 * r, 0.16 * r, -0.86 * r, 0, -1.62 * r], '#ffd23f', OUT, r * 0.05);
         ctx.strokeStyle = '#e0a800'; ctx.lineWidth = r * 0.04;
         ctx.beginPath(); ctx.moveTo(-0.1 * r, -1.0 * r); ctx.lineTo(0.08 * r, -1.1 * r); ctx.moveTo(-0.06 * r, -1.22 * r); ctx.lineTo(0.05 * r, -1.3 * r); ctx.stroke();
+        if (back) { for (let i = 0; i < 3; i++) circ(ctx, (i - 1) * 0.3 * r, 0.1 * r + i % 2 * 0.2 * r, 0.3 * r, ['#ff8fc7', '#7fc8ff', '#ffd36b'][i]); break; }
         eyes(ctx, r, 0.35, -0.1, 0.2, '#8a4fd6');
         ctx.strokeStyle = '#1b1b24'; ctx.lineWidth = r * 0.05;
         for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(s * 0.48 * r, -0.28 * r); ctx.lineTo(s * 0.6 * r, -0.4 * r); ctx.stroke(); }
@@ -170,6 +179,7 @@
         circ(ctx, 0, -1.35 * r, 0.16 * r, '#ff4d4d', OUT, r * 0.04);
         for (const s of [-1, 1]) fillRR(ctx, s * 0.95 * r - 0.14 * r, -0.25 * r, 0.28 * r, 0.5 * r, 0.08 * r, '#7f8c99', OUT, r * 0.05);
         fillRR(ctx, -0.92 * r, -0.9 * r, 1.84 * r, 1.75 * r, 0.42 * r, '#c9d4de', OUT, r * 0.07);
+        if (back) { fillRR(ctx, -0.5 * r, -0.3 * r, r, 0.5 * r, 0.1 * r, '#9aa7b3'); break; }
         fillRR(ctx, -0.7 * r, -0.55 * r, 1.4 * r, 0.6 * r, 0.25 * r, '#1d2b3a');
         circ(ctx, -0.33 * r, -0.25 * r, 0.17 * r, '#5ff2ff');
         circ(ctx, 0.33 * r, -0.25 * r, 0.17 * r, '#5ff2ff');
@@ -464,6 +474,40 @@
     return sprite;
   };
 
+  // A lobster seen from the side, facing right (+x). open: claws open.
+  RG.drawLobsterSide = function (ctx, open) {
+    const red = '#e5392f', dark = '#a8231b', light = '#ff7a5c';
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    // legs
+    ctx.strokeStyle = dark; ctx.lineWidth = 3;
+    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(-6 + i * 7, 6); ctx.lineTo(-9 + i * 7, 16); ctx.stroke(); }
+    // tail segments and fan
+    poly(ctx, [-44, 2, -54, -6, -56, 10], dark);
+    for (let i = 0; i < 4; i++) ell(ctx, -36 + i * 8, 2 - i, 8, 7, i % 2 ? red : light);
+    // body
+    ell(ctx, 4, -2, 20, 12, red);
+    ell(ctx, 0, -6, 10, 4, light);
+    // eye
+    ctx.strokeStyle = dark; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(18, -8); ctx.lineTo(22, -15); ctx.stroke();
+    circ(ctx, 22, -16, 3.2, '#111');
+    circ(ctx, 21, -17, 1, '#fff');
+    // antennae
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(22, -6); ctx.quadraticCurveTo(46, -30, 30, -40); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(20, -6); ctx.quadraticCurveTo(52, -18, 52, -34); ctx.stroke();
+    // arm + big claw (raised)
+    ctx.strokeStyle = red; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(18, 2); ctx.lineTo(30, -8); ctx.lineTo(36, -20); ctx.stroke();
+    ctx.save(); ctx.translate(38, -24);
+    const o = open ? 0.55 : 0.08;
+    ctx.save(); ctx.rotate(-0.6 - o); ell(ctx, 10, 0, 12, 5.5, red); ctx.restore();
+    ctx.save(); ctx.rotate(-0.6 + o); ell(ctx, 9, 3, 10, 4.5, dark); ctx.restore();
+    ctx.restore();
+    ctx.restore();
+  };
+
   // A fish seen from above, pointing towards +x.
   RG.drawFish = function (ctx, size, color) {
     ctx.save(); ctx.scale(size, size);
@@ -474,7 +518,8 @@
   };
 
   // Repeating water texture (light wave marks on blue).
-  RG.makeWaterPattern = function (ctx) {
+  RG.makeWaterPattern = function (ctx) { return ctx.createPattern(RG.makeWaterCanvas(), 'repeat'); };
+  RG.makeWaterCanvas = function () {
     const S = 200;
     const c = document.createElement('canvas');
     c.width = c.height = S;
@@ -487,11 +532,11 @@
       const x = 20 + rnd() * (S - 40), y = 10 + rnd() * (S - 20);
       g.beginPath(); g.arc(x, y, 9, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
     }
-    return ctx.createPattern(c, 'repeat');
+    return c;
   };
 
-  // Repeating ground texture for a theme.
-  RG.makeGroundPattern = function (ctx, theme, seed) {
+  // Repeating ground texture for a theme (canvas).
+  RG.makeGroundCanvas = function (theme, seed) {
     const S = 256;
     const c = document.createElement('canvas');
     c.width = c.height = S;
@@ -507,6 +552,9 @@
       const x = rnd() * (S - 10) + 5, y = rnd() * (S - 10) + 5;
       g.beginPath(); g.moveTo(x, y); g.lineTo(x - 2, y - 5); g.moveTo(x, y); g.lineTo(x + 2, y - 5); g.stroke();
     }
-    return ctx.createPattern(c, 'repeat');
+    return c;
+  };
+  RG.makeGroundPattern = function (ctx, theme, seed) {
+    return ctx.createPattern(RG.makeGroundCanvas(theme, seed), 'repeat');
   };
 })(window.RG);

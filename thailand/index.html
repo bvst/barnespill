@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Hos Yai i Thailand</title>
+<meta name="description" content="Et spill for barn om Thailand og thailandsk kultur: risåkeren, markedet, skikker, høytider og Phu Thai-klær – med thailandske ord.">
+<meta name="theme-color" content="#ffb627">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hos Yai">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+<script src="barnelas.js"></script>
+</head>
+<body>
+
+<!-- Meny -->
+<div id="menu" class="screen">
+  <div class="menu-top">
+    <a class="corner" href="../" aria-label="Alle spill">⬅︎</a>
+    <h1>Hos Yai i Thailand</h1>
+    <button id="soundBtn" class="corner" aria-label="Lyd">🔊</button>
+  </div>
+  <div class="menu-main">
+    <div class="menu-hero">
+      <div id="heroYai" class="hero-yai"></div>
+      <div class="jar" aria-label="Stjerner"><span>⭐</span><b id="jarCount">0</b></div>
+    </div>
+    <div class="acts">
+      <button class="act" data-act="ris"><span class="ic">🌾🐃</span><span class="nm">Risåkeren</span></button>
+      <button class="act" data-act="marked"><span class="ic">🥭🌶️</span><span class="nm">Markedet</span></button>
+      <button class="act" data-act="skikk"><span class="ic">🙏🏠</span><span class="nm">Hos Yai</span></button>
+      <button class="act" data-act="fest"><span class="ic">💦🪷</span><span class="nm">Høytider</span></button>
+      <button class="act" data-act="phuthai"><span class="ic">👘🧵</span><span class="nm">Phu Thai</span></button>
+      <button class="act" data-act="ord"><span class="ic">📖</span><span class="nm">Ordene mine</span><span id="wordCount" class="cnt"></span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Spill -->
+<div id="play" class="screen hidden">
+  <div class="topbar">
+    <button id="homeBtn" class="corner" aria-label="Hjem">🏠</button>
+    <div id="title" class="title"></div>
+    <button id="repeatBtn" class="corner" aria-label="Hør igjen">👂</button>
+  </div>
+  <div id="stage" class="stage">
+    <div id="world" class="world"></div>
+  </div>
+</div>
+
+<!-- Feiring -->
+<div id="party" class="overlay hidden">
+  <canvas id="confetti"></canvas>
+  <div class="party-card">
+    <div class="big-star">⭐</div>
+    <div id="partyStars" class="party-stars"></div>
+    <div class="row">
+      <button id="partyHome" class="pbtn" aria-label="Hjem">🏠</button>
+      <button id="moreBtn" class="pbtn go" aria-label="Mer">▶</button>
+    </div>
+  </div>
+</div>
+
+<script src="art.js"></script>
+<script src="voice.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "barnespill-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Barnespill som app for iOS og Android, med Bluetooth-spill mellom to enheter uten internett",
+  "scripts": {
+    "build:web": "node tools/build-web.js",
+    "sync": "node tools/build-web.js && npx cap sync",
+    "android:apk": "node tools/build-web.js && npx cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.6.2",
+    "@capacitor/core": "8.6.2",
+    "@capacitor/ios": "8.6.2",
+    "nearby-link": "file:plugins/nearby-link"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2"
+  }
+}

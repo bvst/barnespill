@@ -1,12 +1,13 @@
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
 // Øk versjonen i CACHE når du endrer filene, slik at enhetene henter den nye versjonen.
 // Flere spill deler samme nettside, så den sletter bare sine egne cacher (prefiks "klossebyggeren-").
-const CACHE = 'klossebyggeren-v1';
+const CACHE = 'klossebyggeren-v2';
 const FILES = [
   './',
   './index.html',
   './style.css',
   './manifest.webmanifest',
+  './barnelas.js',
   './js/data.js',
   './js/voicelist.js',
   './js/iso.js',

@@ -14,6 +14,7 @@
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
+<script src="barnelas.js"></script>
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -40,6 +41,11 @@
 <div id="progress" class="hidden"></div>
 <div id="hint" class="hidden"></div>
 
+<button id="jumpBtn" class="hidden" aria-label="Hopp">
+  <span class="jump-icon">⬆️</span>
+  <span>Hopp</span>
+</button>
+
 <button id="abilityBtn" class="hidden" aria-label="Superkraft">
   <span id="abilityIcon">💨</span>
   <span id="abilityLabel">Turbo</span>
@@ -62,13 +68,31 @@
         <b>▶ Kattebanen 🦁</b>
         <span id="best-katt" class="track-best"></span>
       </button>
+      <button id="track-egen" class="track egen">
+        <canvas id="parade-egen" class="parade"></canvas>
+        <b>🎨 Velg selv</b>
+        <span id="best-egen" class="track-best">Velg dyr og rekkefølge</span>
+      </button>
     </div>
     <div class="howto">
-      <div>👆 <b>Trykk på skjermen</b> for å hoppe</div>
+      <div>⬆️ <b>Trykk på den store hoppeknappen</b> til venstre for å hoppe</div>
       <div>⭐ <b>Trykk på den runde knappen</b> for dyrets superkraft</div>
       <div>🌈 Løp over <b>regnbuepilene</b> for ekstra fart</div>
     </div>
     <p id="rotateHint" class="rotate">🔄 Snu skjermen på tvers for best plass</p>
+  </div>
+</div>
+
+<!-- Velg dyr og rekkefølge selv -->
+<div id="pick" class="overlay hidden">
+  <div class="card pick-card">
+    <h2>Velg dyr 🎨</h2>
+    <div id="pickSlots" class="slots"></div>
+    <div id="pickAnimals" class="animals"></div>
+    <div class="row">
+      <button id="pickBack" class="mid-btn">🏠 Meny</button>
+      <button id="pickGo" class="big-btn">Løp! ▶</button>
+    </div>
   </div>
 </div>
 
@@ -92,6 +116,7 @@
     <button id="resumeBtn" class="big-btn">▶ Fortsett</button>
     <div class="row">
       <button id="muteBtn" class="mid-btn">🔊 Lyd på</button>
+      <button id="voiceBtn" class="mid-btn hidden">🗣️ Stemme på</button>
       <button id="quitBtn" class="mid-btn">🏠 Meny</button>
     </div>
   </div>
@@ -111,6 +136,7 @@
   </div>
 </div>
 
+<script src="voice.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

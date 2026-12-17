@@ -1,0 +1,55 @@
+{
+  "fjerde_plass_godt_forsok_kjor_igjen_for_a_vinne_en_stjerne": {
+    "deler": [
+      {
+        "tekst": "[[fjˈæːrə]] plass!"
+      },
+      {
+        "tekst": "[[ɡˈɔt]] [[fɔʂˈøːk!]]"
+      },
+      {
+        "tekst": "Kjør [[ɪjˈɛn]] for å vinne en [[ʂˈæːrnə.]]"
+      }
+    ]
+  },
+  "femte_plass_godt_forsok_kjor_igjen_for_a_vinne_en_stjerne": {
+    "deler": [
+      {
+        "tekst": "Femte plass!"
+      },
+      {
+        "tekst": "[[ɡˈɔt]] [[fɔʂˈøːk!]]"
+      },
+      {
+        "tekst": "Kjør [[ɪjˈɛn]] for å vinne en [[ʂˈæːrnə.]]"
+      }
+    ]
+  },
+  "ord": {
+    "Bjørn": "bjˈøːrn",
+    "bjørnen": "bjˈøːrnən",
+    "deg": "dˌɛːɪʲ",
+    "seg": "sˌɛːɪʲ",
+    "Fred": "frˈɛd",
+    "pingvinen": "pˌiŋvˈiːnən",
+    "kaninen": "kɑnˈiːnən",
+    "enhjørningen": "ˈeːnjˌøːrnɪŋən",
+    "roboten": "rubˈuːtən",
+    "Gokart": "ɡˈoːkˌɑrt",
+    "Racerbil": "rˈeːsərbˌiːl",
+    "Monstertruck": "mˈɔnstərtrˌɔk",
+    "Scooter": "skˈuːtər",
+    "Granskogen": "ɡrˈɑnskˌuːən",
+    "Haveventyret": "hˈɑːvˌeːvəntyːrə",
+    "Ørkenjuvet": "ˈœrkənjˌʉːvə",
+    "Snøfjellet": "snˈøːfjˌɛlə",
+    "Vulkanløpet": "vʉlkˈɑːnlˌøːpə",
+    "Fantastisk": "fɑntˈɑstɪsk",
+    "rekord": "rekˈɔrd",
+    "forsøk": "fɔʂˈøːk",
+    "Godt": "ɡˈɔt",
+    "stjerne": "ʂˈæːrnə",
+    "igjen": "ɪjˈɛn",
+    "Fjerde": "fjˈæːrə"
+  }
+}

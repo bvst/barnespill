@@ -1,0 +1,17 @@
+{
+  "name": "Byggeplassen",
+  "short_name": "Byggeplassen",
+  "description": "Grav, støp, løft og mal – og bygg din egen gate!",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#BFE6FF",
+  "theme_color": "#F4B400",
+  "lang": "no",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

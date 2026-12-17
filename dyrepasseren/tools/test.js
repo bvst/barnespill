@@ -16,10 +16,38 @@ const wait = (p, ms) => p.waitForTimeout(ms);
   const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
   const listed = [...sw.matchAll(/'\.\/([^']+)'/g)].map((m) => m[1]).filter(Boolean);
   for (const f of listed) check(fs.existsSync(path.join(root, f)), 'sw.js lists missing file ' + f);
-  for (const f of fs.readdirSync(path.join(root, 'voice'))) check(listed.includes('voice/' + f), 'sw.js misses voice/' + f);
+  for (const f of fs.readdirSync(path.join(root, 'voice')).filter((f) => f.endsWith('.mp3'))) check(listed.includes('voice/' + f), 'sw.js misses voice/' + f);
 
   const srv = await serve(8142);
   const browser = await chromium.launch();
+
+  // Enhetens egen stemme: bare en norsk stemme skal brukes, aldri dansk eller engelsk.
+  {
+    // Uten taleklipp (de blokkeres her) skal enhetens norske stemme lese opp.
+    const ctx = await browser.newContext({ viewport: { width: 1000, height: 700 }, serviceWorkers: 'block' });
+    await ctx.route('**/voice/*.mp3', (r) => r.abort());
+    const page = await ctx.newPage();
+    await page.addInitScript(() => {
+      const voices = [{ name: 'Samantha', lang: 'en-US', localService: true }, { name: 'Sara', lang: 'da-DK', localService: true },
+        { name: 'Nora', lang: 'nb-NO', localService: true }];
+      window.__spoken = [];
+      Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: () => voices, addEventListener() {}, cancel() {}, resume() {}, paused: false,
+        speak(u) { window.__spoken.push({ text: u.text, voice: u.voice && u.voice.name, lang: u.lang }); setTimeout(() => u.onend && u.onend(), 50); } } });
+      Object.defineProperty(window, 'SpeechSynthesisUtterance', { configurable: true, value: function (t) { this.text = t; } });
+    });
+    await page.goto('http://localhost:8142/index.html');
+    await wait(page, 400);
+    await page.mouse.click(500, 600);
+    await wait(page, 600);
+    await page.evaluate(() => DP.game.startCare('bjorn'));
+    await wait(page, 1500);
+    const spoken = (await page.evaluate(() => window.__spoken)).filter((x) => x.text.trim());
+    console.log('device voice:', spoken);
+    check(spoken.length >= 2, 'device voice speaks the phrases');
+    check(spoken.every((x) => x.voice === 'Nora' && x.lang === 'nb-NO'), 'device voice is always the Norwegian one');
+    check(spoken.some((x) => x.text === 'Hei! Hvem vil du passe på i dag?') && spoken.some((x) => x.text === 'Hei! Jeg er Bjørn!'), 'device voice says hello and the animal greeting');
+    await ctx.close();
+  }
   const sizes = [['ipad-land', 1180, 820], ['phone-port', 390, 844], ['phone-land', 844, 390]].filter((x) => !process.env.ONLY || x[0] === process.env.ONLY);
   for (const [name, w, h] of sizes) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'allow' });
@@ -51,7 +79,7 @@ const wait = (p, ms) => p.waitForTimeout(ms);
       const opened = await page.evaluate(() => DP.game.care && DP.game.care.id);
       if (opened !== id) { await page.evaluate((id) => DP.game.startCare(id), id); await wait(page, 300); }
       const need = (n) => page.evaluate((n) => DP.game.state.animals[DP.game.care.id].needs[n], n);
-      const lay = () => page.evaluate(() => { const L = DP.game.layout(); return { ax: L.ax, gy: L.gy, s: L.s, slots: L.slots, tb: L.tb }; });
+      const lay = () => page.evaluate(() => { const L = DP.game.layout(); return { ax: L.ax, gy: L.gy, s: L.s, slots: L.slots, tb: L.tb, tabs: L.tabs }; });
       const tool = async (i) => { const L = await lay(); const r = Math.min(L.tb * 0.4, (w - 24) / 11.5), gap = Math.min(r * 2.6, (w - 24) / 5); await page.mouse.click(w / 2 + (i - 2) * gap, h - L.tb / 2); await wait(page, 700); };
 
       // MAT: dra feil mat først, så riktig mat til munnen
@@ -133,8 +161,22 @@ const wait = (p, ms) => p.waitForTimeout(ms);
       await page.mouse.click(L4.slots[0].x, L4.slots[0].y);
       await page.mouse.click(L4.slots[2].x, L4.slots[2].y);
       await wait(page, 600);
-      check(await page.evaluate(() => !!DP.game.state.animals[DP.game.care.id].wear.head), name + ': ' + id + ' dressed');
+      // pynten åpner fanen med ny pynt (hvis det er kommet noe), så dyret kan ha fått på seg noe fra en annen gruppe enn hodet
+      check(await page.evaluate(() => Object.keys(DP.game.state.animals[DP.game.care.id].wear).length > 0), name + ': ' + id + ' dressed');
       if (shots && id === 'pingvin') await page.screenshot({ path: `${shots}/${name}-7-dress.png` });
+      // fanene: genser og bukser
+      if (id === 'gepard') {
+        for (const g of ['top', 'legs']) {
+          const tab = (await lay()).tabs.find((t) => t.g === g);
+          await page.mouse.click(tab.x, tab.y);
+          await wait(page, 300);
+          check(await page.evaluate(() => DP.game.care.group) === g, name + ': tab ' + g);
+          const sl = (await lay()).slots[0];
+          await page.mouse.click(sl.x, sl.y);
+          await wait(page, 300);
+          check(await page.evaluate((g) => !!DP.game.state.animals.gepard.wear[g], g), name + ': wears ' + g);
+        }
+      }
     }
     check(await page.evaluate(() => DP.game.state.stars) === 4, name + ': 4 stars after caring for all 4 animals');
     await page.evaluate(() => DP.game.goPark());

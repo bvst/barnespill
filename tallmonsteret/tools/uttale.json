@@ -1,0 +1,6 @@
+{
+  "ord": { "gulrot": "ɡˈʉlərˌuːt" },
+  "hei_jeg_er_tallmonsteret_trykk_pa_en_lek": { "tekst": "[[hˈæːɪ!]] Jeg er Tallmonsteret. Trykk på en lek!" },
+  "hi_hi_det_kiler": { "deler": [{ "tekst": "[[hˈi hˈi hˈi!]]", "lengde": 1.2, "lys": 1.26 }, { "tekst": "Det kiler!" }] },
+  "nam_nam": { "tekst": "Nam! Nam!", "lengde": 1.7 }
+}

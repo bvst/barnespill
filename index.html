@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Barnespill</title>
 <meta name="theme-color" content="#FFB347">
+<!-- offline:start -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Barnespill">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<!-- offline:end -->
 <style>
   :root { --ink: #2b2140; }
   * { box-sizing: border-box; }
@@ -15,6 +23,8 @@
     padding: calc(env(safe-area-inset-top) + 24px) 16px 24px;
   }
   h1 { text-align: center; font-size: 40px; margin: 0 0 20px; color: #ff7b2e; }
+  h2 { max-width: 900px; margin: 22px auto 10px; font-size: 24px; }
+  h2:first-of-type { margin-top: 0; }
   .games { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); max-width: 900px; margin: 0 auto; }
   a.game {
     display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit;
@@ -24,10 +34,49 @@
   a.game img { width: 84px; height: 84px; border-radius: 20px; }
   a.game b { font-size: 22px; display: block; }
   a.game span { font-size: 14px; opacity: .75; }
+  #offline {
+    display: table; margin: -8px auto 18px; padding: 8px 16px; border-radius: 18px;
+    background: rgba(255,255,255,.7); font-size: 15px; font-weight: 700; text-align: center;
+  }
+  #offline:empty { display: none; }
+  #offline.ok { background: #d6f5d0; }
 </style>
+<script src="barnelas.js"></script>
 </head>
 <body>
   <h1>Barnespill 🎮</h1>
+  <p id="offline"></p>
+  <h2>🚂 Togspill</h2>
+  <div class="games">
+    <a class="game" href="toghjelperen/">
+      <img src="toghjelperen/icons/icon-192.png" alt="">
+      <div><b>Toghjelperen</b><span>Toget kjører fra by til by – bygg skinnene, broene og tunnelene som mangler!</span></div>
+    </a>
+    <a class="game" href="togbyggeren/">
+      <img src="togbyggeren/icons/icon-192.png" alt="">
+      <div><b>Togbyggeren</b><span>Bygg jernbane, sett sammen tog, og se hvordan ting virker!</span></div>
+    </a>
+    <a class="game" href="togreisen/">
+      <img src="togreisen/icons/icon-192.png" alt="">
+      <div><b>Togreisen</b><span>Kjør toget gjennom Norge, på safari i Afrika og jorda rundt – se dyr og stopp på stasjonene!</span></div>
+    </a>
+  </div>
+  <h2>🇹🇭 Thai-spill</h2>
+  <div class="games">
+    <a class="game" href="thailand/">
+      <img src="thailand/icons/icon-192.png" alt="">
+      <div><b>Hos Yai i Thailand</b><span>Risåkeren, markedet, skikker og høytider – og thailandske ord!</span></div>
+    </a>
+    <a class="game" href="ramakien/">
+      <img src="ramakien/icons/icon-192.png" alt="">
+      <div><b>Ramakien</b><span>Eventyret om Pra Ram og trollkongen – lær thai-ord underveis!</span></div>
+    </a>
+    <a class="game" href="sangthong/">
+      <img src="sangthong/icons/icon-192.png" alt="">
+      <div><b>Sang Thong</b><span>Eventyret om prinsen i gullskjellet og jak-mor – lær thai-ord underveis!</span></div>
+    </a>
+  </div>
+  <h2>🏁 Fart og løp</h2>
   <div class="games">
     <a class="game" href="dyrelopet/">
       <img src="dyrelopet/icons/icon-192.png" alt="">
@@ -35,20 +84,15 @@
     </a>
     <a class="game" href="rallypals/">
       <img src="rallypals/icons/icon-192.png" alt="">
-      <div><b>Rally Pals</b><span>Bilspill med 8 baner, snarveier, tunnel under havet og hopp!</span></div>
+      <div><b>Bilvenner</b><span>3D-bilspill med loop, snarveier, hummere, tunnel under havet og hopp!</span></div>
     </a>
-    <a class="game" href="dyrepasseren/">
-      <img src="dyrepasseren/icons/icon-192.png" alt="">
-      <div><b>Dyrepasseren</b><span>Gi dyrene mat, bad, lek og søvn – og pynt dem!</span></div>
+    <a class="game" href="flyskolen/">
+      <img src="flyskolen/icons/icon-192.png" alt="">
+      <div><b>Flyskolen</b><span>Bygg og fly propellfly, passasjerfly og jagerfly – og se hvordan fly virker!</span></div>
     </a>
-    <a class="game" href="togbyggeren/">
-      <img src="togbyggeren/icons/icon-192.png" alt="">
-      <div><b>Togbyggeren</b><span>Bygg jernbane, sett sammen tog, og se hvordan ting virker!</span></div>
-    </a>
-    <a class="game" href="tegnestua/">
-      <img src="tegnestua/icons/icon-192.png" alt="">
-      <div><b>Tegnestua</b><span>Fem tegnespill: tegn fritt, fargelegg, trylletegn, prikk til prikk og levende tegninger!</span></div>
-    </a>
+  </div>
+  <h2>🦖 Dinosaurer</h2>
+  <div class="games">
     <a class="game" href="dinograveren/">
       <img src="dinograveren/icons/icon-192.png" alt="">
       <div><b>Dinograveren</b><span>Grav fram dinosaurbein, sett dem sammen og fyll din egen dinopark!</span></div>
@@ -65,14 +109,107 @@
       <img src="dinoredderen/icons/icon-192.png" alt="">
       <div><b>Dinoredderen</b><span>Hjelp dinosaurungene hjem til mamma: bygg broer og flytt steiner!</span></div>
     </a>
-    <a class="game" href="flyskolen/">
-      <img src="flyskolen/icons/icon-192.png" alt="">
-      <div><b>Flyskolen</b><span>Bygg og fly propellfly, passasjerfly og jagerfly – og se hvordan fly virker!</span></div>
+  </div>
+  <h2>🎨 Bygg, tegn og stell</h2>
+  <div class="games">
+    <a class="game" href="byggeplassen/">
+      <img src="byggeplassen/icons/icon-192.png" alt="">
+      <div><b>Byggeplassen</b><span>Grav, støp, løft og mal – og bygg din egen gate!</span></div>
     </a>
     <a class="game" href="klossebyggeren/">
       <img src="klossebyggeren/icons/icon-192.png" alt="">
       <div><b>Klossebyggeren</b><span>Bygg hva du vil med klosser – eller følg byggeboka og bygg bil, rakett, hus og borg!</span></div>
     </a>
+    <a class="game" href="tegneakvariet/">
+      <img src="tegneakvariet/icons/icon-192.png" alt="">
+      <div><b>Tegneakvariet</b><span>Tegn din egen fisk og se den svømme! Best på iPad.</span></div>
+    </a>
+    <a class="game" href="tegnestua/">
+      <img src="tegnestua/icons/icon-192.png" alt="">
+      <div><b>Tegnestua</b><span>Fem tegnespill: tegn fritt, fargelegg, trylletegn, prikk til prikk og levende tegninger!</span></div>
+    </a>
+    <a class="game" href="dyrepasseren/">
+      <img src="dyrepasseren/icons/icon-192.png" alt="">
+      <div><b>Dyrepasseren</b><span>Gi dyrene mat, bad, lek og søvn – og pynt dem!</span></div>
+    </a>
   </div>
+  <h2>🧩 Finn og tenk</h2>
+  <div class="games">
+    <a class="game" href="labyrint/">
+      <img src="labyrint/icons/icon-192.png" alt="">
+      <div><b>Labyrinten</b><span>Tegn veien gjennom labyrinten – fra veldig lett til supervanskelig!</span></div>
+    </a>
+    <a class="game" href="finnfeil/">
+      <img src="finnfeil/icons/icon-192.png" alt="">
+      <div><b>Finn fem feil</b><span>100 bilder – finn de fem feilene!</span></div>
+    </a>
+  </div>
+  <h2>🎓 Lær</h2>
+  <div class="games">
+    <a class="game" href="tallmonsteret/">
+      <img src="tallmonsteret/icons/icon-192.png" alt="">
+      <div><b>Tallmonsteret</b><span>Tell, mat monsteret, pluss og minus – lek med tall!</span></div>
+    </a>
+    <a class="game" href="skriveleken/">
+      <img src="skriveleken/icons/icon-192.png" alt="">
+      <div><b>Skriveleken</b><span>Lær å skrive bokstaver, ord og navnet ditt med fingeren!</span></div>
+    </a>
+    <a class="game" href="jordogsola/">
+      <img src="jordogsola/icons/icon-192.png" alt="">
+      <div><b>Jorda og sola</b><span>Hvorfor blir det natt? Og hvorfor er det sommer og vinter i Norge?</span></div>
+    </a>
+    <a class="game" href="eventyr/">
+      <img src="eventyr/icons/icon-192.png" alt="">
+      <div><b>Norske eventyr</b><span>Bukkene Bruse, Pannekaken, Askeladden og Nordenvinden – hør og lek deg gjennom eventyrene!</span></div>
+    </a>
+  </div>
+<!-- offline:start -->
+<script>
+// Gjør alle spillene klare til bruk uten nett: forsiden registrerer sin egen
+// service worker og service workeren til hvert spill. Da lastes alt ned første
+// gang forsiden åpnes med nett – også i appen på Hjem-skjermen, som på iPhone/iPad
+// har sitt eget lager, atskilt fra Safari.
+(function () {
+  if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+  const el = document.getElementById('offline');
+  const games = [...document.querySelectorAll('a.game')].map((a) => a.getAttribute('href'));
+  const show = (text, ok) => { el.textContent = text; el.classList.toggle('ok', !!ok); };
+  const done = () => show('✈️ Alle spillene virker uten nett', true);
+  function whenActive(reg) {
+    return new Promise((resolve) => {
+      const w = reg.installing || reg.waiting;
+      if (!w) return resolve(!!reg.active);
+      w.addEventListener('statechange', () => {
+        if (w.state === 'activated') resolve(true);
+        if (w.state === 'redundant') resolve(!!reg.active);
+      });
+    });
+  }
+  window.addEventListener('load', async () => {
+    if (!navigator.onLine) {
+      // uten nett: ikke prøv å hente noe, bare vis hvor mange spill som er lagret
+      const regs = await navigator.serviceWorker.getRegistrations();
+      const scopes = regs.filter((r) => r.active).map((r) => r.scope);
+      const n = games.filter((g) => scopes.includes(new URL(g, location.href).href)).length;
+      if (n >= games.length) done();
+      else show(`Uten nett virker ${n} av ${games.length} spill. Åpne Barnespill én gang med nett for å laste ned resten.`);
+      return;
+    }
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+    let ready = 0, failed = 0;
+    show(`⏳ Laster ned spillene så de virker uten nett … 0 av ${games.length}`);
+    await Promise.all(games.map(async (g) => {
+      try {
+        const ok = await whenActive(await navigator.serviceWorker.register(g + 'sw.js'));
+        if (ok) ready++; else failed++;
+      } catch (e) { failed++; }
+      if (ready + failed < games.length) show(`⏳ Laster ned spillene så de virker uten nett … ${ready} av ${games.length}`);
+    }));
+    if (!failed) done();
+    else show(`${ready} av ${games.length} spill virker uten nett. Prøv igjen med bedre nett.`);
+  });
+})();
+</script>
+<!-- offline:end -->
 </body>
 </html>

@@ -2,6 +2,26 @@
 (function (RG) {
   'use strict';
 
+  // iPhone/iPad: Web Audio is silent when the device is in silent mode. Asking for "playback" (or, on
+  // older iOS, looping a silent audio file) makes the sound and the voice play anyway, like a video.
+  const playbackSession = (() => {
+    let el = null;
+    document.addEventListener('visibilitychange', () => { if (el && document.hidden) el.pause(); });
+    return function () {
+      try {
+        if (navigator.audioSession) { if (navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; return; }
+        if (!/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) || !('ontouchend' in document)) return;
+        if (!el) {
+          el = document.createElement('audio');
+          el.setAttribute('x-webkit-airplay', 'deny');
+          el.loop = true; el.preload = 'auto';
+          el.src = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+        }
+        const p = el.play(); if (p && p.catch) p.catch(() => {});
+      } catch (e) { /* sound is optional */ }
+    };
+  })();
+
   const A = {
     ctx: null,
     master: null,
@@ -11,6 +31,10 @@
     // Must be called from a user gesture (tap) – required by iOS.
     unlock() {
       try {
+        // iPhone/iPad: play game sound even when the device is in silent mode
+        // (otherwise Web Audio is muted by the silent switch / silent mode).
+        playbackSession();
+        if (this.ctx && this.ctx.state === 'closed') { this.ctx = null; this.engine = null; }
         if (!this.ctx) {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (!AC) return;
@@ -23,13 +47,16 @@
           const src = this.ctx.createBufferSource();
           src.buffer = b; src.connect(this.master); src.start(0);
         }
-        if (this.ctx.state === 'suspended') this.ctx.resume();
+        // Home Screen apps on iOS stop the sound when the app is left
+        // ('suspended' or 'interrupted'); start it again on the next tap.
+        if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
       } catch (e) { /* audio is optional */ }
     },
 
     setEnabled(on) {
       this.enabled = on;
       if (this.master) this.master.gain.value = on ? 0.6 : 0;
+      if (!on && RG.Voice) RG.Voice.stop();
     },
 
     tone(freq, dur, type, vol, slideTo, delay) {
@@ -70,6 +97,8 @@
     spin() { this.tone(900, 0.6, 'triangle', 0.18, 150); },
     jump() { this.tone(220, 0.5, 'triangle', 0.18, 700); this.noise(0.3, 0.12, 1800); },
     splash() { this.noise(0.6, 0.45, 700); this.tone(500, 0.4, 'sine', 0.12, 120); },
+    rustle() { this.noise(0.35, 0.25, 3200); },
+    snip() { this.tone(1800, 0.05, 'square', 0.08); this.tone(1500, 0.05, 'square', 0.08, null, 0.08); },
     click() { this.tone(660, 0.06, 'triangle', 0.15); },
     lap() { this.tone(660, 0.12, 'square', 0.15); this.tone(990, 0.2, 'square', 0.15, null, 0.12); },
     fanfare(good) {
@@ -119,4 +148,78 @@
   };
 
   RG.audio = A;
+
+  // ---------- Stemme ----------
+  // Voice clips in voice/ (made with Piper and a Norwegian voice, see tools/make-voice-piper.js) are played
+  // through the game's sound (so "Lyd" off also silences the voice). Without a clip the text is read by the
+  // device's own Norwegian voice (nb/no/nn only, never another language), if it has one.
+  // The clip's name is worked out from the text, the same way as in tools/phrases.js.
+  const voiceKey = (t) => t.toLowerCase().replace(/æ/g, 'ae').replace(/ø/g, 'o').replace(/å/g, 'a')
+    .replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  const Clips = {
+    have: new Set(window.RP_VOICE || []), buf: {}, src: null, n: 0,
+    has(text) { return this.have.has(voiceKey(text)); },
+    // fetches and decodes a clip the first time it is needed, and keeps it
+    get(k) {
+      if (!this.buf[k]) {
+        this.buf[k] = fetch('voice/' + k + '.mp3')
+          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+          .then((ab) => new Promise((res, rej) => A.ctx.decodeAudioData(ab, res, rej)))
+          .catch((e) => { delete this.buf[k]; throw e; });
+      }
+      return this.buf[k];
+    },
+    play(text, onFail) {
+      const id = ++this.n;
+      this.get(voiceKey(text)).then((b) => {
+        if (id !== this.n || !A.ctx || !A.enabled) return;
+        const s = A.ctx.createBufferSource(); s.buffer = b; s.connect(A.master); s.start();
+        this.src = s;
+      }).catch(() => { if (id === this.n) onFail(); });
+    },
+    stop() { this.n++; if (this.src) { try { this.src.stop(); } catch (e) { /* */ } this.src = null; } },
+  };
+  const Voice = {
+    v: null,
+    init() {
+      if (!('speechSynthesis' in window)) return;
+      const pick = () => {
+        const vs = speechSynthesis.getVoices() || [];
+        this.v = vs.find((v) => /^nb/i.test(v.lang)) || vs.find((v) => /^(no|nn)/i.test(v.lang)) || null;
+      };
+      pick();
+      if ('onvoiceschanged' in speechSynthesis) speechSynthesis.onvoiceschanged = pick;
+    },
+    // Says one sentence; whatever was being said is stopped first.
+    say(text) {
+      if (!A.enabled || !text) return;
+      text = text.replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '').replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
+      this.stop();
+      if (A.ctx && Clips.has(text)) { Clips.play(text, () => this.tts(text)); return; }
+      this.tts(text);
+    },
+    tts(text) {
+      if (!this.v) return;
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.voice = this.v; u.lang = this.v.lang; u.rate = 0.92; u.pitch = 1.1;
+        speechSynthesis.speak(u);
+      } catch (e) { /* no voice */ }
+    },
+    stop() { Clips.stop(); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* */ } },
+  };
+  Voice.init();
+  RG.voiceKey = voiceKey;
+  RG.Clips = Clips;
+  RG.Voice = Voice;
+
+  // Re-enable sound on every tap, also during a race (taps on the game canvas
+  // don't hit any menu button). touchend is the gesture iOS trusts most.
+  const wake = () => { if (A.ctx && A.ctx.state !== 'running') A.unlock(); };
+  for (const ev of ['touchend', 'pointerdown', 'keydown', 'click']) {
+    document.addEventListener(ev, wake, { capture: true, passive: true });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && A.ctx && A.ctx.state !== 'running') A.ctx.resume().catch(() => {});
+  });
 })(window.RG);

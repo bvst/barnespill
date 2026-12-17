@@ -1,7 +1,7 @@
 'use strict';
 /* Dyrepasseren – spillets logikk: forside, dyreparken og stell av hvert dyr. */
 (function () {
-const { drawAnimal, drawHabitat, emoji, ell } = DP.art;
+const { drawAnimal, drawHabitat, emoji, ell, wearIcon } = DP.art;
 const A = DP.audio;
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -42,7 +42,12 @@ function decay(sec, skipId) {
     if (a.id === skipId) continue;
     const st = S.animals[a.id];
     if (now < st.hold) continue;
-    for (const n of DP.NEEDS) st.needs[n.id] = Math.max(0, st.needs[n.id] - sec / (n.min * 60));
+    for (const n of DP.NEEDS) {
+      // et behov som nettopp er fylt helt opp, holder seg fullt en stund, så haken ikke forsvinner
+      // med en gang barnet går til et annet dyr
+      if (st.fullUntil && now < st.fullUntil[n.id]) continue;
+      st.needs[n.id] = Math.max(0, st.needs[n.id] - sec / (n.min * 60));
+    }
     if (st.celebrated && NEED_IDS.some((n) => st.needs[n] < 0.9)) st.celebrated = false;
   }
 }
@@ -51,10 +56,15 @@ A.setMuted(!S.sound);
 
 function wishOf(id) {
   const st = S.animals[id];
-  let best = null, v = 0.85;
+  // Før stjernen er tjent ønsker dyret seg alt som ikke er helt fullt, så barnet ser hva som mangler.
+  let best = null, v = st.celebrated ? 0.85 : 0.99;
   for (const n of NEED_IDS) if (st.needs[n] < v) { v = st.needs[n]; best = n; }
   return best;
 }
+// Et behov er ferdig når det er fullt (eller nesten, rett etter at stjernen er gitt).
+function needDone(id, n) { const st = S.animals[id]; return st.needs[n] >= 0.99 || (st.celebrated && st.needs[n] >= 0.9); }
+// Hvor nær stjernen dyret er: 0–1 i fjerdedeler (ett behov = én fjerdedel).
+function starProgress(id) { return S.animals[id].celebrated ? 1 : NEED_IDS.filter((n) => needDone(id, n)).length / NEED_IDS.length; }
 function allHappy(id) { const st = S.animals[id]; return NEED_IDS.every((n) => st.needs[n] >= 0.99); }
 function itemUnlocked(it) { return S.stars >= it.stars; }
 
@@ -148,11 +158,16 @@ function roundButton(x, y, r, ch, opt) {
   c.save();
   c.fillStyle = 'rgba(0,0,0,.15)'; ell(c, x, y + r * 0.1, r, r); c.fill();
   c.fillStyle = opt.bg || 'rgba(255,255,255,.92)'; ell(c, x, y, r, r); c.fill();
-  if (opt.ring != null) {
-    c.lineWidth = r * 0.16; c.strokeStyle = 'rgba(0,0,0,.08)'; c.beginPath(); c.arc(x, y, r * 0.9, 0, TAU); c.stroke();
+  if (opt.done) {
+    // ferdig: grønn knapp med full grønn ring
+    c.fillStyle = '#C9F2C2'; ell(c, x, y, r, r); c.fill();
+    c.lineWidth = r * 0.18; c.strokeStyle = '#22A045'; c.beginPath(); c.arc(x, y, r * 0.9, 0, TAU); c.stroke();
+  } else if (opt.ring != null) {
+    // ikke ferdig: tydelig grå bit for det som mangler, og aldri grønn før den er helt full
+    c.lineWidth = r * 0.18; c.strokeStyle = 'rgba(60,40,80,.18)'; c.beginPath(); c.arc(x, y, r * 0.9, 0, TAU); c.stroke();
     const v = opt.ring;
-    c.strokeStyle = v > 0.66 ? '#3FBF5F' : v > 0.33 ? '#FFB020' : '#FF6B5B';
-    c.beginPath(); c.arc(x, y, r * 0.9, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.03, v)); c.stroke();
+    c.strokeStyle = v > 0.66 ? '#FFC21A' : v > 0.33 ? '#FF9A2E' : '#FF5B4B';
+    c.beginPath(); c.arc(x, y, r * 0.9, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.03, Math.min(0.94, v))); c.stroke();
   }
   if (opt.active) { c.lineWidth = r * 0.12; c.strokeStyle = '#FF8A3D'; c.beginPath(); c.arc(x, y, r * 1.06, 0, TAU); c.stroke(); }
   c.globalAlpha = opt.dim ? 0.35 : 1;
@@ -162,6 +177,50 @@ function roundButton(x, y, r, ch, opt) {
     c.fillStyle = '#FF4D6D'; ell(c, x + r * 0.72, y - r * 0.72, r * 0.3, r * 0.3); c.fill();
     text('!', x + r * 0.72, y - r * 0.7, r * 0.4, '#fff');
   }
+  if (opt.done) checkBadge(x + r * 0.72, y - r * 0.72, r * 0.36);
+}
+// Grønt merke med hake: «dette er ferdig»
+function checkBadge(x, y, r) {
+  c.save();
+  c.fillStyle = '#fff'; ell(c, x, y, r * 1.18, r * 1.18); c.fill();
+  c.fillStyle = '#22A045'; ell(c, x, y, r, r); c.fill();
+  c.strokeStyle = '#fff'; c.lineWidth = r * 0.34; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(x - r * 0.48, y + r * 0.02); c.lineTo(x - r * 0.12, y + r * 0.38); c.lineTo(x + r * 0.5, y - r * 0.36); c.stroke();
+  c.restore();
+}
+// Stjerne som fylles nedenfra, en fjerdedel for hvert behov som er ferdig.
+// Når den er helt full, får man stjernen. Fjerdedelene har like mye areal (ikke lik høyde),
+// ellers ville den siste fjerdedelen bare vært den lille spissen øverst.
+const STAR_LEVELS = (() => {
+  // høyden (fra bunnen, r = 1) der arealet under er k av hele stjernen
+  const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 0.45 : 1; pts.push([Math.cos(a) * rr, Math.sin(a) * rr]); }
+  const width = (y) => { const xs = []; for (let i = 0; i < 10; i++) { const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % 10]; if ((y1 <= y) !== (y2 <= y)) xs.push(x1 + (y - y1) / (y2 - y1) * (x2 - x1)); } xs.sort((a, b) => a - b); let w = 0; for (let i = 0; i + 1 < xs.length; i += 2) w += xs[i + 1] - xs[i]; return w; };
+  const N = 400, y0 = -1, y1 = Math.sin(0.3 * Math.PI), cum = [0];
+  for (let i = 1; i <= N; i++) cum.push(cum[i - 1] + width(y1 - (i - 0.5) / N * (y1 - y0)));
+  return (k) => { const want = k * cum[N]; let i = 0; while (i < N && cum[i] < want) i++; return y1 - i / N * (y1 - y0); };
+})();
+function progressStar(x, y, r, k, t) {
+  c.save();
+  const full = k >= 1;
+  const sc = full ? 1 + Math.sin(t * 6) * 0.06 : 1;
+  c.translate(x, y); c.scale(sc, sc);
+  c.fillStyle = 'rgba(0,0,0,.14)'; starPath(0, r * 0.08, r); c.fill();
+  c.fillStyle = '#ECE6F2'; starPath(0, 0, r); c.fill();
+  if (k > 0) {
+    c.save(); starPath(0, 0, r); c.clip();
+    const top = STAR_LEVELS(Math.min(1, k)) * r;
+    c.fillStyle = '#FFC800'; c.fillRect(-r * 1.2, top, r * 2.4, r * 2);
+    c.restore();
+  }
+  // streker mellom fjerdedelene, så man ser hvor mange som mangler
+  if (!full) {
+    c.save(); starPath(0, 0, r); c.clip();
+    c.strokeStyle = '#fff'; c.lineWidth = Math.max(2, r * 0.07);
+    for (let i = 1; i < 4; i++) { const yy = STAR_LEVELS(i / 4) * r; c.beginPath(); c.moveTo(-r * 1.2, yy); c.lineTo(r * 1.2, yy); c.stroke(); }
+    c.restore();
+  }
+  c.strokeStyle = '#E89B00'; c.lineWidth = Math.max(2.5, r * 0.1); c.lineJoin = 'round'; starPath(0, 0, r); c.stroke();
+  c.restore();
 }
 function starPill(x, y, h) {
   const w = h * 2.2;
@@ -264,7 +323,7 @@ function drawPark(t) {
     const ax = x + w * 0.45, gy = y + h * 0.95;
     c.translate(ax, gy); c.scale(s, s);
     const bl = (blinkT[a.id] || 0) > 0;
-    const P = { t: t + a.pitch * 3, blink: bl, wear: st.wear && wearEmojis(st.wear), tired: wish === 'sove' };
+    const P = { t: t + a.pitch * 3, blink: bl, wear: st.wear && wearItems(st.wear), tired: wish === 'sove' };
     if (st.needs.bad < 0.5) P.dirt = parkDirt[a.id].slice(0, Math.round((1 - st.needs.bad) * 5));
     if (happy) { P.lift = Math.abs(Math.sin(t * 3.5)) * 18; P.eyes = 'happy'; P.mouth = 'grin'; P.armL = P.armR = 2.3 + Math.sin(t * 7) * 0.3; }
     else if (wish === 'sove') { P.eyes = 'closed'; P.mouth = Math.sin(t * 0.8) > 0.6 ? 'yawn' : 'smile'; }
@@ -274,17 +333,23 @@ function drawPark(t) {
     else if (happy && Math.random() < 0.04) addPart({ type: 'heart', x: ax + rnd(-40, 40), y: gy - h * 0.6, vy: -50, life: 1.6, size: 14 });
     c.fillStyle = 'rgba(255,255,255,.85)'; roundRect(x + 10, y + 10, Math.min(w * 0.5, 150), Math.min(34, h * 0.13), 14); c.fill();
     text(a.name, x + 10 + Math.min(w * 0.5, 150) / 2, y + 10 + Math.min(34, h * 0.13) / 2 + 1, Math.min(22, h * 0.08), '#2b2140');
+    const pr = Math.min(34, h * 0.13) * 0.85;
+    progressStar(x + 10 + pr * 1.05, y + 10 + Math.min(34, h * 0.13) + pr * 1.35, pr, starProgress(a.id), t);
     hits.push({ rect: [x, y, w, h], fn: () => { A.sfx.pop(); startCare(a.id); } });
   }
 }
-function wearEmojis(wear) {
+// Det dyret har på seg: én ting for hver gruppe (hode, briller, hals, genser, bukser).
+function wearItems(wear) {
   const out = {};
-  for (const slot of ['head', 'eyes', 'neck']) {
-    const it = DP.ITEMS.find((i) => i.id === wear[slot]);
-    if (it) out[slot] = it.emoji;
+  for (const g of DP.WEAR_GROUPS) {
+    const it = DP.ITEMS.find((i) => i.id === wear[g.id]);
+    if (it) out[g.id] = it;
   }
   return out;
 }
+const groupItems = (g) => DP.ITEMS.filter((it) => it.slot === g);
+// Ny pynt: låst opp siden forrige gang barnet åpnet pynten.
+const isNewItem = (it) => it.stars > (care && care.seenBefore != null ? care.seenBefore : S.seenStars) && it.stars <= S.stars;
 
 // ---------- Stell av ett dyr ----------
 const MODES = [
@@ -293,7 +358,7 @@ const MODES = [
 function startCare(id) {
   const st = S.animals[id];
   care = {
-    id, mode: null, t: 0, action: null, lay: null,
+    id, mode: null, t: 0, action: null, lay: null, group: 'head',
     dirt: makeDirt(st.needs.bad), foam: [], showerT: -1, cleanSaid: false,
     foods: [], wrong: 0,
     ball: null, catches: 0,
@@ -315,6 +380,7 @@ function act(type, dur, extra) { care.action = Object.assign({ type, t: 0, dur }
 function setNeed(n, v) {
   const st = S.animals[care.id];
   st.needs[n] = clamp(v, 0, 1);
+  if (st.needs[n] >= 0.99) { st.fullUntil = st.fullUntil || {}; st.fullUntil[n] = Date.now() + 5 * 60 * 1000; }
   dirtySave = true;
   if (!st.celebrated && allHappy(care.id)) {
     st.celebrated = true; st.hold = Date.now() + 2 * 60 * 1000;
@@ -344,17 +410,24 @@ function careLayout(mode) {
   const top = safe.top + 64;
   const bottom = H - safe.bottom - tb;
   const n = slotCount(mode);
-  const slots = [];
-  let ax, gy, s, sz;
+  const slots = [], tabs = [];
+  let ax, gy, s, sz, tsz = 0;
   if (land) {
     const cols = Math.ceil(n / 4);
     sz = clamp(Math.min((bottom - top) / 4.4, W * 0.1), 56, 120);
+    // pynt: en kolonne med faner (hode, briller, hals, genser, bukser) helt til høyre
+    if (mode === 'pynt') {
+      tsz = clamp(Math.min((bottom - top) / 5.6, sz * 0.82), 44, 92);
+      const tx = W - safe.right - 14 - tsz * 0.55;
+      DP.WEAR_GROUPS.forEach((g, i) => tabs.push({ g: g.id, icon: g.icon, x: tx, y: top + (bottom - top) / 2 + (i - 2) * tsz * 1.12 }));
+    }
+    const tabW = tabs.length ? tsz * 1.25 : 0;
     const colW = cols * sz * 1.2;
     for (let i = 0; i < n; i++) {
       const col = Math.floor(i / 4), row = i % 4, per = Math.min(4, n - col * 4);
-      slots.push({ x: W - safe.right - 20 - colW + sz * 1.2 * (col + 0.5), y: top + (bottom - top) / 2 + (row - (per - 1) / 2) * sz * 1.15 });
+      slots.push({ x: W - safe.right - 20 - tabW - colW + sz * 1.2 * (col + 0.5), y: top + (bottom - top) / 2 + (row - (per - 1) / 2) * sz * 1.15 });
     }
-    const areaW = W - colW - safe.left - safe.right - 20;
+    const areaW = W - colW - tabW - safe.left - safe.right - 20;
     ax = safe.left + areaW / 2 + 10; gy = bottom - 10;
     s = Math.min((gy - top) / 370, areaW * 0.55 / 260);
   } else {
@@ -365,12 +438,19 @@ function careLayout(mode) {
       const row = Math.floor(i / 4), col = i % 4, per = Math.min(4, n - row * 4);
       slots.push({ x: W / 2 + (col - (per - 1) / 2) * sz * 1.22, y: bottom - rows * rowH + rowH * (row + 0.5) - 6 });
     }
-    gy = bottom - rows * rowH - 14; ax = W / 2;
+    let tabH = 0;
+    if (mode === 'pynt') {
+      tsz = clamp(Math.min(W / 6.4, sz * 0.8), 44, 88);
+      tabH = tsz * 1.2;
+      const ty = bottom - rows * rowH - tabH / 2 - 4;
+      DP.WEAR_GROUPS.forEach((g, i) => tabs.push({ g: g.id, icon: g.icon, x: W / 2 + (i - 2) * tsz * 1.18, y: ty }));
+    }
+    gy = bottom - rows * rowH - tabH - 14; ax = W / 2;
     s = Math.min((gy - top) / 370, W * 0.72 / 260);
   }
-  return { ax, gy, s, slots, sz, tb, land, bottom };
+  return { ax, gy, s, slots, sz, tb, land, bottom, tabs, tsz };
 }
-function slotCount(mode) { return { mat: 3, bad: 2, lek: 1, sove: 1, pynt: DP.ITEMS.length }[mode] || 0; }
+function slotCount(mode) { return { mat: 3, bad: 2, lek: 1, sove: 1, pynt: groupItems(care.group).length }[mode] || 0; }
 
 function setMode(m) {
   if (care.night && m !== 'sove') wake(true);
@@ -390,6 +470,12 @@ function setMode(m) {
   } else if (m === 'sove') {
     if (!care.night) say(st.needs.sove >= 0.95 ? 'not_tired' : 'sleep_go');
   } else if (m === 'pynt') {
+    if (!same) {
+      care.seenBefore = S.seenStars;
+      // er det kommet ny pynt, vises gruppa der den ligger
+      const fresh = DP.ITEMS.find(isNewItem);
+      if (fresh) care.group = fresh.slot;
+    }
     S.seenStars = S.stars; dirtySave = true;
     say('dress_go');
   }
@@ -568,6 +654,11 @@ function updateNight(dt) {
 }
 
 // pynt
+function setGroup(g) {
+  if (care.group === g) return;
+  care.group = g;
+  A.sfx.click();
+}
 function wearItem(it) {
   if (!itemUnlocked(it)) { A.sfx.nope(); say('locked'); return; }
   const st = S.animals[care.id];
@@ -595,7 +686,7 @@ function tickle() {
 function animalPose(dt) {
   const st = S.animals[care.id];
   const t = care.t;
-  const P = { t, wear: wearEmojis(st.wear || {}), dirt: care.dirt, foam: care.foam };
+  const P = { t, wear: wearItems(st.wear || {}), dirt: care.dirt, foam: care.foam };
   const wish = wishOf(care.id);
   P.tired = wish === 'sove';
   blinkT[care.id] = (blinkT[care.id] || 0) - dt;
@@ -685,6 +776,8 @@ function drawCare(dt) {
   roundButton(safe.left + 16 + hr, safe.top + 14 + hr, hr, '🏠', { k: 0.95 });
   hit(safe.left + 16 + hr, safe.top + 14 + hr, hr * 1.4, () => { A.sfx.click(); A.stopVoice(); goPark(); });
   starPos = starPill(W - safe.right - 16, safe.top + 14 + hr, hr * 1.6);
+  // hvor nær stjernen dette dyret er
+  if (!care.night) progressStar(W / 2, safe.top + 14 + hr * 1.1, hr * 1.45, starProgress(care.id), care.t);
 
   // verktøylinje
   const tb = L.tb;
@@ -698,8 +791,9 @@ function drawCare(dt) {
     const isWish = wish === m.id && care.mode !== m.id;
     const y = ty - (isWish ? Math.abs(Math.sin(care.t * 4)) * r * 0.18 : 0);
     const ring = m.id === 'pynt' ? null : st.needs[m.id];
+    const done = m.id !== 'pynt' && needDone(care.id, m.id);
     const badge = m.id === 'pynt' && DP.ITEMS.some((it) => it.stars > S.seenStars && it.stars <= S.stars);
-    roundButton(x, y, r, m.icon, { ring, active: care.mode === m.id, badge, k: 0.95 });
+    roundButton(x, y, r, m.icon, { ring, done, active: care.mode === m.id, badge, k: 0.95 });
     hit(x, y, Math.max(r * 1.15, gap / 2), () => setMode(m.id));
   });
 }
@@ -753,14 +847,27 @@ function drawModeItems(dt) {
     hit(sl.x, sl.y, sz * 0.6, toggleLamp);
   } else if (care.mode === 'pynt') {
     const st = S.animals[care.id];
-    DP.ITEMS.forEach((it, i) => {
+    // fanene: hode, briller, hals, genser, bukser
+    for (const tb of L.tabs) {
+      const on = tb.g === care.group;
+      const r = L.tsz * 0.5 * (on ? 1.08 : 1);
+      c.fillStyle = 'rgba(0,0,0,.14)'; roundRect(tb.x - r, tb.y - r + 4, r * 2, r * 2, r * 0.45); c.fill();
+      c.fillStyle = on ? '#FFD23F' : 'rgba(255,255,255,.8)'; roundRect(tb.x - r, tb.y - r, r * 2, r * 2, r * 0.45); c.fill();
+      if (on) { c.strokeStyle = '#E89B00'; c.lineWidth = 3; c.stroke(); }
+      c.globalAlpha = on ? 1 : 0.75; emoji(c, tb.icon, tb.x, tb.y, L.tsz * 0.58); c.globalAlpha = 1;
+      // prikk: noe i denne gruppa er på, eller det er kommet noe nytt her
+      if (groupItems(tb.g).some(isNewItem)) { c.fillStyle = '#FF4F5E'; ell(c, tb.x + r * 0.72, tb.y - r * 0.72, r * 0.2, r * 0.2); c.fill(); }
+      else if (st.wear && st.wear[tb.g]) { c.fillStyle = '#3FBF5F'; ell(c, tb.x + r * 0.72, tb.y - r * 0.72, r * 0.17, r * 0.17); c.fill(); }
+      hit(tb.x, tb.y, L.tsz * 0.6, () => setGroup(tb.g));
+    }
+    groupItems(care.group).forEach((it, i) => {
       const sl = L.slots[i]; if (!sl) return;
       const worn = st.wear && st.wear[it.slot] === it.id;
       drawItemBg(sl.x, sl.y, sz, worn);
       if (itemUnlocked(it)) {
-        emoji(c, it.emoji, sl.x, sl.y, sz * 0.62);
+        wearIcon(c, it, sl.x, sl.y, sz);
       } else {
-        c.globalAlpha = 0.3; emoji(c, it.emoji, sl.x, sl.y, sz * 0.62); c.globalAlpha = 1;
+        c.globalAlpha = 0.3; wearIcon(c, it, sl.x, sl.y, sz); c.globalAlpha = 1;
         emoji(c, '🔒', sl.x + sz * 0.25, sl.y + sz * 0.22, sz * 0.32);
         c.fillStyle = '#FFD23F'; c.strokeStyle = '#E89B00'; c.lineWidth = 2; starPath(sl.x - sz * 0.26, sl.y - sz * 0.26, sz * 0.15); c.fill(); c.stroke();
         text(String(it.stars), sl.x - sz * 0.26, sl.y - sz * 0.25, sz * 0.16, '#5a3a00');
@@ -783,6 +890,7 @@ function findHit(x, y) {
 }
 function down(x, y) {
   A.init();
+  if (scene === 'title') return;   // forsiden reagerer når fingeren slippes (se up)
   if (scene !== 'care') { const h = findHit(x, y); if (h) h.fn(); return; }
   const L = care.lay;
   // knapper i verktøylinja og toppen går først
@@ -819,6 +927,8 @@ function move(x, y) {
   else if (d.kind === 'sponge') scrub(x, y, dist);
 }
 function up(x, y) {
+  // iOS tillater bare opplesing etter at fingeren er sluppet, så første trykk (som starter talen) skjer her.
+  if (scene === 'title') { A.init(); const h = findHit(x, y); if (h) h.fn(); return; }
   const d = care && care.drag; if (!d) return;
   care.drag = null;
   if (d.kind === 'food') {
@@ -839,6 +949,8 @@ cv.addEventListener('pointermove', (e) => { if (e.pointerId !== pointerId) retur
 const endPtr = (e) => { if (e.pointerId !== pointerId) return; pointerId = null; const p = pos(e); up(p.x, p.y); };
 cv.addEventListener('pointerup', endPtr);
 cv.addEventListener('pointercancel', endPtr);
+// Eldre iOS godtar bare slutten på et trykk som tillatelse til å starte lyd.
+cv.addEventListener('touchend', () => A.init());
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 
@@ -872,7 +984,7 @@ document.addEventListener('visibilitychange', () => {
 // For automatiske tester
 DP.game = {
   state: S, get scene() { return scene; }, get care() { return care; },
-  goPark, startCare, setMode, feed, throwBall, toggleLamp, wake, wearItem, shower, save,
+  goPark, startCare, setMode, setGroup, feed, throwBall, toggleLamp, wake, wearItem, shower, save,
   layout: () => care && care.lay, tap: (x, y) => { down(x, y); up(x, y); }, down, move, up
 };
 })();

@@ -53,7 +53,7 @@
       const pad = s * 0.22;
       const by = h - safe.bottom - pad - s * 0.55;
       const left = { x: safe.left + pad + s * 0.5, y: by, r: s * 0.5 };
-      const right = { x: left.x + s * 1.2, y: by, r: s * 0.5 };
+      const right = { x: left.x + s * 1.6, y: by, r: s * 0.5 };   // god avstand mellom svingeknappene
       const gas = { x: w - safe.right - pad - s * 0.62, y: by - s * 0.05, r: s * 0.62 };
       const brake = { x: gas.x - s * 1.32, y: by + s * 0.08, r: s * 0.46 };
       const pr = RG.clamp(s * 0.3, 20, 30);

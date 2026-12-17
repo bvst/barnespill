@@ -116,6 +116,15 @@
       return best;
     };
     T.nearestIdx = nearestIdx;
+    const nearestIdxNear = (x, y, around) => {
+      let best = around, bd = Infinity;
+      for (let d = -80; d <= 80; d++) {
+        const k = (around + d + N) % N;
+        const v = (x - s[k].x) ** 2 + (y - s[k].y) ** 2;
+        if (v < bd) { bd = v; best = k; }
+      }
+      return best;
+    };
     const tOf = (o) => (o.at ? nearestIdx(o.at[0], o.at[1]) / N : o.t);
     for (const b of def.boosts) T.boosts.push(at(tOf(b), b.lat));
     for (const o of def.oil) T.oil.push(Object.assign(at(tOf(o), o.lat), { seed: Math.floor(tOf(o) * 1000) }));
@@ -180,24 +189,188 @@
       }
     }
 
-    // shortcuts: leave the main road at `from`, rejoin at `to`
-    for (const sc of def.shortcuts || []) {
-      const a = nearestIdx(sc.from[0], sc.from[1]);
-      const b = nearestIdx(sc.to[0], sc.to[1]);
+    // ---- stunt sections: loop-the-loops and wall-rides (banked turns) ----
+    // special[k]: 0 normal, 1 tunnel, 2 wall-ride, 3 loop. Cars can't leave the
+    // road in special sections (there are walls), see Race.trackPos.
+    T.special = new Uint8Array(N);
+    for (let k = 0; k < N; k++) if (T.tunnel[k]) T.special[k] = 1;
+    T.loops = [];
+    for (const l of def.loops || []) {
+      const R = l.radius || 170;
+      const D = 4 * R;                       // straight road length the loop sits on
+      const ls = nearestIdx(l.at[0], l.at[1]);
+      const n = Math.round(D / main.step);
+      const le = (ls + n) % N;
+      for (let k = 0; k <= n; k++) T.special[(ls + k) % N] = 3;
+      // shape of the loop in 3D (see render3d.js): forward g, up h, sideways q
+      const K = 1.9 * R, Q = (W + 30) / 1.56;
+      let Lc = 0, prev = null;
+      for (let i = 0; i <= 400; i++) {
+        const w = i / 400, a = Math.PI * 2 * w;
+        const pt = [D * w + K * Math.sin(a), R * (1 - Math.cos(a)), -Q * Math.sin(a)];
+        if (prev) Lc += Math.hypot(pt[0] - prev[0], pt[1] - prev[1], pt[2] - prev[2]);
+        prev = pt;
+      }
+      const o = s[ls];
+      T.loops.push({ ls, le, n, R, D, K, Q, Lc, ox: o.x, oy: o.y, dx: o.tx, dy: o.ty });
+    }
+    T.banks = [];
+    for (const b of def.banks || []) {
+      const bs = nearestIdx(b.from[0], b.from[1]);
+      const be = nearestIdx(b.to[0], b.to[1]);
+      const n = (be - bs + N) % N;
+      // tilt towards the inside of the turn
+      let turn = 0;
+      for (let k = 0; k < n; k++) {
+        const p = s[(bs + k) % N], q = s[(bs + k + 1) % N];
+        turn += p.tx * q.ty - p.ty * q.tx;
+      }
+      for (let k = 0; k <= n; k++) if (!T.special[(bs + k) % N]) T.special[(bs + k) % N] = 2;
+      // the outside edge of the turn goes up, so the road faces the centre of the turn
+      T.banks.push({ bs, be, n, angle: (b.angle || 75) * Math.PI / 180, sign: turn >= 0 ? -1 : 1 });
+    }
+    // Loops: the 3D road is longer (Lc) than the 2D road under it (D). For a
+    // 2D position x (0..1 along the loop) this is how many 3D units one 2D
+    // unit is; the race slows the car by this much so it doesn't race round.
+    T.loopAt = function (car) {
+      for (const l of T.loops) {
+        if (((car.idx - l.ls + N) % N) > l.n) continue;
+        const x = RG.clamp(((car.x - l.ox) * l.dx + (car.y - l.oy) * l.dy) / l.D, 0, 1);
+        const ratio = l.Lc / l.D + (1 - l.Lc / l.D) * Math.cos(2 * Math.PI * x);
+        return { l, x, ratio };
+      }
+      return null;
+    };
+
+    // bank angle at a sample (0 outside wall-rides), eased in and out
+    T.bankAt = function (k) {
+      for (const b of T.banks) {
+        const d = (k - b.bs + N) % N;
+        if (d <= b.n) {
+          const f = d / b.n;
+          const e = f < 0.25 ? f / 0.25 : f > 0.75 ? (1 - f) / 0.25 : 1;
+          return b.sign * b.angle * (e * e * (3 - 2 * e));
+        }
+      }
+      return 0;
+    };
+
+    // ---- shortcuts: dirt roads that leave the main road and join it later ----
+    const makeShortcut = (a, b, via, width) => {
       const sa = s[a], sb = s[b];
       const ctrl = [[sa.x - sa.tx * 300, sa.y - sa.ty * 300], [sa.x, sa.y]]
-        .concat(sc.via, [[sb.x, sb.y], [sb.x + sb.tx * 300, sb.y + sb.ty * 300]]);
+        .concat(via, [[sb.x, sb.y], [sb.x + sb.tx * 300, sb.y + sb.ty * 300]]);
       const c = sampleCurve(ctrl, false);
-      const bb = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
-      for (const p of c.s) {
-        bb.minX = Math.min(bb.minX, p.x); bb.minY = Math.min(bb.minY, p.y);
-        bb.maxX = Math.max(bb.maxX, p.x); bb.maxY = Math.max(bb.maxY, p.y);
-      }
-      const obj = { a, b, s: c.s, N: c.N, length: c.length, path: c.path, width: sc.width, bbox: bb };
+      return { a, b, s: c.s, N: c.N, length: c.length, path: c.path, width, bbox: bboxOf(c.s) };
+    };
+    for (const sc of def.shortcuts || []) {
+      const obj = makeShortcut(nearestIdx(sc.from[0], sc.from[1]), nearestIdx(sc.to[0], sc.to[1]), sc.via, sc.width);
       T.shortcuts.push(obj);
       for (const f of sc.oil || []) {
-        const p = c.s[Math.floor(f * (c.N - 1))];
+        const p = obj.s[Math.floor(f * (obj.N - 1))];
         T.oil.push({ x: p.x, y: p.y, a: 0, seed: Math.floor(f * 1000) + 7 });
+      }
+    }
+    // extra shortcuts found automatically: places where the road makes a big
+    // detour and a dirt road can cut across without touching anything else
+    if (def.autoShortcuts) {
+      const SW = 140;
+      const busy = (k, pad) => {
+        for (let d = -pad; d <= pad; d++) if (T.special[(k + d + N) % N] || T.gap[(k + d + N) % N]) return true;
+        return false;
+      };
+      const startPad = Math.round(500 / main.step);
+      const cands = [];
+      for (let a = startPad; a < N; a += 5) {
+        for (let arc = 1000; arc <= 4200; arc += 40) {
+          const b = a + Math.round(arc / main.step);
+          if (b >= N - startPad) break;
+          const pa = s[a], pb = s[b];
+          const cx = pb.x - pa.x, cy = pb.y - pa.y, chord = Math.hypot(cx, cy);
+          if (chord < 380 || chord > arc * 0.72 || arc - chord < 380) continue;
+          if ((pa.tx * cx + pa.ty * cy) / chord < 0.1 || (pb.tx * cx + pb.ty * cy) / chord < 0.1) continue;
+          cands.push({ a, b, saving: arc - chord * 1.15 });
+        }
+      }
+      cands.sort((p, q) => q.saving - p.saving);
+      const ends = T.shortcuts.flatMap((sc) => [sc.a, sc.b]);
+      const farFromEnds = (k) => ends.every((e) => Math.min((k - e + N) % N, (e - k + N) % N) * main.step > 700);
+      let made = 0;
+      for (const c of cands) {
+        if (made >= def.autoShortcuts) break;
+        if (!farFromEnds(c.a) || !farFromEnds(c.b) || busy(c.a, 30) || busy(c.b, 30)) continue;
+        // don't let a shortcut skip a jump, loop, wall-ride or tunnel
+        let skipsStunt = false;
+        for (let k = c.a; k <= c.b && !skipsStunt; k++) if (T.special[k] || T.gap[k]) skipsStunt = true;
+        if (skipsStunt) continue;
+        const sc = makeShortcut(c.a, c.b, [], SW);
+        // the dirt road must stay clear of every other road, water and stunt part
+        const need = W / 2 + SW / 2 + 45;
+        const skip = Math.round((W / 2 + SW + 260) / main.step);
+        let ok = true;
+        let prevA = null;
+        for (let i = 0; i < sc.N && ok; i += 2) {
+          const q = sc.s[i];
+          const ang = Math.atan2(q.ty, q.tx);
+          if (prevA != null && Math.abs(RG.wrapAngle(ang - prevA)) > 0.11) ok = false; // no hairpins
+          prevA = ang;
+          if (T.inSea(q.x, q.y) || T.inJumpWater(q.x, q.y)) ok = false;
+          for (let k = 0; k < N && ok; k += 2) {
+            const nearEnd = Math.min(Math.abs(k - c.a), Math.abs(k - c.b)) < skip;
+            if (nearEnd) continue;
+            if ((q.x - s[k].x) ** 2 + (q.y - s[k].y) ** 2 < need * need) ok = false;
+          }
+          for (const o of T.shortcuts) {
+            for (let k = 0; k < o.N && ok; k += 3) {
+              if ((q.x - o.s[k].x) ** 2 + (q.y - o.s[k].y) ** 2 < (SW + 80) ** 2) ok = false;
+            }
+          }
+        }
+        if (!ok) continue;
+        T.shortcuts.push(sc);
+        ends.push(c.a, c.b);
+        made++;
+      }
+    }
+
+    // ---- hedges hide the shortcut entrances; lobsters live in them ----
+    T.hedges = [];
+    T.lobsterHomes = [];
+    const lr = RG.rng(900 + index);
+    T.shortcuts.forEach((sc, si) => {
+      let k0 = 0;
+      while (k0 < sc.N - 1) {
+        const q = sc.s[k0], m = s[nearestIdxNear(q.x, q.y, sc.a)];
+        if (Math.hypot(q.x - m.x, q.y - m.y) > W / 2 + 46) break;
+        k0++;
+      }
+      // a short open stretch of sandy path first, so you can see where it goes
+      const rows = [k0 + 7, k0 + 12];
+      for (const k of rows) {
+        const q = sc.s[Math.min(sc.N - 1, k)];
+        for (const f of [-0.36, 0, 0.36]) {
+          const lat = f * sc.width + (lr() - 0.5) * 12;
+          T.hedges.push({ x: q.x - q.ty * lat, y: q.y + q.tx * lat, r: 34, sc: si });
+        }
+      }
+      sc.k0 = k0;
+      const q = sc.s[Math.min(sc.N - 1, k0 + 10)];
+      for (let i = 0; i < 9; i++) {
+        const lat = (lr() - 0.5) * sc.width * 0.9, fw = (lr() - 0.5) * 50;
+        T.lobsterHomes.push({ x: q.x - q.ty * lat + q.tx * fw, y: q.y + q.tx * lat + q.ty * fw });
+      }
+    });
+    // more lobsters walking on the beach
+    if (T.sea.length) {
+      for (let i = 0; i < 26; i++) {
+        for (let t = 0; t < 40; t++) {
+          const p = s[Math.floor(lr() * N)];
+          const side = lr() < 0.5 ? -1 : 1, off = W / 2 + 80 + lr() * 300;
+          const x = p.x - p.ty * off * side, y = p.y + p.tx * off * side;
+          if (T.inSea(x, y) || T.inJumpWater(x, y)) continue;
+          T.lobsterHomes.push({ x, y, beach: true });
+          break;
+        }
       }
     }
 
