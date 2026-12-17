@@ -1,0 +1,30 @@
+'use strict';
+/* Lages av tools/build.js: taleklippene som finnes i voice/. */
+KB.VOICE_FILES = [
+  'book_how',
+  'book_pick',
+  'book_wrong',
+  'cleared',
+  'done',
+  'free_intro',
+  'free_more',
+  'good_1',
+  'good_2',
+  'good_3',
+  'good_4',
+  'half',
+  'hello',
+  'm_and',
+  'm_bil',
+  'm_borg',
+  'm_hus',
+  'm_rakett',
+  'm_robot',
+  'm_tarn',
+  'm_tre',
+  't_clear',
+  't_erase',
+  't_paint',
+  't_rotate',
+  'too_high'
+];
