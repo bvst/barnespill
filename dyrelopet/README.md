@@ -45,7 +45,7 @@ node tools/make-voice-piper.js        # lager klippene som mangler
 node tools/phrases.js                 # legger klippene inn i voice.js og sw.js
 ```
 
-Ord som Piper uttaler feil, rettes med lydskrift i ordlista i `tools/uttale.json`. Der kan et klipp også få en annen opplesing enn teksten på skjermen. Lytt gjennom nye klipp før de tas i bruk (se `CLAUDE.md`), og øk versjonen i `CACHE` i `sw.js`. `node tools/test.js` spiller gjennom begge banene og sjekker at alt spillet sier står i `tools/phrases.json`, og at klippene finnes og er med i `sw.js`.
+Ord som Piper uttaler feil, rettes med lydskrift i ordlista i `tools/uttale.json`. Der kan et klipp også få en annen opplesing enn teksten på skjermen. Lytt gjennom nye klipp før de tas i bruk (se `CLAUDE.md`), og kjør `node tools/cache-versions.js` fra rota. `node tools/test.js` spiller gjennom begge banene og sjekker at alt spillet sier står i `tools/phrases.json`, og at klippene finnes og er med i `sw.js`.
 
 ## Spille på iPhone, iPad og Android (også offline)
 Spillet er en installerbar webapp (PWA). Det har ingen eksterne avhengigheter: all grafikk og lyd lages med kode (bortsett fra taleklippene). Første gang du åpner det, lagres det på enheten, og etter det virker det uten nett.
@@ -64,7 +64,7 @@ Spillet fungerer best på tvers (landskap).
 - `game.js`: spillmotor, tegning av dyr og verden, og lyd
 - `voice.js` og `voice/`: taleklippene (se Tale)
 - `tools/`: lister og klipp for tale, og test
-- `sw.js`: service worker for offline-bruk. **Øk versjonen i `CACHE`** når du endrer filene, slik at enhetene henter den nye versjonen.
+- `sw.js`: service worker for offline-bruk. **Kjør `node tools/cache-versions.js` fra rota** når du endrer filene, slik at enhetene henter den nye versjonen.
 - `manifest.webmanifest` og `icons/`: app-ikon og installasjon
 
 Kjør lokalt: `python3 -m http.server` i rota av repoet, og åpne http://localhost:8000/dyrelopet/.

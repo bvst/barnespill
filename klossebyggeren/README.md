@@ -33,7 +33,7 @@ node tools/make-voice.js hello done  # lag disse på nytt
 Skriptet oppdaterer også `js/voicelist.js` og fillisten i `sw.js`. Knappen 🔊 på forsiden slår lyden av og på.
 
 ## Offline og installasjon
-Det fungerer på samme måte som de andre spillene: åpne adressen én gang med nett, og legg spillet til på Hjem-skjermen. All grafikk er tegnet med kode, og service workeren (`sw.js`) lagrer også taleklippene. **Øk versjonen i `CACHE`** i `sw.js` når du endrer filer. Byggverkene og stjernene lagres bare på enheten (`localStorage`).
+Det fungerer på samme måte som de andre spillene: åpne adressen én gang med nett, og legg spillet til på Hjem-skjermen. All grafikk er tegnet med kode, og service workeren (`sw.js`) lagrer også taleklippene. **Kjør `node tools/cache-versions.js` fra rota** når du endrer filer. Byggverkene og stjernene lagres bare på enheten (`localStorage`).
 
 ## Filer
 - `js/data.js`: fargene, klossene og taletekstene

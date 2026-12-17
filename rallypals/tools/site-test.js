@@ -7,6 +7,9 @@ const { chromium } = require('playwright');
 const path = require('path');
 const serve = require('./serve');
 
+// every sw.js must carry the version that matches its files (node tools/cache-versions.js sets it)
+const stale = require('../../tools/cache-versions').run(['.', ...require('../../tools/cache-versions').games()], true);
+
 (async () => {
   const srv = await serve(8125, path.join(__dirname, '..', '..'));
   const browser = await chromium.launch();
@@ -44,7 +47,7 @@ const serve = require('./serve');
   const missingCache = prefixes.filter((p) => !caches.some((c) => c.startsWith(p.replace('rallypals', 'rallypals-app') + '-')));
   const offlineFailed = links.filter((g) => !offline[g]);
   console.log({ links, status, frontStatus, caches, frontOk, offlineFailed, missingCache, failedRequests, rallyOk, errors });
-  const ok = links.length >= 10 && links.includes('byggeplassen/') && caches.some((c) => c.startsWith('forside-')) &&
+  const ok = !stale.length && links.length >= 10 && links.includes('byggeplassen/') && caches.some((c) => c.startsWith('forside-')) &&
     !missingCache.length && frontOk && !offlineFailed.length && rallyOk && !errors.length;
   console.log(ok ? 'SITE CHECKS PASSED' : 'SITE CHECKS FAILED');
   await browser.close(); srv.close();

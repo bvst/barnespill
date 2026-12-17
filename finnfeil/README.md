@@ -40,4 +40,4 @@ Taleklippene i `voice/` lages med Piper og den norske stemmen «talesyntese» (`
 - `tools/check-levels.js` – sjekker at hver mulige feil i alle 100 bildene, på alle vanskelighetsgradene, faktisk synes, og bare der ringen kommer: `node finnfeil/tools/check-levels.js`
 - `tools/make-icons.js` – lager app-ikonene: `node finnfeil/tools/make-icons.js`
 
-Husk å øke `CACHE`-versjonen i `sw.js` når du endrer filer, så enhetene får den nye utgaven.
+Kjør `node tools/cache-versions.js` fra rota når du endrer filer, så enhetene får den nye utgaven.

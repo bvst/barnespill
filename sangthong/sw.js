@@ -1,6 +1,6 @@
 // Service worker: lagrer hele spillet (også taleklippene i voice/index.json) slik at det virker uten nett.
-// Øk versjonen i CACHE når du endrer filene, også når taleklipp legges til eller fjernes. Sletter bare sine egne cacher (prefiks "sangthong-").
-const CACHE = 'sangthong-v5';
+// Versjonen i CACHE settes av tools/cache-versions.js: kjør den fra rota når du endrer filene, også når taleklipp legges til eller fjernes. Sletter bare sine egne cacher (prefiks "sangthong-").
+const CACHE = 'sangthong-085ba3af6d';
 // Taleklippene ligger i sin egen cache, så de ikke lastes ned på nytt hver gang spillet oppdateres.
 // Øk tallet bare når klipp er laget på nytt med samme navn.
 const VOICE = 'sangthong-voice-1';

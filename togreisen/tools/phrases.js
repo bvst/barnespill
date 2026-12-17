@@ -2,7 +2,7 @@
 // Kjør den når game.js får nye dyr, stasjoner eller reiser, og lag så klippene som mangler:
 //   node tools/phrases.js && node tools/make-voice-piper.js
 // Den skriver også voice.js, som forteller spillet hvilke taleklipp som finnes, og legger klippene inn i sw.js
-// så de virker uten nett. Øk versjonen i CACHE i sw.js når klippene endres.
+// så de virker uten nett. Kjør node tools/cache-versions.js fra rota når klippene endres.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');

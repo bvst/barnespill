@@ -49,10 +49,10 @@ De første ElevenLabs-klippene ble laget med en engelsk stemme og hørtes danske
 ELEVENLABS_API_KEY=... node tools/make-voice.js --all   # norsk stemme (Mia Starset), språket låst til norsk
 ```
 
-Lytt gjennom klippene. Legg deretter navnene inn i `DP.VOICE_FILES` i `js/data.js` og i `FILES` i `sw.js`, og øk versjonen i `sw.js`. Spillet bruker klippene der de finnes, og enhetens stemme ellers. `node tools/test.js` sjekker at listene stemmer med filene.
+Lytt gjennom klippene. Legg deretter navnene inn i `DP.VOICE_FILES` i `js/data.js` og i `FILES` i `sw.js`, og kjør `node tools/cache-versions.js` fra rota. Spillet bruker klippene der de finnes, og enhetens stemme ellers. `node tools/test.js` sjekker at listene stemmer med filene.
 
 ## Offline og installasjon
-Det fungerer på samme måte som de andre spillene: åpne adressen én gang med nett, og legg spillet til på Hjem-skjermen. All grafikk er tegnet med kode, og service workeren (`sw.js`) lagrer også taleklippene. **Øk versjonen i `CACHE`** i `sw.js` når du endrer filer. Spillet virker både på høykant og på tvers.
+Det fungerer på samme måte som de andre spillene: åpne adressen én gang med nett, og legg spillet til på Hjem-skjermen. All grafikk er tegnet med kode, og service workeren (`sw.js`) lagrer også taleklippene. **Kjør `node tools/cache-versions.js` fra rota** når du endrer filer. Spillet virker både på høykant og på tvers.
 
 ## Filer
 - `js/data.js`: dyr, mat, behov, pynt og taletekster

@@ -1,8 +1,8 @@
 // Service worker: caches every file the game needs so it runs fully offline.
-// Bump VERSION whenever any game file changes so devices pick up the update.
+// VERSION is set by tools/cache-versions.js: run it from the repo root whenever a game file changes, so devices pick up the update.
 // Several games share this website, so only this game's own caches are touched.
 const PREFIX = 'rallypals-app-';
-const VERSION = PREFIX + 'v9';
+const VERSION = PREFIX + '99d4fe4143';
 const FILES = [
   './',
   './index.html',

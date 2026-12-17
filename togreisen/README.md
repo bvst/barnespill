@@ -41,4 +41,4 @@ node tools/make-voice-piper.js        # lager klippene som mangler
 node tools/phrases.js                 # legger klippene inn i voice.js og sw.js
 ```
 
-Ord som Piper uttaler feil (for eksempel Gepard, Elefant og Geiranger), rettes med lydskrift i ordlista i `tools/uttale.json`. Lytt gjennom nye klipp før de tas i bruk (se `CLAUDE.md`), og øk versjonen i `CACHE` i `sw.js`. Kjør `node tools/phrases.js` på nytt når spillet får nye dyr, stasjoner eller reiser.
+Ord som Piper uttaler feil (for eksempel Gepard, Elefant og Geiranger), rettes med lydskrift i ordlista i `tools/uttale.json`. Lytt gjennom nye klipp før de tas i bruk (se `CLAUDE.md`), og kjør `node tools/cache-versions.js` fra rota. Kjør `node tools/phrases.js` på nytt når spillet får nye dyr, stasjoner eller reiser.

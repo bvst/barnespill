@@ -43,7 +43,7 @@ De 93 klippene i `voice/` er laget med Piper og den norske stemmen «talesyntese
 pip install piper-tts                        # og ffmpeg
 node tools/phrases.js                        # etter endringer i tekstene: skriver tools/phrases.json
 node tools/make-voice-piper.js               # lager klippene som mangler (--all lager alle på nytt, eller gi navn: go_3 at_3)
-node tools/make-voice-piper.js --enable      # tar nye klipp i bruk: skriver dem inn i js/data.js og sw.js, og øker CACHE
+node tools/make-voice-piper.js --enable      # tar nye klipp i bruk: skriver dem inn i js/data.js og sw.js, og setter ny cache-versjon
 ```
 
 ## Filer
@@ -56,4 +56,4 @@ node tools/make-voice-piper.js --enable      # tar nye klipp i bruk: skriver dem
 - `tools/make-icons.js`: lager app-ikonene
 - `tools/phrases.js`, `tools/make-voice-piper.js`, `tools/uttale.json`: taleklippene
 
-**Øk versjonen i `CACHE`** i `sw.js` når du endrer filer. Kjør lokalt: `python3 -m http.server` i rota av repoet, og åpne http://localhost:8000/toghjelperen/.
+**Kjør `node tools/cache-versions.js` fra rota** når du endrer filer. Kjør lokalt: `python3 -m http.server` i rota av repoet, og åpne http://localhost:8000/toghjelperen/.

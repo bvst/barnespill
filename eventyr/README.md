@@ -34,7 +34,7 @@ Taleklippene lages med **Piper** og den norske stemmen `no_NO-talesyntese-medium
 ```sh
 node tools/make-voice-piper.js            # lager klippene som mangler
 node tools/make-voice-piper.js --sample   # noen få klipp til gjennomlytting i voice-sample/
-node tools/make-voice-piper.js --enable   # tar klippene i bruk (skriver voice/index.json); øk så CACHE i sw.js
+node tools/make-voice-piper.js --enable   # tar klippene i bruk (skriver voice/index.json); kjør node tools/cache-versions.js fra rota
 ```
 
 Nye klipp skal lyttes gjennom av eieren før de tas i bruk (se [CLAUDE.md](../CLAUDE.md)).

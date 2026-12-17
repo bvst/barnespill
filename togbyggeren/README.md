@@ -106,10 +106,10 @@ Klippene **må lages med en norsk stemme**, aldri en engelsk stemme som blir bed
 ELEVENLABS_API_KEY=... node tools/make-voice.js   # lager bare klippene som mangler
 ```
 
-Lytt gjennom klippene. Legg deretter navnene til i `TB.VOICE_FILES` i `js/data.js` og i `FILES` i `sw.js`, og øk versjonen i `sw.js`. `node tools/test.js` sjekker at listene stemmer med filene.
+Lytt gjennom klippene. Legg deretter navnene til i `TB.VOICE_FILES` i `js/data.js` og i `FILES` i `sw.js`, og kjør `node tools/cache-versions.js` fra rota. `node tools/test.js` sjekker at listene stemmer med filene.
 
 ## Offline og installasjon
-Det fungerer som de andre spillene: åpne adressen én gang med nett, og legg spillet til på Hjem-skjermen. Service workeren (`sw.js`) lagrer alle filene. **Øk versjonen i `CACHE`** i `sw.js` når du endrer filer. Jernbanen, togene og byen lagres på enheten. Spillet er laget for nettbrett, og for telefon på tvers. På en telefon som holdes på høykant ber spillet om å snu skjermen.
+Det fungerer som de andre spillene: åpne adressen én gang med nett, og legg spillet til på Hjem-skjermen. Service workeren (`sw.js`) lagrer alle filene. **Kjør `node tools/cache-versions.js` fra rota** når du endrer filer. Jernbanen, togene og byen lagres på enheten. Spillet er laget for nettbrett, og for telefon på tvers. På en telefon som holdes på høykant ber spillet om å snu skjermen.
 
 ## Filer
 - `js/data.js`: kartet, skinnebitene, bygningene, togene og taletekstene
