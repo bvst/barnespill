@@ -1,7 +1,7 @@
 // Laget av tools/dino/build.js – ikke endre her, endre i tools/dino/ og bygg på nytt.
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
 // Flere spill deler samme nettside, så den sletter bare sine egne cacher (prefiks "dinoredderen-").
-const CACHE = 'dinoredderen-533fc7c34b';
+const CACHE = 'dinoredderen-e512129990';
 const FILES = [
   './',
   './index.html',

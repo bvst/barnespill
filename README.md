@@ -30,7 +30,7 @@ Spillene er delt i grupper, i samme rekkefølge som på forsiden.
 ### 🦖 Dinosaurer
 | Spill | Mappe | Kort om spillet |
 |---|---|---|
-| 🦴 Dinograveren | [`dinograveren/`](dinograveren/) | Gni bort sanden og finn dinosaurbein, sett skjelettet sammen, og se dinosauren bli levende og flytte inn i dinoparken. Åtte dinosaurer å finne. |
+| 🦴 Dinograveren | [`dinograveren/`](dinograveren/) | Gni bort sanden og finn bein fra dinosaurer og andre dyr (løve, elefant, sjiraff, kanin …), sett skjelettet sammen, og se dyret bli levende. Parken har tre innhegninger med gjerder mellom: kjøttetere jager planteeterne til man drar dem over gjerdet. Seksten dyr å finne. |
 | 🥚 Dinoegget | [`dinoegget/`](dinoegget/) | Velg et egg, bank på det så det klekkes, og gi ungen riktig mat (blader, kjøtt eller fisk) til den har vokst seg stor. |
 | 🦖 Dinotrampen | [`dinotrampen/`](dinotrampen/) | Fri lek uten mål: velg en dinosaur og tramp gjennom jungelen. Brøl, hopp, spis, plask i gjørme, spark steiner og få dinosaurunger på slep. |
 | 🌋 Dinoredderen | [`dinoredderen/`](dinoredderen/) | Hjelp dinosaurungene hjem til mamma: dra stokker over elva, flytt steiner og vekk den som sover midt i veien. |

@@ -9,7 +9,7 @@ const path = require('path');
 const crypto = require('crypto');
 const ROOT = path.join(__dirname, '..', '..');
 const GAMES = [
-  { id: 'dinograveren', name: 'Dinograveren', desc: 'Grav fram dinosaurbein, sett dem sammen og fyll din egen dinopark!', bg: '#e8c98a', theme: '#d9a557' },
+  { id: 'dinograveren', name: 'Dinograveren', desc: 'Grav fram bein fra dinosaurer og andre dyr, og gi dem hver sin innhegning i parken!', bg: '#e8c98a', theme: '#d9a557' },
   { id: 'dinoegget', name: 'Dinoegget', desc: 'Klekk egget, gi dinosaurungen riktig mat og se den vokse seg stor!', bg: '#bfe6a8', theme: '#6fbf5a' },
   { id: 'dinotrampen', name: 'Dinotrampen', desc: 'Tramp gjennom jungelen som en stor dinosaur: brøl, spis og plask!', bg: '#9fd88a', theme: '#4f9e3f' },
   { id: 'dinoredderen', name: 'Dinoredderen', desc: 'Hjelp dinosaurungene hjem til mamma: bygg broer og flytt steiner!', bg: '#ffd59a', theme: '#ff8a4c' },

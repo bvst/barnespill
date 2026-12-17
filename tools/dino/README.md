@@ -5,7 +5,7 @@
 | Fil | Hva den gjør |
 |---|---|
 | `core.js` | Lerret, trykk og dra, knapper, partikler, lydeffekter, dinosaurbrøl og avspilling av tale |
-| `dino.js` | Tegner de åtte dinosaurene (med kjøtt og som skjelett) og landskapet: vulkan, palmer, bregner og steiner |
+| `dino.js` | Tegner de åtte dinosaurene og åtte andre dyr (med kjøtt og som skjelett) og landskapet: vulkan, palmer, bregner, steiner og gjerder |
 | `build.js` | Kopierer `core.js` og `dino.js` inn i hvert spill og skriver `index.html`, `style.css`, `manifest.webmanifest`, `js/voicelist.js` og `sw.js` |
 | `test.js` | Spiller gjennom alle fire spillene på tre skjermstørrelser, og sjekker at de virker uten nett |
 | `make-icons.js` | Lager app-ikonene |
@@ -23,6 +23,9 @@ node tools/dino/test.js [mappe-for-skjermbilder]
 ## Dinosaurene
 Tyrannosaurus rex, Triceratops, Stegosaurus, Brachiosaurus, Ankylosaurus, Velociraptor, Parasaurolophus og Spinosaurus. De står i `SPECIES` øverst i `dino.js`, med mål, farger, hva de spiser (`blad`, `kjott` eller `fisk`) og hvor dypt de brøler. En ny dinosaur der dukker opp i alle fire spillene, men trenger også taletekster i `js/phrases.js` i hvert spill.
 
+## De andre dyrene
+Løve, sebra, elefant, ulv, sjiraff, krokodille, neshorn og kanin står i `ANIMALS` rett under, og tegnes med den samme kroppen som dinosaurene pluss noen ekstra valg (manke, snabel, striper, ører, tynn hale …). De ligger i `DINO.ANIMAL_IDS` og brukes bare i Dinograveren; `DINO.IDS` er fortsatt bare dinosaurene, så de tre andre spillene er uendret.
+
 ## Tale
 Barna som spiller kan ikke lese, så spillene snakker norsk. Tekstene står i `js/phrases.js` i hvert spill, og hvert spill har ett taleklipp per tekst i `voice/<nøkkel>.mp3`.
 
@@ -37,4 +40,11 @@ node tools/dino/build.js                           # tar dem med i spillet og i 
 ```
 Stemmen (63 MB) lastes ned til `tools/dino/.piper/` første gang, og sjekkes ikke inn. `PIPER_LENGTH` styrer tempoet (standard 1.12, litt roligere enn vanlig), og `PIPER_VOICE` velger en annen Piper-stemme.
 
-Mangler et klipp, leser enhetens egen norske talesyntese teksten i stedet, hvis den finnes. `node tools/dino/test.js` sier fra om tekster uten klipp.
+Mangler et klipp, leser enhetens egen norske talesyntese teksten i stedet, hvis den finnes. `node tools/dino/test.js` sier fra om tekster uten klipp (med «OBS», det er ikke en feil).
+
+### Klipp som venter på gjennomlytting
+Nye klipp skal høres gjennom av eieren før de tas i bruk. De ligger så lenge i `tools/dino/venter/<spill>/`, og er ikke med i spillet. Når de er godkjent:
+```sh
+mv tools/dino/venter/dinograveren/*.mp3 dinograveren/voice/
+node tools/dino/build.js
+```

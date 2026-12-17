@@ -33,8 +33,22 @@ const PLAY = {
     await p.waitForFunction(() => DINO.game.scene === 'alive', null, { timeout: 4000 }); await p.waitForTimeout(3700); await shot('levende');
     check(await p.evaluate(() => DINO.game.S.found.length) === 1, tag + ': dinosauren ble lagt i samlingen');
     await p.mouse.click(w / 2, h / 2); await p.waitForTimeout(700);
-    check(await p.evaluate(() => DINO.game.scene) === 'park', tag + ': kom til dinoparken');
-    await p.evaluate(() => { DINO.game.S.found.push(...DINO.IDS.slice(1)); DINO.game.startPark(); }); await p.waitForTimeout(900); await shot('park');
+    check(await p.evaluate(() => DINO.game.scene === 'park' && !!DINO.game.park.newcomer), tag + ': kom til parken, og det nye dyret venter på en innhegning');
+    // drar et dyr til midten av en innhegning
+    const dragTo = async (id, zone) => {
+      const q = await p.evaluate(([id, zone]) => { const g = DINO.game, L = g.parkLayout(), d = g.park.dinos.find((d) => d.id === id), a = g.dinoPos(d, L), b = DINO.art.bounds(DINO.SPECIES[id]), t = g.zoneCenter(zone, L);
+        return { x: a.x + b.cx * a.s * d.dir * 0.3, y: a.y - b.h * a.s * 0.45, tx: t.x + b.cx * a.s * d.dir * 0.3, ty: t.y - b.h * a.s * 0.45 }; }, [id, zone]);
+      await p.mouse.move(q.x, q.y); await p.mouse.down(); await p.mouse.move(q.tx, q.ty, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(300);
+    };
+    await shot('nytt-dyr'); await dragTo('trex', 1);
+    check(await p.evaluate(() => DINO.game.S.zone.trex === 1 && !DINO.game.park.newcomer), tag + ': dyret kan dras inn i en innhegning');
+    // en planteeter i samme innhegning som en kjøtteter blir jaget, til en av dem flyttes over gjerdet
+    await p.evaluate(() => { const g = DINO.game; g.S.found.push(...g.ALL.slice(1)); g.ALL.forEach((id) => { g.S.zone[id] = g.meat(id) ? 1 : 2; }); g.S.zone.sebra = 1; g.startPark(); });
+    await p.waitForTimeout(1500); await shot('jager');
+    check(await p.evaluate(() => DINO.game.park.conf.join()) === 'false,true,false', tag + ': kjøttetere jager planteeteren i samme innhegning');
+    await p.evaluate(() => { for (const d of DINO.game.park.dinos) if (d.zone === 1) { const z = d.id === 'sebra'; d.fx = z ? 0.9 : 0.1; d.fy = z ? 1 : 0; d.snapT = 1; } });
+    await dragTo('sebra', 0); await p.waitForTimeout(600); await shot('park');
+    check(await p.evaluate(() => DINO.game.S.zone.sebra === 0 && !DINO.game.park.conf.some(Boolean)), tag + ': fred når planteeteren er flyttet over gjerdet');
     const L = await p.evaluate(() => DINO.game.parkLayout());
     await p.mouse.click(L.bx, L.by); await p.waitForTimeout(400);
     check(await p.evaluate(() => DINO.game.scene) === 'dig', tag + ': hakken starter ny graving');
@@ -123,7 +137,10 @@ const PLAY = {
     for (const f of listed) check(fs.existsSync(path.join(dir, f)), `${g.id}: sw.js nevner en fil som mangler: ${f}`);
     const keys = [...fs.readFileSync(path.join(dir, 'js', 'phrases.js'), 'utf8').matchAll(/^\s*"?(\w+)"?: ['"]/gm)].map((m) => m[1]);
     check(keys.length > 5, `${g.id}: fant ikke taletekstene`);
-    for (const k of keys) check(listed.includes(`voice/${k}.mp3`), `${g.id}: teksten «${k}» mangler taleklipp – kjør node tools/dino/make-voice.js og build.js`);
+    // Nye taleklipp skal lyttes gjennom av eieren før de tas i bruk. Tekster uten klipp leses av enhetens norske stemme,
+    // så det er ikke en feil, men det skal synes.
+    const noClip = keys.filter((k) => !listed.includes(`voice/${k}.mp3`));
+    if (noClip.length) console.log(`OBS ${g.id}: ${noClip.length} tekster mangler taleklipp og leses av enhetens stemme: ${noClip.join(', ')}`);
     for (const f of ['core.js', 'dino.js']) check(fs.readFileSync(path.join(dir, 'js', f), 'utf8') === fs.readFileSync(path.join(__dirname, f), 'utf8'), `${g.id}: js/${f} er utdatert – kjør node tools/dino/build.js`);
     for (const [name, w, h] of SIZES) {
       const tag = g.id + ' ' + name;
