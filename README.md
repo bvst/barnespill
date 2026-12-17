@@ -15,6 +15,7 @@ Hvert spill ligger i sin egen mappe og er en selvstendig webapp (PWA) med egen s
 | 🥚 Dinoegget | [`dinoegget/`](dinoegget/) | Velg et egg, bank på det så det klekkes, og gi ungen riktig mat (blader, kjøtt eller fisk) til den har vokst seg stor. |
 | 🦖 Dinotrampen | [`dinotrampen/`](dinotrampen/) | Fri lek uten mål: velg en dinosaur og tramp gjennom jungelen. Brøl, hopp, spis, plask i gjørme, spark steiner og få dinosaurunger på slep. |
 | 🌋 Dinoredderen | [`dinoredderen/`](dinoredderen/) | Hjelp dinosaurungene hjem til mamma: dra stokker over elva, flytt steiner og vekk den som sover midt i veien. |
+| ✈️ Flyskolen | [`flyskolen/`](flyskolen/) | Sett sammen og fly propellfly, passasjerfly og jagerfly: gi gass, lett, fang stjerner og land. Se hvordan vingen, propellen, jetmotoren og rorene virker. Norsk tale. |
 
 `index.html` i rota er en forside med lenker til alle spillene.
 
