@@ -8,14 +8,19 @@ Barnet er forsker og graver fram dinosaurer og andre dyr. Spillet passer fra omt
 1. **Grav:** gni bort sanden med fingeren. Under ligger fire bein (hode, kropp, hale og bein). Telleren øverst viser hvor mange som er funnet. Leter man lenge, glitrer det der neste bein ligger.
 2. **Sett sammen:** dra beina opp på skyggen av dinosauren. De smetter på plass når de er i nærheten, og et kort trykk på et bein sender det også på plass.
 3. **Levende:** skjelettet blir til et levende dyr som brøler, og spillet sier hva det heter og én ting om det.
-4. **Parken:** parken har tre innhegninger med gjerder mellom. Det nye dyret venter ved gjerdet med et lite merke som viser hva det spiser (🍖, 🐟 eller 🌿), og barnet drar det inn i en innhegning (eller trykker på en). Trykk på et dyr, så brøler det og spillet sier navnet. Trykk på hakken ⛏️ for å grave etter neste.
+4. **Parken:** parken har innhegninger med gjerder mellom. Det nye dyret venter ved gjerdet med et lite merke som viser hva det spiser (🍖, 🐟 eller 🌿), og barnet drar det inn i en innhegning (eller trykker på en). Trykk på et dyr, så brøler det og spillet sier navnet. Trykk på hakken ⛏️ for å grave etter neste.
 
 ## Innhegningene
-Kjøttetere (og fiskeeteren Spinosaurus) og planteetere kan ikke bo sammen. Står de i samme innhegning, jager kjøtteterne planteeterne rundt: bakken blir rød, det står et ❗ over, og spillet ber barnet flytte dyret over gjerdet. Ingen blir tatt eller skadet, planteeterne løper bare unna og ser redde ut. Barnet kan når som helst dra et dyr til en annen innhegning. Mens man bærer et dyr, lyser innhegningene grønt der det er trygt og rødt der det blir bråk. Venter man lenge, viser en hånd et flytt som hjelper. Når alle har fred, sier spillet fra. Hvem som bor hvor, lagres på enheten.
+- **Planteetere** kan bo sammen.
+- **Rovdyr** (kjøttetere og fiskeeteren Spinosaurus) må bo alene. Står et rovdyr sammen med planteetere, jager det dem rundt. Står to rovdyr sammen, for eksempel løven og tigeren, slåss de: de braker sammen i en støvsky og spretter fra hverandre igjen.
+- Der det er bråk, blir bakken rød, det står et ❗ over, og spillet ber barnet flytte dyret over gjerdet. Barnet kan når som helst dra et dyr til en annen innhegning. Mens man bærer et dyr, lyser innhegningene grønt der det er trygt og rødt der det blir bråk. Venter man lenge, viser en hånd et flytt som hjelper. Når alle har fred, sier spillet fra.
+- Parken begynner med tre innhegninger og får flere etter hvert som man finner rovdyr (opptil femten), så det alltid er én til hvert rovdyr, én til planteeterne og én ledig.
+- Hvem som bor hvor, lagres på enheten. Har man en samling fra før innhegningene kom, blir dyrene fordelt, og så må man rydde selv.
 
-På tvers står innhegningene ved siden av hverandre, på høykant bak hverandre. Har man en samling fra før innhegningene kom, blir dinosaurene fordelt på de tre innhegningene, og så må man rydde selv.
+### Valget 🍖: rovdyrene spiser
+På forsiden, under lydknappen, er det en knapp med 🍖. Vanligvis er den av (strek over), og da får rovdyrene aldri tak i noen. Slår man den på, spiser et rovdyr planteeteren andre gang det når den igjen. Det går noen sekunder, så barnet rekker å redde dyret. Det som blir spist, blir til bein igjen og forsvinner fra samlingen, og må graves fram på nytt. Rovdyr som slåss, skader aldri hverandre.
 
-Det er seksten dyr å finne, annenhver dinosaur og annet dyr: Tyrannosaurus rex, løve, Triceratops, sebra, Stegosaurus, elefant, Brachiosaurus, ulv, Ankylosaurus, sjiraff, Velociraptor, krokodille, Parasaurolophus, neshorn, Spinosaurus og kanin. Når alle er funnet, kan man fortsette å grave, og da dukker det opp tilfeldige dyr. Samlingen lagres på enheten.
+Det er 22 dyr å finne, annenhver dinosaur og annet dyr, med kattedyrene tidlig: Tyrannosaurus rex, løve, Triceratops, tiger, Stegosaurus, gepard, Brachiosaurus, sebra, Ankylosaurus, leopard, Velociraptor, elefant, Parasaurolophus, ulv, Spinosaurus, sjiraff, gaupe, krokodille, snøleopard, neshorn, svart panter og kanin. Når alle er funnet, kan man fortsette å grave, og da dukker det opp tilfeldige dyr. Samlingen lagres på enheten.
 
 ## Lyd og tale
 Spillet snakker norsk, så barnet trenger ikke å kunne lese. Tekstene står i `js/phrases.js`, og taleklippene ligger i `voice/`. De er laget med Piper, en fri norsk talesyntese. Endrer du en tekst, lager du klippet på nytt slik det står i [`tools/dino/README.md`](../tools/dino/README.md). Klippene for de nye dyrene og innhegningene venter på gjennomlytting i `tools/dino/venter/dinograveren/`; til de er godkjent, leser enhetens norske stemme de tekstene. Lyden kan slås av med 🔊 på forsiden.

@@ -14,6 +14,9 @@ const G = () => DINO.game;   // (bare for lesbarhet i evaluate-kallene)
 
 const PLAY = {
   async dinograveren(p, w, h, tag, shot) {
+    const e = await p.evaluate(() => DINO.game.eatBtn());
+    await p.mouse.click(e.x, e.y); check(await p.evaluate(() => DINO.game.S.eat === true && DINO.game.scene === 'title'), tag + ': spisevalget kan slås på');
+    await p.mouse.click(e.x, e.y); check(await p.evaluate(() => DINO.game.S.eat === false), tag + ': spisevalget kan slås av');
     await p.mouse.click(w / 2, h * 0.86); await p.waitForTimeout(400);
     check(await p.evaluate(() => DINO.game.scene) === 'dig', tag + ': forside -> graving');
     let s1 = false;
@@ -42,13 +45,27 @@ const PLAY = {
     };
     await shot('nytt-dyr'); await dragTo('trex', 1);
     check(await p.evaluate(() => DINO.game.S.zone.trex === 1 && !DINO.game.park.newcomer), tag + ': dyret kan dras inn i en innhegning');
-    // en planteeter i samme innhegning som en kjøtteter blir jaget, til en av dem flyttes over gjerdet
-    await p.evaluate(() => { const g = DINO.game; g.S.found.push(...g.ALL.slice(1)); g.ALL.forEach((id) => { g.S.zone[id] = g.meat(id) ? 1 : 2; }); g.S.zone.sebra = 1; g.startPark(); });
-    await p.waitForTimeout(1500); await shot('jager');
-    check(await p.evaluate(() => DINO.game.park.conf.join()) === 'false,true,false', tag + ': kjøttetere jager planteeteren i samme innhegning');
-    await p.evaluate(() => { for (const d of DINO.game.park.dinos) if (d.zone === 1) { const z = d.id === 'sebra'; d.fx = z ? 0.9 : 0.1; d.fy = z ? 1 : 0; d.snapT = 1; } });
-    await dragTo('sebra', 0); await p.waitForTimeout(600); await shot('park');
-    check(await p.evaluate(() => DINO.game.S.zone.sebra === 0 && !DINO.game.park.conf.some(Boolean)), tag + ': fred når planteeteren er flyttet over gjerdet');
+    // Alle dyrene er funnet: hvert rovdyr i sin egen innhegning og planteeterne sammen, bortsett fra sebraen som står hos T. rex.
+    const setup = () => p.evaluate(() => { const g = DINO.game; g.S.found.length = 0; g.S.found.push(...g.ALL); let k = 0; g.ALL.forEach((id) => { g.S.zone[id] = g.meat(id) ? k++ : 12; }); g.S.zone.sebra = 0; g.startPark(); });
+    const apart = (zone, id) => p.evaluate(([zone, id]) => { for (const d of DINO.game.park.dinos) if (d.zone === zone) { const z = d.id === id; d.fx = z ? 0.9 : 0.1; d.fy = z ? 1 : 0; d.snapT = 1; } }, [zone, id]);
+    const conf = () => p.evaluate(() => DINO.game.park.conf.map((q, i) => (q ? i : '')).join(''));
+    await setup(); await p.waitForTimeout(1500); await shot('jager');
+    check(await p.evaluate(() => DINO.game.S.pens) === 15, tag + ': parken har fått femten innhegninger');
+    check(await conf() === '0', tag + ': rovdyret jager planteeteren i samme innhegning');
+    await apart(0, 'sebra'); await dragTo('sebra', 12); await p.waitForTimeout(600); await shot('park');
+    check(await p.evaluate(() => DINO.game.S.zone.sebra === 12) && await conf() === '', tag + ': fred når planteeteren er flyttet over gjerdet');
+    check(await p.evaluate(() => DINO.game.S.found.length === DINO.game.ALL.length), tag + ': ingen blir spist når valget er av');
+    // to rovdyr i samme innhegning slåss, til det ene får sin egen
+    await p.evaluate(() => { const g = DINO.game, d = g.park.dinos.find((d) => d.id === 'tiger'); d.zone = g.S.zone.love; }); await p.waitForTimeout(1500); await shot('slass');
+    const lz = await p.evaluate(() => DINO.game.S.zone.love);
+    check(await conf() === String(lz), tag + ': løve og tiger slåss i samme innhegning');
+    await apart(lz, 'tiger'); await dragTo('tiger', 14); await p.waitForTimeout(600);
+    check(await conf() === '', tag + ': fred når tigeren har fått sin egen innhegning');
+    // med spisevalget på blir kaninen spist hos T. rex, og må graves fram på nytt
+    await p.evaluate(() => { const g = DINO.game; g.S.eat = true; g.park.dinos.find((d) => d.id === 'kanin').zone = 0; });
+    await p.waitForFunction(() => !DINO.game.S.found.includes('kanin'), null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(400); await shot('spist');
+    check(await p.evaluate(() => !DINO.game.S.found.includes('kanin') && !DINO.game.park.dinos.some((d) => d.id === 'kanin') && DINO.game.S.found.includes('trex')), tag + ': rovdyret spiser dyret når valget er på');
+    await p.evaluate(() => { DINO.game.S.eat = false; });
     const L = await p.evaluate(() => DINO.game.parkLayout());
     await p.mouse.click(L.bx, L.by); await p.waitForTimeout(400);
     check(await p.evaluate(() => DINO.game.scene) === 'dig', tag + ': hakken starter ny graving');

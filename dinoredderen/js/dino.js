@@ -1,5 +1,5 @@
 'use strict';
-/* Tegning av dinosaurene og de andre dyrene (med kjøtt og som skjelett) og landskapet rundt dem.
+/* Tegning av dinosaurene og de andre dyrene (kattedyr og andre) (med kjøtt og som skjelett) og landskapet rundt dem.
    Kilden ligger i tools/dino/dino.js. Kjør `node tools/dino/build.js` etter endringer. */
 window.DINO = window.DINO || {};
 (function () {
@@ -28,8 +28,8 @@ const SPECIES = {
 };
 const IDS = Object.keys(SPECIES);
 // Andre dyr. De brukes bare i Dinograveren (DINO.ANIMAL_IDS); DINO.IDS er fortsatt bare dinosaurene.
-// Ekstra valg: plain (ingen dinoflekker), tailW/tailEnd (tynn hale), tuft, ears (round, point, long, small, big),
-// mane, neckMane, stripes, patches, trunk, tusks, nhorn, ossicones, nose, hoof, far (farge på beina bak), squeak.
+// Ekstra valg: plain (ingen dinoflekker), tailW/tailEnd (tynn hale), tuft, ears (round, point, tuft, long, small, big),
+// mane, neckMane, stripes, patches, dots og rosettes (farge på flekkene), tear, ruff, trunk, tusks, nhorn, ossicones, nose, hoof, far (farge på beina bak), squeak.
 const ANIMALS = {
   love: { name: 'Løve', diet: 'kjott', col: '#e2a84b', dark: '#b97a2a', belly: '#f6dfa6', acc: '#8a4f1d', plain: true,
     bw: 62, bh: 36, leg: 44, legW: 17, neck: 18, neckA: -0.55, neckW: 30, hw: 40, hh: 36, snout: 0.75, tail: 80, tailUp: -30, tailW: 9, tuft: '#8a4f1d',
@@ -51,6 +51,24 @@ const ANIMALS = {
   neshorn: { name: 'Neshorn', diet: 'blad', col: '#a7a39b', dark: '#7d7972', belly: '#c9c5bd', acc: '#f1ead8', plain: true,
     bw: 80, bh: 46, leg: 38, legW: 24, neck: 20, neckA: 0.1, neckW: 42, hw: 46, hh: 34, snout: 1.0, tail: 40, tailUp: -25, tailW: 7, tuft: '#7d7972',
     ears: 'small', nhorn: true, pitch: 0.75 },
+  tiger: { name: 'Tiger', diet: 'kjott', col: '#f08a2c', dark: '#2b2118', far: '#c4641a', belly: '#fff1dc', acc: '#2b2118', plain: true,
+    bw: 66, bh: 36, leg: 42, legW: 18, neck: 18, neckA: -0.55, neckW: 30, hw: 40, hh: 36, snout: 0.75, tail: 85, tailUp: -28, tailW: 10, tuft: '#2b2118',
+    stripes: true, ears: 'round', teeth: true, nose: '#4a2f1a', pitch: 0.75 },
+  gepard: { name: 'Gepard', diet: 'kjott', col: '#f2c466', dark: '#b98a35', belly: '#fff3d6', acc: '#3a2a1a', plain: true,
+    bw: 56, bh: 28, leg: 54, legW: 12, neck: 20, neckA: -0.7, neckW: 22, hw: 30, hh: 27, snout: 0.7, tail: 85, tailUp: -25, tailW: 8, tuft: '#3a2a1a',
+    dots: '#3a2a1a', tear: true, ears: 'round', teeth: true, nose: '#3a2a1a', pitch: 1.35 },
+  leopard: { name: 'Leopard', diet: 'kjott', col: '#e9b24c', dark: '#b98032', belly: '#fbe9c2', acc: '#3a2a1a', plain: true,
+    bw: 60, bh: 34, leg: 40, legW: 16, neck: 18, neckA: -0.55, neckW: 28, hw: 37, hh: 33, snout: 0.75, tail: 88, tailUp: -22, tailW: 9, tuft: '#3a2a1a',
+    rosettes: '#3a2a1a', ears: 'round', teeth: true, nose: '#4a2f1a', pitch: 0.95 },
+  snoleopard: { name: 'Snøleopard', diet: 'kjott', col: '#dfe0dc', dark: '#a9aba8', belly: '#ffffff', acc: '#5b5d63', plain: true,
+    bw: 58, bh: 34, leg: 38, legW: 17, neck: 18, neckA: -0.55, neckW: 28, hw: 37, hh: 33, snout: 0.7, tail: 92, tailUp: -16, tailW: 18, tailEnd: 13,
+    rosettes: '#5b5d63', ears: 'round', teeth: true, nose: '#c98a8a', pitch: 1.0 },
+  panter: { name: 'Svart panter', diet: 'kjott', col: '#3b3b47', dark: '#25252e', belly: '#4d4d5c', acc: '#25252e', plain: true,
+    bw: 60, bh: 33, leg: 42, legW: 16, neck: 18, neckA: -0.55, neckW: 28, hw: 37, hh: 33, snout: 0.75, tail: 88, tailUp: -24, tailW: 9,
+    ears: 'round', teeth: true, nose: '#8a6474', pitch: 0.85 },
+  gaupe: { name: 'Gaupe', diet: 'kjott', col: '#cf9f62', dark: '#9c7038', belly: '#f7e6c8', acc: '#2b2118', plain: true,
+    bw: 48, bh: 30, leg: 46, legW: 14, neck: 16, neckA: -0.6, neckW: 26, hw: 34, hh: 32, snout: 0.65, tail: 20, tailUp: 2, tailW: 13, tailEnd: 9, tuft: '#2b2118',
+    dots: '#7a5326', ruff: true, ears: 'tuft', teeth: true, nose: '#8a5a4a', pitch: 1.3 },
   kanin: { name: 'Kanin', diet: 'blad', col: '#e9d9c4', dark: '#c2ab8d', belly: '#ffffff', acc: '#ffb3c1', plain: true,
     bw: 34, bh: 26, leg: 14, legW: 12, neck: 10, neckA: -0.6, neckW: 22, hw: 30, hh: 28, snout: 0.6, tail: 16, tailUp: 6, tailW: 22, tailEnd: 18,
     ears: 'long', nose: '#ff8fa3', squeak: true, pitch: 2.2 },
@@ -206,6 +224,14 @@ function draw(c, id, o) {
       for (let i = -4; i <= 4; i++) { const x = i * sp.bw * 0.22; c.beginPath(); c.moveTo(x - sp.bw * 0.05, -sp.bh * 1.1); c.quadraticCurveTo(x + sp.bw * 0.09, -sp.bh * 0.3, x - sp.bw * 0.03, sp.bh * (i % 2 ? 0.7 : 0.4)); c.stroke(); }
       c.lineCap = 'round';
     }
+    if (sp.dots || sp.rosettes) {
+      c.fillStyle = c.strokeStyle = sp.dots || sp.rosettes; c.lineWidth = sp.bw * 0.035;
+      for (let gy = -3; gy <= 1; gy++) for (let gx = -4; gx <= 4; gx++) {
+        const x = (gx * 0.21 + (gy & 1) * 0.1) * sp.bw, y = (gy * 0.3 + 0.1 + Math.sin(gx * 2.3) * 0.05) * sp.bh;
+        c.beginPath();
+        if (sp.dots) { c.arc(x, y, sp.bw * 0.038, 0, TAU); c.fill(); } else { c.arc(x, y, sp.bw * 0.055, gx + gy, gx + gy + 4.6); c.stroke(); }
+      }
+    }
     if (sp.patches) {
       c.fillStyle = sp.acc;
       for (const [x, y, s] of [[-0.72, -0.35, 0.17], [-0.38, -0.62, 0.19], [-0.3, 0.05, 0.2], [0.05, -0.4, 0.2], [0.12, 0.3, 0.16], [0.45, -0.62, 0.17], [0.5, 0.0, 0.19], [0.82, -0.3, 0.13], [-0.7, 0.25, 0.13]]) { c.beginPath(); c.ellipse(x * sp.bw, y * sp.bh, s * sp.bw, s * sp.bw * 0.85, x * 3, 0, TAU); c.fill(); }
@@ -242,9 +268,13 @@ function draw(c, id, o) {
   if (sp.ears === 'round') {
     c.fillStyle = C(sp.col); c.beginPath(); c.arc(-hw * 0.2, -hh * 0.5, hh * 0.24, 0, TAU); c.fill();
     if (!sil) { c.fillStyle = sp.dark; c.beginPath(); c.arc(-hw * 0.2, -hh * 0.5, hh * 0.13, 0, TAU); c.fill(); }
-  } else if (sp.ears === 'point') {
+  } else if (sp.ears === 'point' || sp.ears === 'tuft') {
     c.fillStyle = far; tri(c, -hw * 0.08, -hh * 0.3, -1.45, hh * 0.75, hh * 0.45); c.fill();
     c.fillStyle = C(sp.col); tri(c, -hw * 0.26, -hh * 0.25, -1.8, hh * 0.8, hh * 0.5); c.fill();
+    if (sp.ears === 'tuft') {      // gaupa har svarte dusker på ørene
+      c.strokeStyle = C(sp.acc); c.lineWidth = 3.5;
+      for (const [x, y, a] of [[-0.08, -0.3, -1.45], [-0.26, -0.25, -1.8]]) { const ex = hw * x + Math.cos(a) * hh * 0.72, ey = hh * y + Math.sin(a) * hh * 0.72; c.beginPath(); c.moveTo(ex, ey); c.lineTo(ex + Math.cos(a) * hh * 0.22, ey + Math.sin(a) * hh * 0.22); c.stroke(); }
+    }
   } else if (sp.ears === 'long') {
     c.fillStyle = far; c.beginPath(); c.ellipse(hw * 0.02, -hh * 1.0, hh * 0.19, hh * 0.68, 0.12, 0, TAU); c.fill();
     c.fillStyle = C(sp.col); c.beginPath(); c.ellipse(-hw * 0.22, -hh * 1.0, hh * 0.21, hh * 0.72, -0.22, 0, TAU); c.fill();
@@ -258,6 +288,7 @@ function draw(c, id, o) {
     c.fillStyle = C(sp.tuft); for (const x of [-0.12, 0.08]) { c.beginPath(); c.arc(hw * (x - 0.05), -hh * 0.98, 4.5, 0, TAU); c.fill(); }
   }
   if (sp.tusks) { c.fillStyle = C(sp.acc); tri(c, hw * 0.22, hh * 0.28, 0.95, hh * 0.85, hh * 0.2); c.fill(); }
+  if (sp.ruff) { c.fillStyle = C(sp.belly); for (const a of [1.9, 2.3, 2.7]) { tri(c, -hw * 0.12, hh * 0.2, a, hh * 0.62, hh * 0.3); c.fill(); } }
   // underkjeve
   c.save(); c.translate(-hw * 0.1, hh * 0.18); c.rotate(mouth * 0.55);
   c.fillStyle = C(sp.col); jawShape(c, sp); c.fill();
@@ -298,6 +329,7 @@ function draw(c, id, o) {
       c.fillStyle = '#fff'; c.beginPath(); c.arc(ex + er * 0.42, ey - er * 0.25, er * 0.2, 0, TAU); c.fill();
       if (o.sad) { c.strokeStyle = sp.dark; c.lineWidth = 3; c.beginPath(); c.moveTo(ex - er * 1.2, ey - er * 0.9); c.lineTo(ex + er * 0.9, ey - er * 1.5); c.stroke(); }
     }
+    if (sp.tear) { c.strokeStyle = sp.acc; c.lineWidth = 2.5; c.beginPath(); c.moveTo(ex + er * 0.5, ey + er * 0.8); c.quadraticCurveTo(hw * 0.3, hh * 0.12, hw * 0.34 * s, hh * 0.32); c.stroke(); }
     c.fillStyle = 'rgba(255,120,140,.45)'; c.beginPath(); c.ellipse(hw * 0.0, hh * 0.18, hh * 0.16, hh * 0.1, 0, 0, TAU); c.fill();
     if (sp.nose) { c.fillStyle = sp.nose; c.beginPath(); c.ellipse(hw * 0.82 * s, -hh * 0.06, hh * 0.11, hh * 0.09, 0, 0, TAU); c.fill(); }
     else if (!sp.trunk) { c.fillStyle = sp.dark; c.beginPath(); c.arc(hw * 0.72 * s, -hh * 0.08, Math.max(1.6, hh * 0.05), 0, TAU); c.fill(); }
