@@ -1,7 +1,7 @@
 // Laget av tools/dino/build.js – ikke endre her, endre i tools/dino/ og bygg på nytt.
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
 // Flere spill deler samme nettside, så den sletter bare sine egne cacher (prefiks "dinograveren-").
-const CACHE = 'dinograveren-76ca8199c2';
+const CACHE = 'dinograveren-eb5047565b';
 const FILES = [
   './',
   './index.html',
@@ -16,6 +16,31 @@ const FILES = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
+  './voice/all_bones.mp3',
+  './voice/all_found.mp3',
+  './voice/bone1.mp3',
+  './voice/bone2.mp3',
+  './voice/bone3.mp3',
+  './voice/build_go.mp3',
+  './voice/dig_go.mp3',
+  './voice/found_ankylosaurus.mp3',
+  './voice/found_brachiosaurus.mp3',
+  './voice/found_parasaurolophus.mp3',
+  './voice/found_spinosaurus.mp3',
+  './voice/found_stegosaurus.mp3',
+  './voice/found_trex.mp3',
+  './voice/found_triceratops.mp3',
+  './voice/found_velociraptor.mp3',
+  './voice/hello.mp3',
+  './voice/name_ankylosaurus.mp3',
+  './voice/name_brachiosaurus.mp3',
+  './voice/name_parasaurolophus.mp3',
+  './voice/name_spinosaurus.mp3',
+  './voice/name_stegosaurus.mp3',
+  './voice/name_trex.mp3',
+  './voice/name_triceratops.mp3',
+  './voice/name_velociraptor.mp3',
+  './voice/park.mp3',
 ];
 
 self.addEventListener('install', (e) => {
