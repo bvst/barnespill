@@ -18,6 +18,7 @@ const check = (ok, msg) => { if (!ok) { fail.push(msg); console.log('FAIL', msg)
   for (const f of fs.readdirSync(path.join(root, 'js'))) check(listed.includes('js/' + f), 'sw.js misses js/' + f);
   const TS = require('../js/data.js');
   check(JSON.stringify(TS.PHRASES) === JSON.stringify(require('./phrases.json')), 'tools/phrases.json differs from TS.PHRASES');
+  for (const f of fs.readdirSync(path.join(root, 'voice'))) check(listed.includes('voice/' + f), 'sw.js misses voice/' + f);
   for (const k of TS.VOICE_FILES) check(listed.includes('voice/' + k + '.mp3'), 'sw.js misses voice/' + k + '.mp3');
 
   const srv = await serve(8152);
@@ -87,6 +88,7 @@ const check = (ok, msg) => { if (!ok) { fail.push(msg); console.log('FAIL', msg)
     await click('[aria-label=Hjem]');
     await click('.card[data-mode=fritt]'); await wait(100);
     check(await ink('.paper canvas', 0, 0, 1, 1) > 0.01, name + ': the drawing is still there after a visit to the front page');
+    check(await page.evaluate(() => TS.VOICE_FILES.every((k) => TS.audio.hasVoice(k))), name + ': all voice clips are loaded');
     await click('[aria-label=Hjem]');
 
     // ----- Trylletegning -----

@@ -67,7 +67,7 @@ TS.PHRASES = {
   d_sommerfugl: 'Det ble en sommerfugl!'
 };
 
-// Taleklipp som er laget og ligger i voice/ (se tools/make-voice.js). Tom liste: enhetens stemme brukes.
-TS.VOICE_FILES = [];
+// Taleklippene i voice/ er laget med Piper (se tools/make-voice.js). Mangler et klipp, leser enhetens stemme teksten.
+TS.VOICE_FILES = Object.keys(TS.PHRASES);
 
 if (typeof module !== 'undefined') module.exports = TS;
