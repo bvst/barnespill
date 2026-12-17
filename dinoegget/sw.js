@@ -1,7 +1,7 @@
 // Laget av tools/dino/build.js – ikke endre her, endre i tools/dino/ og bygg på nytt.
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
 // Flere spill deler samme nettside, så den sletter bare sine egne cacher (prefiks "dinoegget-").
-const CACHE = 'dinoegget-e84f4b3b75';
+const CACHE = 'dinoegget-b2bf5bd2cb';
 const FILES = [
   './',
   './index.html',
@@ -16,6 +16,35 @@ const FILES = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
+  './voice/big_ankylosaurus.mp3',
+  './voice/big_brachiosaurus.mp3',
+  './voice/big_parasaurolophus.mp3',
+  './voice/big_spinosaurus.mp3',
+  './voice/big_stegosaurus.mp3',
+  './voice/big_trex.mp3',
+  './voice/big_triceratops.mp3',
+  './voice/big_velociraptor.mp3',
+  './voice/bye.mp3',
+  './voice/grow.mp3',
+  './voice/hatched_ankylosaurus.mp3',
+  './voice/hatched_brachiosaurus.mp3',
+  './voice/hatched_parasaurolophus.mp3',
+  './voice/hatched_spinosaurus.mp3',
+  './voice/hatched_stegosaurus.mp3',
+  './voice/hatched_trex.mp3',
+  './voice/hatched_triceratops.mp3',
+  './voice/hatched_velociraptor.mp3',
+  './voice/hello.mp3',
+  './voice/hungry_blad.mp3',
+  './voice/hungry_fisk.mp3',
+  './voice/hungry_kjott.mp3',
+  './voice/more.mp3',
+  './voice/no_blad.mp3',
+  './voice/no_fisk.mp3',
+  './voice/no_kjott.mp3',
+  './voice/pick.mp3',
+  './voice/tap_egg.mp3',
+  './voice/yum.mp3',
 ];
 
 self.addEventListener('install', (e) => {

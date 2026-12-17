@@ -31,7 +31,7 @@ De fire dinosaurspillene deler tegninger, lyd og tale. Den felles koden ligger i
 node tools/dino/build.js        # kopierer felles kode inn i spillene og skriver sw.js på nytt (kjør etter alle endringer)
 node tools/dino/test.js         # spiller gjennom alle fire spillene på tre skjermstørrelser og sjekker offline
 node tools/dino/make-icons.js   # lager app-ikonene
-node tools/dino/make-voice.js   # lager norske taleklipp med ElevenLabs (krever nøkkel)
+node tools/dino/make-voice.js   # lager norske taleklipp med Piper (fri talesyntese, kjører på egen maskin)
 ```
 
 Se [`tools/dino/README.md`](tools/dino/README.md) for mer.

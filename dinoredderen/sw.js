@@ -1,7 +1,7 @@
 // Laget av tools/dino/build.js – ikke endre her, endre i tools/dino/ og bygg på nytt.
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
 // Flere spill deler samme nettside, så den sletter bare sine egne cacher (prefiks "dinoredderen-").
-const CACHE = 'dinoredderen-b3e7912231';
+const CACHE = 'dinoredderen-afa12d0d86';
 const FILES = [
   './',
   './index.html',
@@ -16,6 +16,16 @@ const FILES = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
+  './voice/awake.mp3',
+  './voice/boulder.mp3',
+  './voice/bridge.mp3',
+  './voice/fixed.mp3',
+  './voice/gap.mp3',
+  './voice/gap_rock.mp3',
+  './voice/hello.mp3',
+  './voice/home.mp3',
+  './voice/home_all.mp3',
+  './voice/sleeper.mp3',
 ];
 
 self.addEventListener('install', (e) => {

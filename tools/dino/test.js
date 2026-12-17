@@ -121,6 +121,9 @@ const PLAY = {
     const dir = path.join(ROOT, g.id), sw = fs.readFileSync(path.join(dir, 'sw.js'), 'utf8');
     const listed = [...sw.matchAll(/'\.\/([^']+)'/g)].map((m) => m[1]);
     for (const f of listed) check(fs.existsSync(path.join(dir, f)), `${g.id}: sw.js nevner en fil som mangler: ${f}`);
+    const keys = [...fs.readFileSync(path.join(dir, 'js', 'phrases.js'), 'utf8').matchAll(/^\s*"?(\w+)"?: ['"]/gm)].map((m) => m[1]);
+    check(keys.length > 5, `${g.id}: fant ikke taletekstene`);
+    for (const k of keys) check(listed.includes(`voice/${k}.mp3`), `${g.id}: teksten «${k}» mangler taleklipp – kjør node tools/dino/make-voice.js og build.js`);
     for (const f of ['core.js', 'dino.js']) check(fs.readFileSync(path.join(dir, 'js', f), 'utf8') === fs.readFileSync(path.join(__dirname, f), 'utf8'), `${g.id}: js/${f} er utdatert – kjør node tools/dino/build.js`);
     for (const [name, w, h] of SIZES) {
       const tag = g.id + ' ' + name;
