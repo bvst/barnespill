@@ -1,16 +1,23 @@
 'use strict';
 /* Dinograveren – grav fram bein fra dinosaurer og andre dyr, sett sammen skjelettet og fyll dyreparken.
-   Parken har tre innhegninger med gjerder mellom. Kjøttetere og planteetere må bo hver for seg. */
+   Parken har innhegninger med gjerder mellom. Rovdyr jager planteetere og slåss med andre rovdyr, så hvert
+   rovdyr må ha sin egen innhegning. Med 🍖-valget på forsiden kan rovdyrene også spise dyrene de får tak i. */
 (function () {
 const K = DINO.core, A = DINO.art;
 const { c, V, TAU, clamp, lerp, ease, rnd, pick, dist } = K;
 const SP = DINO.SPECIES, IDS = DINO.IDS, PARTS = DINO.PARTS;
 const KEY = 'dinograveren_v1';
-const S = K.load(KEY, { found: [], toldAll: false, toldAnimals: false, zone: {} });
-// Rekkefølgen man finner dyrene i: annenhver dinosaur og annet dyr.
-const ALL = []; IDS.forEach((id, i) => { ALL.push(id); if (DINO.ANIMAL_IDS[i]) ALL.push(DINO.ANIMAL_IDS[i]); });
-const NZ = 3;                                             // antall innhegninger
-const meat = (id) => SP[id].diet !== 'blad';              // kjøttetere (og fiskeetere) jager planteeterne
+const S = K.load(KEY, { found: [], toldAll: false, toldAnimals: false, zone: {}, pens: 3, eat: false });
+// Rekkefølgen man finner dyrene i: annenhver dinosaur og annet dyr, med kattedyrene tidlig.
+const ALL = ['trex', 'love', 'triceratops', 'tiger', 'stegosaurus', 'gepard', 'brachiosaurus', 'sebra', 'ankylosaurus', 'leopard', 'velociraptor', 'elefant',
+  'parasaurolophus', 'ulv', 'spinosaurus', 'sjiraff', 'gaupe', 'krokodille', 'snoleopard', 'neshorn', 'panter', 'kanin'];
+for (const id of IDS.concat(DINO.ANIMAL_IDS)) if (!ALL.includes(id)) ALL.push(id);
+S.found = S.found.filter((id) => SP[id]);
+const meat = (id) => SP[id].diet !== 'blad';              // rovdyr: kjøttetere og fiskeetere
+// Parken får flere innhegninger etter hvert som man finner rovdyr: ett til hvert rovdyr, ett til planteeterne og ett ledig.
+// [antall, bortover, nedover] når skjermen ligger; på høykant byttes bortover og nedover.
+const GRIDS = [[3, 3, 1], [6, 3, 2], [8, 4, 2], [10, 5, 2], [12, 4, 3], [15, 5, 3]];
+function pensNeeded() { const n = S.found.filter(meat).length + 2; return (GRIDS.find((g) => g[0] >= n) || GRIDS[GRIDS.length - 1])[0]; }
 const FOOD = { kjott: '🍖', blad: '🌿', fisk: '🐟' };
 function voice(id, vol) { if (SP[id].squeak) K.sfx.squeak(); else K.roar(SP[id].pitch, vol); }
 const save = () => K.save(KEY, S);
@@ -162,19 +169,22 @@ function drawAlive() {
 function aliveBtn(L) { const r = clamp(u() * 0.075, 34, 54), side = L.trayH < 160; return { r, side, x: side ? V.W - V.safe.right - r - 20 : V.W / 2, y: side ? L.trayY + L.trayH * 0.5 : L.trayY + L.trayH * 0.72 }; }
 // ---------- Dyreparken med innhegninger ----------
 function startPark() {
+  const grew = pensNeeded() > S.pens;
+  if (grew) { S.pens = pensNeeded(); save(); }
   // Et nytt dyr som ikke har fått plass ennå, venter ved gjerdet til barnet drar det inn i en innhegning.
   const unz = S.found.filter((id) => S.zone[id] == null);
   let newId = null;
   if (unz.length === 1 && unz[0] === S.found[S.found.length - 1]) newId = unz[0];
-  else if (unz.length) { S.found.forEach((id, i) => { if (S.zone[id] == null) S.zone[id] = i % NZ; }); save(); }   // samling fra før innhegningene kom
+  else if (unz.length) { S.found.forEach((id, i) => { if (S.zone[id] == null) S.zone[id] = i % S.pens; }); save(); }   // samling fra før innhegningene kom
   park = { dinos: S.found.map((id, i) => ({ id, zone: id === newId ? -1 : S.zone[id], fx: rnd(0, 1), fy: ((i * 3) % 8) / 7, tx: rnd(0, 1), ty: rnd(0, 1), dir: Math.random() < 0.5 ? -1 : 1,
-      walk: rnd(0, 6), moving: 0, pause: rnd(0, 3), roarT: 9, snapT: 0, fleeT: 0, happyT: 0, ph: i * 1.3 })),
-    conf: [false, false, false], any: false, nagT: 0, growlT: 1.5, idle: 0 };
+      walk: rnd(0, 6), moving: 0, pause: rnd(0, 3), roarT: 9, snapT: 0, fleeT: 0, happyT: 0, caught: 0, ph: i * 1.3 })),
+    conf: [], any: false, nagT: 0, growlT: 1.5, idle: 0, ate: false };
   park.newcomer = park.dinos.find((d) => d.zone < 0) || null;
   go('park');
   const say = [];
   if (ALL.every((id) => S.found.includes(id)) && !S.toldAnimals) { S.toldAnimals = S.toldAll = true; save(); say.push('all_animals'); K.confetti(); K.sfx.fanfare(); }
   else if (IDS.every((id) => S.found.includes(id)) && !S.toldAll) { S.toldAll = true; save(); say.push('all_found'); K.confetti(); K.sfx.fanfare(); }
+  if (grew) say.push('new_pens');
   if (park.newcomer) say.push('place_new', meat(newId) ? 'place_kjott' : 'place_blad'); else if (!say.length) say.push('park');
   K.sayAfter(say);
 }
@@ -183,37 +193,37 @@ function parkLayout() {
   let barH = clamp(u() * 0.11, 50, 78);
   const rows = aw / n < 36 ? 2 : 1, per = Math.ceil(n / rows);          // på smale skjermer står samlingen i to rader
   if (rows === 2) barH *= 0.8;
-  const barAll = barH * rows, gy = V.safe.top + barAll + 16 + (V.H - V.safe.top - barAll) * 0.2;
-  const r = clamp(u() * 0.085, 36, 60), bot = V.H - V.safe.bottom, cols = V.W >= V.H * 1.1;
-  // På tvers står innhegningene ved siden av hverandre, på høykant bak hverandre.
-  return { barH, rows, per, bw: Math.min(aw, per * barH * 1.05), gy, r, bot, cols, zw: V.W / NZ, zh: (bot - gy) / NZ,
-    bx: V.W - V.safe.right - r - 16, by: bot - r - 16, s: clamp(Math.min((bot - gy) / 620, V.W / 1000), 0.25, 0.85) * (cols ? 0.85 : 1) };
+  const g = GRIDS.find((q) => q[0] === S.pens) || GRIDS[0], land = V.W >= V.H * 1.1, gc = land ? g[1] : g[2], gr = land ? g[2] : g[1];
+  const barAll = barH * rows, gy = V.safe.top + barAll + 16 + (V.H - V.safe.top - barAll) * (g[0] > 3 ? 0.13 : 0.2);
+  const r = clamp(u() * 0.085, 36, 60), bot = V.H - V.safe.bottom, zw = V.W / gc, zh = (bot - gy) / gr;
+  return { barH, rows, per, bw: Math.min(aw, per * barH * 1.05), gy, r, bot, gc, gr, zw, zh, n: g[0],
+    bx: V.W - V.safe.right - r - 16, by: bot - r - 16, s: clamp(Math.min(zw / 520, zh / 300), 0.16, 0.8) };
 }
-function zoneRect(i, L) { return L.cols ? { x: i * L.zw, y: L.gy, w: L.zw, h: L.bot - L.gy } : { x: 0, y: L.gy + i * L.zh, w: V.W, h: L.zh }; }
+function zoneRect(i, L) { return { x: (i % L.gc) * L.zw, y: L.gy + Math.floor(i / L.gc) * L.zh, w: L.zw, h: L.zh }; }
 // Området dyrene kan gå i inne i en innhegning: (x0, y0) er hjørnet, (sx, sy) er størrelsen.
-function zoneSpan(i, L) { const z = zoneRect(i, L); return L.cols ? { x0: z.x + z.w * 0.15, sx: z.w * 0.7, y0: z.y + z.h * 0.34, sy: z.h * 0.62 } : { x0: V.W * 0.08, sx: V.W * 0.84, y0: z.y + z.h * 0.56, sy: z.h * 0.38 }; }
-function zoneAt(x, y, L) { return clamp(Math.floor(L.cols ? x / L.zw : (y - L.gy) / L.zh), 0, NZ - 1); }
+function zoneSpan(i, L) { const z = zoneRect(i, L), k = L.gr === 1 ? 0.34 : 0.5; return { x0: z.x + z.w * 0.16, sx: z.w * 0.68, y0: z.y + z.h * k, sy: z.h * (0.95 - k) }; }
+function zoneAt(x, y, L) { return clamp(Math.floor((y - L.gy) / L.zh), 0, L.gr - 1) * L.gc + clamp(Math.floor(x / L.zw), 0, L.gc - 1); }
 function zoneCenter(i, L) { const z = zoneSpan(i, L); return { x: z.x0 + z.sx / 2, y: z.y0 + z.sy / 2 }; }
 function dinoPos(d, L) {
   const fit = Math.min(1, 300 / A.bounds(SP[d.id]).h + 0.25);
   if (d.held) return { x: d.hx, y: d.hy, s: L.s * fit * 1.1 };
-  if (d.zone < 0) return { x: V.W / 2, y: L.gy + 4, s: L.s * fit };
+  if (d.zone < 0) return { x: V.W / 2, y: L.gy + 4, s: Math.max(L.s, 0.3) * fit };
   const z = zoneSpan(d.zone, L), x = z.x0 + d.fx * z.sx, y = z.y0 + d.fy * z.sy;
-  return { x, y, s: L.s * fit * lerp(0.78, 1.1, clamp((y - L.gy) / (L.bot - L.gy), 0, 1)) };
+  return { x, y, s: L.s * fit * lerp(0.9, 1.08, clamp((y - L.gy) / (L.bot - L.gy), 0, 1)) };
 }
 const members = (i, skip) => park.dinos.filter((d) => d.zone === i && !d.held && d !== skip);
-// Kan dyret bo i innhegningen uten at noen blir jaget?
-const fits = (d, i) => members(i, d).every((q) => meat(q.id) === meat(d.id));
+// Kan dyret bo i innhegningen uten bråk? Planteetere kan bo sammen, et rovdyr må bo alene.
+const fits = (d, i) => { const m = members(i, d); return meat(d.id) ? m.length === 0 : m.every((q) => !meat(q.id)); };
 // Det neste lure flyttet (brukes til hjelpehånden): det nye dyret, eller et dyr fra en innhegning med bråk.
 function bestMove() {
   let d = park.newcomer;
   if (!d) {
     const i = park.conf.indexOf(true); if (i < 0) return null;
     const m = members(i), pr = m.filter((q) => meat(q.id)), pl = m.filter((q) => !meat(q.id));
-    d = pr.length <= pl.length ? pr[0] : pl[0];
+    d = pr.length > 1 || pl.length > 1 ? pr[0] : pl[0];
   }
-  const zs = [0, 1, 2].filter((i) => i !== d.zone);
-  const score = (i) => { const m = members(i, d); return fits(d, i) ? (m.length ? 100 - m.length : 50) : -m.filter((q) => meat(q.id) !== meat(d.id)).length; };
+  const zs = []; for (let i = 0; i < S.pens; i++) if (i !== d.zone) zs.push(i);
+  const score = (i) => { const m = members(i, d); return fits(d, i) ? (m.length ? 100 - m.length : 50) : -m.length; };
   return { d, zone: zs.sort((a, b) => score(b) - score(a))[0] };
 }
 const slowMax = 50;
@@ -227,28 +237,44 @@ function stepTo(d, tx, ty, sp, dt, z) {
 function updatePark(dt) {
   const P = park, L = parkLayout(); P.idle += dt;
   const slow = 40 * L.s + 12, fast = 100 * L.s + 35;      // jakten går ikke fortere enn at et barn rekker å ta tak i dyrene
-  let any = false;
-  for (let i = 0; i < NZ; i++) {
+  let any = false, hunt = false;
+  for (let i = 0; i < S.pens; i++) {
     const m = members(i), z = zoneSpan(i, L), preds = m.filter((d) => meat(d.id)), prey = m.filter((d) => !meat(d.id));
-    const conf = P.conf[i] = preds.length > 0 && prey.length > 0; any = any || conf;
+    const conf = P.conf[i] = preds.length > 0 && m.length > 1; any = any || conf; hunt = hunt || (conf && prey.length > 0);
     const px = (a, b) => Math.hypot((a.fx - b.fx) * z.sx, (a.fy - b.fy) * z.sy);
     for (const d of m) {
+      if (d.gone) continue;
       d.roarT += dt; d.happyT -= dt; d.moving = 0; d.chase = d.scared = false;
       if (!conf) {
+        d.caught = 0;
         if (d.pause > 0) { d.pause -= dt; continue; }
         if (stepTo(d, d.tx, d.ty, slow, dt, z) || Math.random() < dt * 0.1) { d.pause = rnd(1, 3.5); d.tx = rnd(0, 1); d.ty = rnd(0, 1); }
       } else if (meat(d.id)) {
-        // Kjøtteteren løper etter nærmeste planteeter og glefser, men får aldri tak i den.
+        // Rovdyret går løs på det nærmeste dyret: planteetere jager det, andre rovdyr slåss det med.
         d.chase = true; d.pause = 0;
         if (d.snapT > 0) { d.snapT -= dt; continue; }
-        const t = prey.slice().sort((a, b) => px(d, a) - px(d, b))[0];
+        const t = m.filter((q) => q !== d && !q.gone).sort((a, b) => (meat(a.id) - meat(b.id)) || (px(d, a) - px(d, b)))[0];
+        if (!t) continue;
         stepTo(d, t.fx, t.fy, fast, dt, z);
-        if (px(d, t) < 60 * L.s + 24) {
+        if (px(d, t) > 60 * L.s + 24) continue;
+        const p = dinoPos(t, L), q = dinoPos(d, L);
+        if (meat(t.id)) {
+          // to rovdyr braker sammen og spretter fra hverandre igjen
+          d.snapT = 1; t.snapT = 1.2; d.roarT = t.roarT = 0; K.sfx.crack(); K.sfx.stomp();
+          K.burst((p.x + q.x) / 2, (p.y + q.y) / 2 - 50 * p.s, 6, { chars: ['💥', '💢', '💨'], size: 34, g: 100, sp: 170 });
+          const dx = d.fx >= t.fx ? 1 : -1; d.fx = clamp(d.fx + dx * 0.22, 0, 1); t.fx = clamp(t.fx - dx * 0.22, 0, 1);
+        } else if (S.eat && ++t.caught >= 2) {
+          // spisevalget er på: andre gang rovdyret når fram, spiser det dyret, og det må graves fram på nytt
+          t.gone = true; P.ate = true; d.snapT = 2; d.happyT = 2.5; d.roarT = 0.3;
+          K.sfx.chomp(); setTimeout(K.sfx.chomp, 180); setTimeout(K.sfx.chomp, 360);
+          K.burst(p.x, p.y - 40 * p.s, 9, { chars: ['🦴', '💨'], size: 30, g: 350, sp: 200 });
+          S.found = S.found.filter((id) => id !== t.id); delete S.zone[t.id]; save(); K.say('eaten');
+        } else {
           d.snapT = 0.8; t.roarT = 0; t.fleeT = 0; K.sfx.squeak();
-          const p = dinoPos(t, L); K.burst(p.x, p.y - 60 * p.s, 5, { chars: ['💦'], size: 26, g: 300, sp: 180 });
+          K.burst(p.x, p.y - 60 * p.s, 5, { chars: ['💦'], size: 26, g: 300, sp: 180 });
         }
       } else {
-        // Planteeteren flykter dit det er lengst til kjøtteterne.
+        // Planteeteren flykter dit det er lengst til rovdyrene.
         d.scared = true; d.pause = 0; d.fleeT -= dt;
         if (d.fleeT <= 0) {
           let best = -1;
@@ -260,10 +286,11 @@ function updatePark(dt) {
     }
     if (conf && (P.growlT -= dt) <= 0) { P.growlT = rnd(2.6, 4); voice(pick(preds).id, 0.22); }
   }
-  for (const d of P.dinos) if (d.held || d.zone < 0) { d.roarT += dt; d.walk += dt * 9; d.moving = d.held ? 1 : 0; d.chase = d.scared = false; }
-  if (any && !P.any) { P.nagT = 0; }
-  if (any) { P.nagT -= dt; if (P.nagT <= 0 && !K.speaking() && !drag) { P.nagT = 20; K.sayAfter('chase'); } }
-  if (!any && P.any && !P.newcomer && !drag) {
+  if (P.dinos.some((d) => d.gone)) P.dinos = P.dinos.filter((d) => !d.gone);
+  for (const d of P.dinos) if (d.held || d.zone < 0) { d.roarT += dt; d.walk += dt * 9; d.moving = d.held ? 1 : 0; d.chase = d.scared = false; d.caught = 0; }
+  if (any && !P.any) { P.nagT = 0; P.ate = false; }
+  if (any) { P.nagT -= dt; if (P.nagT <= 0 && !K.speaking() && !drag) { P.nagT = 20; K.sayAfter(hunt ? 'chase' : 'fight'); } }
+  if (!any && P.any && !P.newcomer && !drag && !P.ate) {
     // Fred i alle innhegningene
     K.say('peace'); K.sfx.ding();
     for (const d of P.dinos) { d.happyT = 3; d.pause = 1.2; const p = dinoPos(d, L); K.burst(p.x, p.y - 80 * p.s, 3, { chars: ['💚', '✨'], size: 28, g: -60, sp: 90, life: 1.4 }); }
@@ -274,7 +301,7 @@ function drop(d, x, y) {
   const L = parkLayout(), was = d.zone;
   d.held = false; d.zone = zoneAt(x, y, L);
   const z = zoneSpan(d.zone, L);
-  d.fx = clamp((x - z.x0) / z.sx, 0, 1); d.fy = clamp((y - z.y0) / z.sy, 0, 1); d.tx = d.fx; d.ty = d.fy; d.pause = 1; d.fleeT = 0; d.snapT = 0.5;
+  d.fx = clamp((x - z.x0) / z.sx, 0, 1); d.fy = clamp((y - z.y0) / z.sy, 0, 1); d.tx = d.fx; d.ty = d.fy; d.pause = 1; d.fleeT = 0; d.snapT = 0.5; d.caught = 0;
   S.zone[d.id] = d.zone; save(); park.idle = 0;
   if (park.newcomer === d) park.newcomer = null;
   const p = dinoPos(d, L);
@@ -291,35 +318,31 @@ function drawPark() {
   A.scene(c, V.W, V.H, L.gy, V.t, {});
   A.palm(c, V.W * 0.06, L.gy + 4, L.s * 1.5, V.t); A.palm(c, V.W * 0.95, L.gy + 6, L.s * 1.8, V.t + 2);
   for (let i = 0; i < 6; i++) A.fern(c, V.W * (0.12 + i * 0.16), L.gy + 4, L.s * 1.3, V.t);
-  // bakken i hver innhegning: egen farge, rød når noen blir jaget, og grønn/rød mens man bærer et dyr
-  for (let i = 0; i < NZ; i++) {
-    const z = zoneRect(i, L);
-    // på tvers heller gjerdene litt utover, så bakken følger dem
-    const lean = (j) => (L.cols && j > 0 && j < NZ ? (j - NZ / 2) * V.W * 0.03 : 0), y1 = z.y + z.h + V.safe.bottom;
-    const fill = () => { c.beginPath(); c.moveTo(z.x - lean(i), z.y); c.lineTo(z.x + z.w - lean(i + 1), z.y); c.lineTo(z.x + z.w + lean(i + 1), y1); c.lineTo(z.x + lean(i), y1); c.closePath(); c.fill(); };
-    if (ZONE_TINT[i]) { c.fillStyle = ZONE_TINT[i]; fill(); }
+  // bakken i hver innhegning: egen farge, rød når det er bråk, og grønn/rød mens man bærer et dyr
+  for (let i = 0; i < L.n; i++) {
+    const z = zoneRect(i, L), tint = ZONE_TINT[(i % L.gc + Math.floor(i / L.gc)) % 3], h = z.h + (Math.floor(i / L.gc) === L.gr - 1 ? V.safe.bottom : 0);
+    if (tint) { c.fillStyle = tint; c.fillRect(z.x, z.y, z.w, h); }
     let col = null;
     if (held) col = fits(held, i) ? 'rgba(90,220,90,' : 'rgba(255,70,50,';
     else if (P.conf[i]) col = 'rgba(255,70,50,';
-    if (col) { c.fillStyle = col + (0.2 + Math.sin(V.t * 5) * 0.07) + ')'; fill(); }
+    if (col) { c.fillStyle = col + (0.2 + Math.sin(V.t * 5) * 0.07) + ')'; c.fillRect(z.x, z.y, z.w, h); }
   }
-  const ph = (y) => clamp((L.bot - L.gy) * lerp(0.075, 0.13, (y - L.gy) / (L.bot - L.gy)), 16, 72);
-  fenceRow(L.gy + 8, ph(L.gy + 8), -10, V.W + 10);
+  const ph = clamp(L.zh * 0.17, 14, 60);
+  fenceRow(L.gy + 8, ph, -10, V.W + 10);
   // dyr og gjerder tegnes bakfra og framover
   const items = [];
-  if (L.cols) {
-    for (let i = 1; i < NZ; i++) {
-      const n = Math.max(4, Math.round((L.bot - L.gy) / 44)), lean = (i - NZ / 2) * V.W * 0.03;
-      const at = (j) => { const k = j / n, y = lerp(L.gy + 8, V.H + 10, k); return { x: i * L.zw + lean * (k * 2 - 1), y, h: ph(y) }; };
-      for (let j = 0; j <= n; j++) { const a = at(j), b = j < n ? at(j + 1) : null; items.push({ y: a.y, draw() { A.fencePost(c, a.x, a.y, a.h, b && b.x, b && b.y, b && b.h); } }); }
-    }
-  } else for (let i = 1; i < NZ; i++) { const y = L.gy + i * L.zh; items.push({ y, draw() { fenceRow(y, ph(y), -10, V.W + 10); } }); }
+  for (let i = 1; i < L.gc; i++) {
+    const n = Math.max(4, Math.round((L.bot - L.gy) / (ph * 1.1)));
+    const at = (j) => ({ x: i * L.zw, y: lerp(L.gy + 8, V.H + 10, j / n) });
+    for (let j = 0; j <= n; j++) { const a = at(j), b = j < n ? at(j + 1) : null; items.push({ y: a.y, draw() { A.fencePost(c, a.x, a.y, ph, b && b.x, b && b.y, ph); } }); }
+  }
+  for (let i = 1; i < L.gr; i++) { const y = L.gy + i * L.zh; items.push({ y: y + 0.5, draw() { fenceRow(y, ph, -10, V.W + 10); } }); }
   for (const d of P.dinos) {
     if (d.held || d.zone < 0) continue;
     const p = dinoPos(d, L); items.push({ y: p.y, draw() { drawDino(d, p); } });
   }
   items.sort((a, b) => a.y - b.y); for (const it of items) it.draw();
-  for (let i = 0; i < NZ; i++) if (P.conf[i] && !held) { const z = zoneRect(i, L); K.emoji('❗', z.x + z.w / 2, z.y + (L.cols ? z.h * 0.16 : z.h * 0.2) + Math.sin(V.t * 6) * 5, clamp(u() * 0.07, 30, 54)); }
+  for (let i = 0; i < L.n; i++) if (P.conf[i] && !held) { const z = zoneRect(i, L); K.emoji('❗', z.x + z.w / 2, z.y + z.h * 0.2 + Math.sin(V.t * 6) * 5, clamp(Math.min(u() * 0.07, z.h * 0.3), 24, 54)); }
   // samlingen øverst
   const cw = L.bw / L.per, bx = V.W / 2 - L.bw / 2, by = V.safe.top + 10;
   c.fillStyle = 'rgba(255,250,240,.9)'; K.rr(bx, by, L.bw, L.barH * L.rows, L.barH / 2); c.fill();
@@ -362,14 +385,19 @@ function drawTitle() {
   c.fillStyle = '#d3ad68'; for (let i = 0; i < 9; i++) { c.beginPath(); c.ellipse(V.W * ((i * 0.137 + 0.05) % 1), gy + 20 + (i % 4) * (V.H - gy) * 0.22, 60, 9, 0, 0, TAU); c.fill(); }
   const b = A.bounds(SP.trex), s = Math.min(V.W * 0.7 / b.w, V.H * 0.3 / b.h);
   c.save(); c.translate(V.W / 2 - b.cx * s, gy + 10); c.scale(s, s); A.drawSkeleton(c, 'trex'); c.restore();
-  // en løve og en kanin titter fram, så man ser at det er flere slags dyr å finne
+  // en løve og en tiger titter fram, så man ser at det er flere slags dyr å finne
   const as = clamp(u() / 900, 0.3, 0.75);
-  for (const [id, x, dir] of [['love', 0.16, 1], ['kanin', 0.87, -1]]) { c.save(); c.translate(V.W * x, gy + 6); c.scale(as * dir, as); A.draw(c, id, { t: V.t, blink: (V.t % 3.1) < 0.12 }); c.restore(); }
+  for (const [id, x, dir] of [['love', 0.16, 1], ['tiger', 0.86, -1]]) { c.save(); c.translate(V.W * x, gy + 6); c.scale(as * dir, as); A.draw(c, id, { t: V.t, blink: (V.t % 3.1) < 0.12 }); c.restore(); }
   K.title('Dinograveren', V.W / 2, V.safe.top + V.H * 0.14, clamp(u() * 0.13, 36, 84), '#a8571c', V.W * 0.9);
   K.emoji('⛏️', V.W / 2 + Math.sin(V.t * 2) * 6, V.safe.top + V.H * 0.27, clamp(u() * 0.09, 30, 60), Math.sin(V.t * 4) * 0.25);
   K.button(V.W / 2, V.H * 0.86 - V.safe.bottom, clamp(u() * 0.1, 40, 64), '▶', { col: '#5bbd4e', pulse: true });
   K.drawSound();
+  // valg for voksne: skal rovdyrene kunne spise de andre dyrene?
+  const e = eatBtn(); K.button(e.x, e.y, e.r, null, { col: S.eat ? '#ffd9a0' : '#fffaf0' });
+  c.globalAlpha = S.eat ? 1 : 0.4; K.emoji('🍖', e.x, e.y, e.r * 1.05); c.globalAlpha = 1;
+  if (!S.eat) { c.strokeStyle = '#e0483a'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(e.x - e.r * 0.6, e.y + e.r * 0.6); c.lineTo(e.x + e.r * 0.6, e.y - e.r * 0.6); c.stroke(); }
 }
+function eatBtn() { const r = 24; return { x: V.W - V.safe.right - r - 12, y: V.safe.top + r * 3 + 24, r }; }
 
 // ---------- Løkke og trykk ----------
 V.onResize = () => { if (scene === 'dig' && dig && (dig.sand.width !== V.W || dig.sand.height !== V.H)) startDig(dig.id, dig.pieces); };
@@ -401,6 +429,7 @@ K.run({
   down(x, y) {
     if (scene === 'title') {
       if (K.soundHit(x, y)) return;
+      const e = eatBtn(); if (K.hit(x, y, e.x, e.y, e.r)) { S.eat = !S.eat; save(); K.sfx.tap(); K.say(S.eat ? 'eat_on' : 'eat_off'); return; }
       K.sfx.pop(); if (S.found.length) startPark(); else { startDig(); }
     } else if (scene === 'dig') { drag = { x, y }; scratch(x, y, x, y); }
     else if (scene === 'build') {
@@ -444,5 +473,5 @@ K.run({
   },
 });
 K.setTitle(true);
-DINO.game = { get scene() { return scene; }, get dig() { return dig; }, get build() { return build; }, get park() { return park; }, get st() { return st; }, S, ALL, buildLayout, parkLayout, dinoPos, zoneCenter, startPark, meat };
+DINO.game = { get scene() { return scene; }, get dig() { return dig; }, get build() { return build; }, get park() { return park; }, get st() { return st; }, S, ALL, buildLayout, parkLayout, dinoPos, zoneCenter, startPark, meat, eatBtn };
 })();
