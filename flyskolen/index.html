@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Flyskolen</title>
+<meta name="description" content="Bygg og fly propellfly, passasjerfly og jagerfly – og se hvordan fly virker!">
+<meta name="theme-color" content="#6EC1F5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flyskolen">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="title">
+<canvas id="game"></canvas>
+<div id="safe"></div>
+<a id="back" href="../" aria-label="Alle spill">Alle spill</a>
+<script src="js/data.js"></script>
+<script src="js/voicelist.js"></script>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/home.js"></script>
+<script src="js/flight.js"></script>
+<script src="js/explain.js"></script>
+<script>
+  FLY.ui.start('home');
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+</script>
+</body>
+</html>

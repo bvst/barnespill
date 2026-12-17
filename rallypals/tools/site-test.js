@@ -13,7 +13,7 @@ const serve = require('./serve');
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const base = 'http://localhost:8125/';
-  const GAMES = ['dyrelopet/', 'rallypals/', 'dyrepasseren/', 'togbyggeren/', 'tegnestua/', 'dinograveren/', 'dinoegget/', 'dinotrampen/', 'dinoredderen/'];
+  const GAMES = ['dyrelopet/', 'rallypals/', 'dyrepasseren/', 'togbyggeren/', 'tegnestua/', 'dinograveren/', 'dinoegget/', 'dinotrampen/', 'dinoredderen/', 'flyskolen/'];
 
   // an old service worker at the site root (like the earlier deploy) must retire itself
   await page.goto(base);
