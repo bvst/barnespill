@@ -23,7 +23,7 @@ På forsiden, under lydknappen, er det en knapp med 🍖. Vanligvis er den av (s
 Det er 22 dyr å finne, annenhver dinosaur og annet dyr, med kattedyrene tidlig: Tyrannosaurus rex, løve, Triceratops, tiger, Stegosaurus, gepard, Brachiosaurus, sebra, Ankylosaurus, leopard, Velociraptor, elefant, Parasaurolophus, ulv, Spinosaurus, sjiraff, gaupe, krokodille, snøleopard, neshorn, svart panter og kanin. Når alle er funnet, kan man fortsette å grave, og da dukker det opp tilfeldige dyr. Samlingen lagres på enheten.
 
 ## Lyd og tale
-Spillet snakker norsk, så barnet trenger ikke å kunne lese. Tekstene står i `js/phrases.js`, og taleklippene ligger i `voice/`. De er laget med Piper, en fri norsk talesyntese. Endrer du en tekst, lager du klippet på nytt slik det står i [`tools/dino/README.md`](../tools/dino/README.md). Klippene for de nye dyrene og innhegningene venter på gjennomlytting i `tools/dino/venter/dinograveren/`; til de er godkjent, leser enhetens norske stemme de tekstene. Lyden kan slås av med 🔊 på forsiden.
+Spillet snakker norsk, så barnet trenger ikke å kunne lese. Tekstene står i `js/phrases.js`, og taleklippene ligger i `voice/`. De er laget med Piper, en fri norsk talesyntese. Endrer du en tekst, lager du klippet på nytt slik det står i [`tools/dino/README.md`](../tools/dino/README.md). Lyden kan slås av med 🔊 på forsiden.
 
 ## Offline og installasjon
 Det fungerer på samme måte som de andre spillene: åpne adressen én gang med nett, og legg spillet til på Hjem-skjermen. All grafikk er tegnet med kode. Spillet virker både på høykant og på tvers.
