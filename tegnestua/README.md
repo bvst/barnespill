@@ -24,16 +24,18 @@ Fem tegnespill i én app, for barn fra omtrent 3–6 år som elsker å tegne. De
 Tegningene lagres bare på enheten (`localStorage`). De forsvinner hvis nettleserdata slettes.
 
 ## Lyd og tale
-Spillet bruker taleklipp fra `voice/` hvis de finnes, ellers enhetens egen norske talesyntese (iPad og iPhone har en norsk stemme). Tekstene står i `js/data.js` (`TS.PHRASES`) og i `tools/phrases.json`. Taleklippene er ikke laget ennå. Slik lager du dem med ElevenLabs:
+Taleklippene ligger i `voice/` og er laget med [Piper](https://github.com/OHF-Voice/piper1-gpl), en gratis talesyntese som kjører på egen maskin (norsk stemme «talesyntese»). Tekstene står i `js/data.js` (`TS.PHRASES`) og i `tools/phrases.json`. Mangler et klipp, leser enhetens egen norske stemme teksten i stedet. Slik lager du klipp for nye eller endrede tekster:
 
 ```sh
-ELEVENLABS_API_KEY=... node tools/make-voice.js   # lager bare klippene som mangler
+pip install piper-tts        # trenger også ffmpeg og stemmefilene, se toppen av tools/make-voice.js
+PIPER_MODEL=/sti/til/no_NO-talesyntese-medium.onnx node tools/make-voice.js            # bare klippene som mangler
+PIPER_MODEL=/sti/til/no_NO-talesyntese-medium.onnx node tools/make-voice.js saved n1   # lag disse på nytt
 ```
 
-Legg deretter navnene til i `TS.VOICE_FILES` i `js/data.js` og filene i `FILES` i `sw.js`, og øk versjonen i `sw.js`. Knappen 🔊 nederst på forsiden slår lyden av og på.
+Skriptet oppdaterer listen over klipp i `sw.js`. Øk versjonen i `sw.js` etterpå. `node tools/test.js` sjekker at listene stemmer med filene. Knappen 🔊 nederst på forsiden slår lyden av og på.
 
 ## Offline og installasjon
-Det fungerer på samme måte som de andre spillene: åpne adressen én gang med nett, og legg spillet til på Hjem-skjermen. All grafikk er tegnet med kode. **Øk versjonen i `CACHE`** i `sw.js` når du endrer filer. Spillet virker både på høykant og på tvers.
+Det fungerer på samme måte som de andre spillene: åpne adressen én gang med nett, og legg spillet til på Hjem-skjermen. All grafikk er tegnet med kode, og service workeren (`sw.js`) lagrer også taleklippene. **Øk versjonen i `CACHE`** i `sw.js` når du endrer filer. Spillet virker både på høykant og på tvers.
 
 ## Filer
 - `js/data.js`: farger, stempler og taletekster
