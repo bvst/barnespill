@@ -28,7 +28,7 @@ Spillet er en installerbar webapp (PWA) uten eksterne avhengigheter. All grafikk
 - `index.html`: menyer og knapper
 - `style.css`: utseende
 - `game.js`: spillets gang, tegning av maskiner og bygg, og lyd
-- `sw.js`: service worker for offline-bruk. **Øk versjonen i `CACHE`** når du endrer filene.
+- `sw.js`: service worker for offline-bruk. **Kjør `node tools/cache-versions.js` fra rota** når du endrer filene.
 - `manifest.webmanifest` og `icons/`: app-ikon og installasjon
 - `tools/make-icons.js`: lager ikonene på nytt (`node tools/make-icons.js`)
 - `tools/test.js`: spiller gjennom et helt bygg automatisk og tar skjermbilder (`node tools/test.js hus`)
@@ -47,4 +47,4 @@ node tools/make-voice-piper.js        # lager klippene som mangler
 node tools/phrases.js                 # legger klippene inn i voice.js og sw.js
 ```
 
-Ord som Piper uttaler feil, rettes med lydskrift i ordlista i `tools/uttale.json`. Der kan et klipp også få en annen opplesing enn teksten på skjermen. Lytt gjennom nye klipp før de tas i bruk (se `CLAUDE.md`), og øk versjonen i `CACHE` i `sw.js`. `node tools/test.js [hus|hoyhus|lave|butikk|fyrtarn]` sjekker at alt spillet sier står i `tools/phrases.json`.
+Ord som Piper uttaler feil, rettes med lydskrift i ordlista i `tools/uttale.json`. Der kan et klipp også få en annen opplesing enn teksten på skjermen. Lytt gjennom nye klipp før de tas i bruk (se `CLAUDE.md`), og kjør `node tools/cache-versions.js` fra rota. `node tools/test.js [hus|hoyhus|lave|butikk|fyrtarn]` sjekker at alt spillet sier står i `tools/phrases.json`.

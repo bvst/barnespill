@@ -41,7 +41,7 @@ python3 tools/check-voice.py              # grov sjekk med talegjenkjenning (Whi
 node tools/make-voice-piper.js --enable   # tar klippene i bruk (skriver voice/index.json)
 ```
 
-Klippene skal lyttes gjennom av eieren før de tas i bruk (se CLAUDE.md). Etter `--enable` øker du `CACHE` i `sw.js`.
+Klippene skal lyttes gjennom av eieren før de tas i bruk (se CLAUDE.md). Etter `--enable` kjør `node tools/cache-versions.js` fra rota.
 
 Taleklippene lagres i sin egen cache (`VOICE` i `sw.js`), atskilt fra resten av spillet. Når spillet oppdateres, beholdes klippene som alt er lagret, og bare nye klipp lastes ned. Øk tallet i `VOICE` bare hvis klipp lages på nytt med samme filnavn. Klarer ikke spillet å spille et klipp, prøver det én gang til før enhetens egen stemme tar over.
 

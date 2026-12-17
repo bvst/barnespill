@@ -1,5 +1,5 @@
 // Skriver js/voicelist.js (taleklippene som finnes) og fillisten i sw.js på nytt.
-// Kjør etter at filer er lagt til eller fjernet. Husk å øke versjonen i CACHE i sw.js når noe endres.
+// Kjør etter at filer er lagt til eller fjernet. Setter også ny cache-versjon i sw.js (tools/cache-versions.js i rota).
 // Bruk: node tools/build.js
 const fs = require('fs');
 const path = require('path');
@@ -14,3 +14,4 @@ const swPath = path.join(root, 'sw.js');
 const sw = fs.readFileSync(swPath, 'utf8').replace(/const FILES = \[[\s\S]*?\];/, 'const FILES = [\n' + files.map((f) => "  './" + f + "'").join(',\n') + '\n];');
 fs.writeFileSync(swPath, sw);
 console.log('sw.js:', files.length, 'filer.', voices.length, 'taleklipp.');
+require('../../tools/cache-versions').run(['klossebyggeren']);

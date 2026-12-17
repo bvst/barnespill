@@ -88,10 +88,11 @@ Mappen [`app/`](app/) pakker spillene som en app for iOS (TestFlight) og Android
 ## Legge til et nytt spill
 1. Lag en ny mappe, for eksempel `mittspill/`, med en egen `index.html`.
 2. For offline-bruk: legg en `sw.js` og en `manifest.webmanifest` i mappen, og bruk relative stier (`./`) slik at alt holder seg innenfor mappen.
-   Alle spillene deler samme nettside, så en service worker må **bare slette sine egne cacher** (gi cachene et eget prefiks, f.eks. `mittspill-v1`), ellers sletter den offline-dataene til de andre spillene.
+   Alle spillene deler samme nettside, så en service worker må **bare slette sine egne cacher** (gi cachene et eget prefiks, f.eks. `const CACHE = 'mittspill-v1';`), ellers sletter den offline-dataene til de andre spillene.
    `sw.js` må ligge rett i spillmappen og lagre **alle** filene spillet trenger (også lyd og taleklipp) når den installeres. Forsiden registrerer den automatisk.
 3. Legg spillet til i riktig gruppe i tabellene over og i `index.html` i rota (som `<a class="game" href="mittspill/">` inne i gruppens `<div class="games">`). Passer det ikke i noen gruppe, lag en ny med en `<h2>` og en ny `<div class="games">`. Mappene flyttes ikke når spill grupperes: adressen til et spill er også adressen til det som er lagret på Hjem-skjermen.
-4. Kjør `node rallypals/tools/site-test.js`. Testen åpner bare forsiden med nett, slår av nettet og sjekker at alle spillene starter.
+4. Kjør `node tools/cache-versions.js`. Den setter cache-versjonen i `sw.js` ut fra innholdet i filene, så enhetene henter ny utgave når noe er endret. Kjør den igjen hver gang du endrer filer i et spill; ingen tall skal økes for hånd.
+5. Kjør `node rallypals/tools/site-test.js`. Testen åpner bare forsiden med nett, slår av nettet og sjekker at alle spillene starter.
 
 ## Publisering
 Med GitHub Pages (*Settings → Pages → Deploy from a branch*) blir forsiden `https://<bruker>.github.io/barnespill/`, og hvert spill får sin egen adresse, for eksempel `…/barnespill/dyrelopet/`.

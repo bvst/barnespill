@@ -4,7 +4,7 @@
 // Nye klipp skal lyttes gjennom av eieren før de tas i bruk (se CLAUDE.md). Når de er godkjent:
 //   node tools/phrases.js --ta-i-bruk
 // Det skriver voice.js (klippene spillet bruker) og legger klippene inn i sw.js så de virker uten nett.
-// Øk da versjonen i CACHE i sw.js.
+// Kjør node tools/cache-versions.js fra rota etterpå.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -25,6 +25,6 @@ if (process.argv.includes('--ta-i-bruk')) {
   const swPath = path.join(root, 'sw.js');
   const sw = fs.readFileSync(swPath, 'utf8').replace(/  '\.\/voice\/[^']+\.mp3',\n/g, '');
   fs.writeFileSync(swPath, sw.replace("  './voice.js',\n", "  './voice.js',\n" + have.map((k) => `  './voice/${k}.mp3',\n`).join('')));
-  console.log('tatt i bruk: ' + have.length + ' klipp (husk å øke CACHE i sw.js)');
+  console.log('tatt i bruk: ' + have.length + ' klipp (kjør node tools/cache-versions.js fra rota)');
 }
 console.log(Object.keys(phrases).length + ' setninger, ' + have.length + ' klipp finnes');

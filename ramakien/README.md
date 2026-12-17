@@ -45,7 +45,7 @@ Hver del ligger i sin egen fil (`js/story.js` for del 1, `js/story2.js`, `js/sto
 2. Skriv delen med `scenes` og `quiz`. En scene har en bakgrunn, figurer og steg. Et steg er enten fortellertekst (`n`, gjerne med `word`) eller en oppgave (`task`: `tapNames`, `walk`, `count`, `countTap`, `find`, `chase`, `reveal`, `flap` eller `drag`). Beskrivelsen står øverst i `story.js`.
 3. Nye figurer og bakgrunner tegnes i `js/art.js` (`RK.art.actor` og `RK.BG`).
 4. En ny fil må lastes i `index.html`, lagres i `sw.js` og leses i `tools/texts.js`.
-5. Lag tale (se under), øk versjonen i `sw.js`, og kjør testen.
+5. Lag tale (se under), kjør `node tools/cache-versions.js` fra rota, og kjør testen.
 
 ## Lyd og tale
 Spillet bruker taleklipp fra `voice/` når de står i `voice/index.json`. Ellers bruker det enhetens egen talesyntese: en norsk stemme (`nb`/`no`/`nn`) for fortelleren og en thai stemme (`th`) for thai-ordene. Finnes ikke riktig stemme, er spillet stille i stedet for å bruke en stemme med feil språk.
@@ -59,7 +59,7 @@ python3 tools/check-voice.py              # grov sjekk med talegjenkjenning (Whi
 node tools/make-voice-piper.js --enable   # tar klippene i bruk (skriver voice/index.json)
 ```
 
-Klippene skal lyttes gjennom av eieren før de tas i bruk (se CLAUDE.md). Etter `--enable` øker du `CACHE` i `sw.js`. Service workeren lagrer da alle klippene for bruk uten nett. `tools/make-voice.js` kan lage klippene med ElevenLabs i stedet.
+Klippene skal lyttes gjennom av eieren før de tas i bruk (se CLAUDE.md). Etter `--enable` kjør `node tools/cache-versions.js` fra rota. Service workeren lagrer da alle klippene for bruk uten nett. `tools/make-voice.js` kan lage klippene med ElevenLabs i stedet.
 
 Taleklippene lagres i sin egen cache (`VOICE` i `sw.js`), atskilt fra resten av spillet. Når spillet oppdateres, beholdes klippene som alt er lagret, og bare nye klipp lastes ned. Øk tallet i `VOICE` bare hvis klipp lages på nytt med samme filnavn. Klarer ikke spillet å spille et klipp, prøver det én gang til før enhetens egen stemme tar over.
 

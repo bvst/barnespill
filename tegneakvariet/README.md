@@ -36,9 +36,9 @@ Spillet har fortsatt ingen tekst på skjermen, men en rolig norsk stemme sier no
 Talen følger lydknappen 🔊/🔇. Taleklipp i `voice/` (laget med Piper og en norsk stemme) spilles når de finnes og står i `voice.js`; ellers brukes enhetens egen norske stemme (bare `nb`/`no`/`nn`), hvis den har en.
 - `node tools/phrases.js`: lager `tools/phrases.json` (alt spillet kan si), `voice.js` og klipplinjene i `sw.js`.
 - `node tools/make-voice-piper.js`: lager klippene som mangler. Uttale rettes i `tools/uttale.json`.
-- Nye klipp skal lyttes gjennom av eieren før de legges i `voice/`. Kjør så `node tools/phrases.js` og øk `CACHE` i `sw.js`.
+- Nye klipp skal lyttes gjennom av eieren før de legges i `voice/`. Kjør så `node tools/phrases.js` og kjør `node tools/cache-versions.js` fra rota.
 
 ## Utvikling
 - `node tegneakvariet/tools/test.js`: spilltest i en iPad-lignende nettleser (tegne, fylle, slippe ut, mate, pynte, lagring, offline og tale). Skjermbilder havner i `tools/out/`.
 - `node tegneakvariet/tools/make-icons.js`: lager app-ikonene på nytt.
-- Øk `CACHE` i `sw.js` når du endrer filer, så enhetene får oppdateringen.
+- Kjør `node tools/cache-versions.js` fra rota når du endrer filer, så enhetene får oppdateringen.

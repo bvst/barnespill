@@ -6,7 +6,7 @@
 //
 // Klippene tas IKKE i bruk av seg selv: de skal lyttes gjennom av eieren først (CLAUDE.md).
 // Spillet bruker bare klipp som står i voice/index.json. Når klippene er godkjent:
-//   node tools/make-voice-piper.js --enable     (skriver voice/index.json; øk så CACHE i sw.js)
+//   node tools/make-voice-piper.js --enable     (skriver voice/index.json; kjør node tools/cache-versions.js fra rota)
 //
 // Krever: pip install piper-tts (1.8 eller nyere) og ffmpeg.
 // Bruk: node tools/make-voice-piper.js            (lager klippene som mangler)
@@ -35,7 +35,7 @@ const outDir = path.join(ROOT, SAMPLE ? 'voice-sample' : 'voice');
 if (ENABLE) {
   const have = [...texts.keys()].filter((k) => fs.existsSync(path.join(ROOT, 'voice', k + '.mp3'))).sort();
   fs.writeFileSync(path.join(ROOT, 'voice', 'index.json'), JSON.stringify(have) + '\n');
-  console.log(`voice/index.json: ${have.length} av ${texts.size} klipp tas i bruk. Husk å øke CACHE i sw.js.`);
+  console.log(`voice/index.json: ${have.length} av ${texts.size} klipp tas i bruk. Kjør node tools/cache-versions.js fra rota.`);
   process.exit(0);
 }
 

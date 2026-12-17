@@ -1,5 +1,5 @@
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
-const CACHE = 'dyrelopet-v11';
+const CACHE = 'dyrelopet-ac1049cd4b';
 const FILES = [
   './',
   './index.html',

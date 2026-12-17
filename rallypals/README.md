@@ -43,7 +43,7 @@ node tools/make-voice-piper.js        # lager klippene som mangler
 node tools/phrases.js                 # legger klippene inn i voice.js og sw.js
 ```
 
-Ord som Piper uttaler feil, rettes med lydskrift i ordlista i `tools/uttale.json`. Lytt gjennom nye klipp før de tas i bruk (se `CLAUDE.md`), og øk `VERSION` i `sw.js`. `node tools/test.js` sjekker at alt spillet sier står i `tools/phrases.json`, og at klippene finnes og er med i `sw.js`.
+Ord som Piper uttaler feil, rettes med lydskrift i ordlista i `tools/uttale.json`. Lytt gjennom nye klipp før de tas i bruk (se `CLAUDE.md`), og kjør `node tools/cache-versions.js` fra rota. `node tools/test.js` sjekker at alt spillet sier står i `tools/phrases.json`, og at klippene finnes og er med i `sw.js`.
 
 ## Playing offline
 
@@ -75,7 +75,7 @@ node tools/site-test.js              # whole site: front page + both games offli
 
 `node tools/make-icons.js` regenerates the app icons.
 
-**When you change any game file, bump `VERSION` in `sw.js`** so installed copies pick up the update.
+**When you change any game file, run `node tools/cache-versions.js` from the repo root** so installed copies pick up the update.
 
 ### Files
 

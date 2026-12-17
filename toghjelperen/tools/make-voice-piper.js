@@ -15,7 +15,7 @@
 // Toghjelperen har mange bynavn, så uttale.json har også en ordliste som gjelder alle klippene:
 //   "ord": { "Bergen": "bˈarɡən" }   (ordet leses med denne lydskriften; bruk lydene stemmen selv bruker)
 // Klippene tas ikke i bruk av seg selv. Lytt gjennom dem først (se CLAUDE.md), og kjør så
-//   node tools/make-voice-piper.js --enable   (skriver klippene inn i js/data.js og sw.js, og øker CACHE)
+//   node tools/make-voice-piper.js --enable   (skriver klippene inn i js/data.js og sw.js, og setter ny cache-versjon)
 // Teksten i spillet (phrases.json og js/data.js) endres ikke. Sett skilletegn inni [[ ]], ellers leses de opp.
 const fs = require('fs');
 const os = require('os');
@@ -48,9 +48,9 @@ if (process.argv.includes('--enable')) {
   fs.writeFileSync(dataPath, fs.readFileSync(dataPath, 'utf8').replace(/TH\.VOICE_FILES = \[[^\]]*\];/, 'TH.VOICE_FILES = [' + keys.map((k) => `'${k}'`).join(', ') + '];'));
   let sw = fs.readFileSync(swPath, 'utf8').replace(/  '\.\/voice\/[^']+',\n/g, '');
   sw = sw.replace("  './icons/apple-touch-icon.png',\n", "  './icons/apple-touch-icon.png',\n" + keys.map((k) => `  './voice/${k}.mp3',\n`).join(''));
-  sw = sw.replace(/toghjelperen-v(\d+)/, (m, n) => 'toghjelperen-v' + (Number(n) + 1));
   fs.writeFileSync(swPath, sw);
-  console.log(keys.length + ' klipp tatt i bruk. CACHE i sw.js er økt.');
+  require('../../tools/cache-versions').run(['toghjelperen']);
+  console.log(keys.length + ' klipp tatt i bruk.');
   process.exit(0);
 }
 fs.mkdirSync(outDir, { recursive: true });

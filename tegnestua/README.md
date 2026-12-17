@@ -32,10 +32,10 @@ PIPER_MODEL=/sti/til/no_NO-talesyntese-medium.onnx node tools/make-voice.js     
 PIPER_MODEL=/sti/til/no_NO-talesyntese-medium.onnx node tools/make-voice.js saved n1   # lag disse på nytt
 ```
 
-Skriptet oppdaterer listen over klipp i `sw.js`. Øk versjonen i `sw.js` etterpå. `node tools/test.js` sjekker at listene stemmer med filene. Knappen 🔊 nederst på forsiden slår lyden av og på.
+Skriptet oppdaterer listen over klipp i `sw.js`. Kjør `node tools/cache-versions.js` fra rota etterpå. `node tools/test.js` sjekker at listene stemmer med filene. Knappen 🔊 nederst på forsiden slår lyden av og på.
 
 ## Offline og installasjon
-Det fungerer på samme måte som de andre spillene: åpne adressen én gang med nett, og legg spillet til på Hjem-skjermen. All grafikk er tegnet med kode, og service workeren (`sw.js`) lagrer også taleklippene. **Øk versjonen i `CACHE`** i `sw.js` når du endrer filer. Spillet virker både på høykant og på tvers.
+Det fungerer på samme måte som de andre spillene: åpne adressen én gang med nett, og legg spillet til på Hjem-skjermen. All grafikk er tegnet med kode, og service workeren (`sw.js`) lagrer også taleklippene. **Kjør `node tools/cache-versions.js` fra rota** når du endrer filer. Spillet virker både på høykant og på tvers.
 
 ## Filer
 - `js/data.js`: farger, stempler og taletekster

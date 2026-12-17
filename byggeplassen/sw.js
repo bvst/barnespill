@@ -1,5 +1,5 @@
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
-const CACHE = 'byggeplassen-v4';
+const CACHE = 'byggeplassen-d97457632b';
 const FILES = [
   './',
   './index.html',

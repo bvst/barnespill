@@ -1,6 +1,7 @@
 // Kopierer tools/barnelas.js til forsiden og til hvert spill som er lenket fra forsiden,
 // og sjekker at index.html laster den og at sw.js lagrer den.
-// Bruk: node tools/sync-barnelas.js   (etter at tools/barnelas.js er endret: øk også cache-versjonene)
+// Setter også nye cache-versjoner (tools/cache-versions.js), så enhetene henter den nye fila.
+// Bruk: node tools/sync-barnelas.js   (etter at tools/barnelas.js er endret)
 const fs = require('fs');
 const path = require('path');
 const root = path.join(__dirname, '..');
@@ -16,4 +17,6 @@ for (const d of dirs) {
   if (!sw.includes("'./barnelas.js'")) { console.log(`${d}/sw.js lagrer ikke ./barnelas.js`); bad++; }
 }
 console.log(`barnelas.js kopiert til ${dirs.length} mapper` + (bad ? `, ${bad} feil` : ''));
+require('child_process').execFileSync('node', [path.join(__dirname, 'dino', 'build.js')], { stdio: 'inherit' });
+require('./cache-versions').run(dirs.filter((d) => !/^dino/.test(d)));
 process.exitCode = bad ? 1 : 0;

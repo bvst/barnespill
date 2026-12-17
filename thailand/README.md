@@ -32,7 +32,7 @@ pip install --no-deps tltk unicode-rbnf && pip install nltk scikit-learn sklearn
 node tools/phrases.js && node tools/make-voice-piper.js && node tools/make-voice-piper.js --th
 python3 tools/check-thai.py                             # grov sjekk av thai med talegjenkjenning
 ```
-Nye klipp skal lyttes gjennom før de tas i bruk – de thailandske helst av en som snakker thai. Når de er godkjent: `node tools/phrases.js --ta-i-bruk`, og øk `CACHE` i `sw.js`.
+Nye klipp skal lyttes gjennom før de tas i bruk – de thailandske helst av en som snakker thai. Når de er godkjent: `node tools/phrases.js --ta-i-bruk`, og kjør `node tools/cache-versions.js` fra rota.
 Uttale kan rettes i `tools/uttale.json` (norsk) og `tools/uttale-th.json` (thai), samme format som i Jorda og sola.
 
 ## Verktøy

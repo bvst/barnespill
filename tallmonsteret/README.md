@@ -26,7 +26,7 @@ Klippene lages med Piper sin norske stemme:
 pip install piper-tts      # og ffmpeg
 node tools/phrases.js && node tools/make-voice-piper.js
 ```
-Nye klipp skal lyttes gjennom før de tas i bruk. Når de er godkjent: `node tools/phrases.js --ta-i-bruk`, og øk `CACHE` i `sw.js`.
+Nye klipp skal lyttes gjennom før de tas i bruk. Når de er godkjent: `node tools/phrases.js --ta-i-bruk`, og kjør `node tools/cache-versions.js` fra rota.
 Uttale kan rettes i `tools/uttale.json` (samme format som i Togreisen og Dyrepasseren).
 
 ## Verktøy

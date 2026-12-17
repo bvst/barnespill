@@ -5,7 +5,7 @@
 //   node tools/phrases.js && node tools/make-voice-piper.js && node tools/make-voice-piper.js --th
 // Nye klipp skal lyttes gjennom før de tas i bruk (se CLAUDE.md). Når de er godkjent:
 //   node tools/phrases.js --ta-i-bruk
-// Det skriver voice.js og legger klippene inn i sw.js så de virker uten nett. Øk da CACHE i sw.js.
+// Det skriver voice.js og legger klippene inn i sw.js så de virker uten nett. Kjør node tools/cache-versions.js fra rota etterpå.
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -29,7 +29,7 @@ if (process.argv.includes('--ta-i-bruk')) {
   const sw = fs.readFileSync(swPath, 'utf8').replace(/  '\.\/voice\/[^']+\.mp3',\n/g, '');
   const files = [...haveNo.map((k) => `voice/${k}.mp3`), ...haveTh.map((k) => `voice/th/${k}.mp3`)];
   fs.writeFileSync(swPath, sw.replace("  './voice.js',\n", "  './voice.js',\n" + files.map((f) => `  './${f}',\n`).join('')));
-  console.log('tatt i bruk: ' + files.length + ' klipp (husk å øke CACHE i sw.js)');
+  console.log('tatt i bruk: ' + files.length + ' klipp (kjør node tools/cache-versions.js fra rota)');
 }
 console.log(`norsk: ${Object.keys(no).length} setninger, ${haveNo.length} klipp finnes`);
 console.log(`thai: ${Object.keys(ctx.th).length} ord, ${haveTh.length} klipp finnes`);

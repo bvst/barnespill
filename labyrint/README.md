@@ -32,7 +32,7 @@ node tools/make-voice-piper.js        # lager klippene som mangler
 node tools/phrases.js                 # legger klippene inn i voice.js og sw.js
 ```
 
-Ord som Piper uttaler feil, rettes med lydskrift i ordlista i `tools/uttale.json`. Lytt gjennom nye klipp før de tas i bruk (se `CLAUDE.md`), og øk versjonen i `CACHE` i `sw.js`. `node tools/test.js` sjekker at alt spillet sier står i `tools/phrases.json`, og at klippene finnes og er med i `sw.js`.
+Ord som Piper uttaler feil, rettes med lydskrift i ordlista i `tools/uttale.json`. Lytt gjennom nye klipp før de tas i bruk (se `CLAUDE.md`), og kjør `node tools/cache-versions.js` fra rota. `node tools/test.js` sjekker at alt spillet sier står i `tools/phrases.json`, og at klippene finnes og er med i `sw.js`.
 
 ## Utvikling
 - `node tools/test.js` – tester alle nivåer, tegning, viskelær, angre, fasit, tale og offline i Chromium (skjermbilder i `screenshots/`). Er porten opptatt: `PORT=8167 node tools/test.js`.

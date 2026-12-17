@@ -1,7 +1,7 @@
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
 // Sletter bare sine egne gamle cacher (prefiks "jordogsola-"), så de andre spillene beholder sine.
-// Øk versjonen i CACHE når filer endres.
-const CACHE = 'jordogsola-v5';
+// Versjonen i CACHE settes av tools/cache-versions.js: kjør den fra rota når filer endres.
+const CACHE = 'jordogsola-1c0525df56';
 const FILES = [
   './',
   './index.html',
