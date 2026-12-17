@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Klossebyggeren</title>
+<meta name="description" content="Bygg hva du vil med klosser, eller følg byggeboka steg for steg!">
+<meta name="theme-color" content="#8FD0F7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Klossebyggeren">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="title">
+<canvas id="scene"></canvas>
+<canvas id="fx"></canvas>
+
+<div id="home">
+  <button id="bMute" class="rb" aria-label="Lyd av og på"></button>
+  <h1>Klossebyggeren</h1>
+  <section>
+    <h2 id="hFree">Bygg fritt</h2>
+    <div id="slots" class="cards"></div>
+  </section>
+  <section>
+    <h2 id="hBook">Byggeboka</h2>
+    <div id="models" class="cards"></div>
+  </section>
+  <a id="back" href="../" aria-label="Alle spill">Alle spill</a>
+</div>
+
+<div id="hud" hidden>
+  <div id="top">
+    <button id="bHome" class="rb" aria-label="Hjem"></button>
+    <div id="steps"><div id="bar"><i></i></div><b id="stepTxt"></b></div>
+    <span class="gap"></span>
+    <button id="bClear" class="rb free" aria-label="Rydd bort alt"></button>
+    <button id="bUndo" class="rb free" aria-label="Angre"></button>
+    <button id="bViewL" class="rb" aria-label="Snu plata mot venstre"></button>
+    <button id="bViewR" class="rb" aria-label="Snu plata mot høyre"></button>
+  </div>
+  <div id="side" class="free">
+    <button id="bPaint" class="rb" aria-label="Mal en kloss"></button>
+    <button id="bErase" class="rb" aria-label="Ta bort en kloss"></button>
+    <button id="bRot" class="rb big" aria-label="Snu klossen"></button>
+  </div>
+  <div id="panel">
+    <div id="colors" class="strip free"></div>
+    <div id="row2">
+      <div id="tabs" class="free"></div>
+      <div id="pieces" class="strip"></div>
+    </div>
+  </div>
+  <div id="win" hidden>
+    <div class="box">
+      <div id="winStar"></div>
+      <div class="btns">
+        <button id="bWinHome" class="rb big" aria-label="Hjem"></button>
+        <button id="bWinMore" class="rb big go" aria-label="Bygg videre"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/voicelist.js"></script>
+<script src="js/iso.js"></script>
+<script src="js/models.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/app.js"></script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+</script>
+</body>
+</html>
