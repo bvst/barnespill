@@ -1,7 +1,7 @@
 {
   "name": "Dinograveren",
   "short_name": "Dinograveren",
-  "description": "Grav fram dinosaurbein, sett dem sammen og fyll din egen dinopark!",
+  "description": "Grav fram bein fra dinosaurer og andre dyr, og gi dem hver sin innhegning i parken!",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",

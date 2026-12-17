@@ -1,5 +1,5 @@
 'use strict';
-/* Tegning av dinosaurene (med kjøtt og som skjelett) og landskapet rundt dem.
+/* Tegning av dinosaurene og de andre dyrene (med kjøtt og som skjelett) og landskapet rundt dem.
    Kilden ligger i tools/dino/dino.js. Kjør `node tools/dino/build.js` etter endringer. */
 window.DINO = window.DINO || {};
 (function () {
@@ -27,7 +27,37 @@ const SPECIES = {
     bw: 76, bh: 42, tilt: 0.18, leg: 54, legW: 21, neck: 40, neckA: -0.6, neckW: 28, hw: 34, hh: 24, snout: 1.9, tail: 130, tailUp: 6, teeth: true, arms: true, sail: true, pitch: 0.75 },
 };
 const IDS = Object.keys(SPECIES);
-for (const id of IDS) SPECIES[id].id = id;
+// Andre dyr. De brukes bare i Dinograveren (DINO.ANIMAL_IDS); DINO.IDS er fortsatt bare dinosaurene.
+// Ekstra valg: plain (ingen dinoflekker), tailW/tailEnd (tynn hale), tuft, ears (round, point, long, small, big),
+// mane, neckMane, stripes, patches, trunk, tusks, nhorn, ossicones, nose, hoof, far (farge på beina bak), squeak.
+const ANIMALS = {
+  love: { name: 'Løve', diet: 'kjott', col: '#e2a84b', dark: '#b97a2a', belly: '#f6dfa6', acc: '#8a4f1d', plain: true,
+    bw: 62, bh: 36, leg: 44, legW: 17, neck: 18, neckA: -0.55, neckW: 30, hw: 40, hh: 36, snout: 0.75, tail: 80, tailUp: -30, tailW: 9, tuft: '#8a4f1d',
+    mane: true, ears: 'round', teeth: true, nose: '#4a2f1a', pitch: 0.8 },
+  sebra: { name: 'Sebra', diet: 'blad', col: '#f6f5f0', dark: '#33333a', far: '#c4c3bd', belly: '#ffffff', acc: '#33333a', plain: true,
+    bw: 60, bh: 34, leg: 50, legW: 13, neck: 34, neckA: -0.85, neckW: 24, hw: 36, hh: 24, snout: 1.1, tail: 50, tailUp: -35, tailW: 6, tuft: '#33333a',
+    stripes: true, neckMane: true, ears: 'small', nose: '#33333a', hoof: '#33333a', pitch: 1.3 },
+  elefant: { name: 'Elefant', diet: 'blad', col: '#9fa9b5', dark: '#77818d', belly: '#c3cbd4', acc: '#fff8e6', plain: true,
+    bw: 78, bh: 54, leg: 50, legW: 26, neck: 16, neckA: -0.25, neckW: 50, hw: 50, hh: 50, snout: 0.45, tail: 50, tailUp: -40, tailW: 7, tuft: '#77818d',
+    ears: 'big', trunk: true, tusks: true, pitch: 0.55 },
+  ulv: { name: 'Ulv', diet: 'kjott', col: '#9aa3ad', dark: '#6c7680', belly: '#e6eaee', acc: '#6c7680', plain: true,
+    bw: 54, bh: 30, leg: 46, legW: 13, neck: 20, neckA: -0.6, neckW: 24, hw: 34, hh: 28, snout: 1.0, tail: 60, tailUp: -14, tailW: 22, tailEnd: 9,
+    ears: 'point', teeth: true, nose: '#2b2b33', pitch: 1.2 },
+  sjiraff: { name: 'Sjiraff', diet: 'blad', col: '#f2c75c', dark: '#b5762c', belly: '#fbe7a8', acc: '#a3662a', plain: true,
+    bw: 56, bh: 34, tilt: 0.15, leg: 84, legW: 14, neck: 125, neckA: -1.25, neckW: 24, hw: 34, hh: 24, snout: 1.05, tail: 55, tailUp: -35, tailW: 6, tuft: '#6e4420',
+    patches: true, ossicones: true, ears: 'small', nose: '#6e4420', hoof: '#6e4420', pitch: 1.1 },
+  krokodille: { name: 'Krokodille', diet: 'kjott', col: '#5e9b4a', dark: '#3d7236', belly: '#dfe9a6', acc: '#3d7236',
+    bw: 80, bh: 26, leg: 20, legW: 18, neck: 14, neckA: 0.05, neckW: 30, hw: 34, hh: 24, snout: 2.1, tail: 130, tailUp: 0, teeth: true, scutes: true, pitch: 0.7 },
+  neshorn: { name: 'Neshorn', diet: 'blad', col: '#a7a39b', dark: '#7d7972', belly: '#c9c5bd', acc: '#f1ead8', plain: true,
+    bw: 80, bh: 46, leg: 38, legW: 24, neck: 20, neckA: 0.1, neckW: 42, hw: 46, hh: 34, snout: 1.0, tail: 40, tailUp: -25, tailW: 7, tuft: '#7d7972',
+    ears: 'small', nhorn: true, pitch: 0.75 },
+  kanin: { name: 'Kanin', diet: 'blad', col: '#e9d9c4', dark: '#c2ab8d', belly: '#ffffff', acc: '#ffb3c1', plain: true,
+    bw: 34, bh: 26, leg: 14, legW: 12, neck: 10, neckA: -0.6, neckW: 22, hw: 30, hh: 28, snout: 0.6, tail: 16, tailUp: 6, tailW: 22, tailEnd: 18,
+    ears: 'long', nose: '#ff8fa3', squeak: true, pitch: 2.2 },
+};
+const ANIMAL_IDS = Object.keys(ANIMALS);
+Object.assign(SPECIES, ANIMALS);
+for (const id in SPECIES) SPECIES[id].id = id;
 const BONE = '#f7efd9', BONE_LINE = '#a38f63';
 
 function qp(a, m, b, k) { const u = 1 - k; return { x: u * u * a.x + 2 * u * k * m.x + k * k * b.x, y: u * u * a.y + 2 * u * k * m.y + k * k * b.y }; }
@@ -65,7 +95,7 @@ function bounds(sp) {
   const r = rig(sp, {});
   const left = r.t0.x - sp.tail - 6;
   const right = Math.max(r.hd.x + sp.hw * (0.5 + sp.snout * 0.85), sp.bw);
-  let top = Math.min(r.hd.y - sp.hh * (sp.horns || sp.crest ? 1.5 : 0.7), r.by - sp.bh * (sp.sail ? 2.3 : sp.plates ? 1.6 : 1.05));
+  let top = Math.min(r.hd.y - sp.hh * (sp.ears === 'long' ? 1.9 : sp.horns || sp.crest ? 1.5 : sp.mane || sp.ossicones || sp.nhorn ? 1.1 : 0.7), r.by - sp.bh * (sp.sail ? 2.3 : sp.plates ? 1.6 : 1.05));
   return { left, right, top, bottom: 0, w: right - left, h: -top, cx: (left + right) / 2, cy: top / 2 };
 }
 
@@ -122,7 +152,7 @@ function draw(c, id, o) {
   const sp = SPECIES[id]; o = o || {};
   const r = rig(sp, o), sil = o.sil;
   const C = (col) => sil || col;
-  const far = sil || sp.dark;
+  const far = sil || sp.far || sp.dark;
   c.lineCap = 'round'; c.lineJoin = 'round';
 
   const leg = (l) => {
@@ -130,13 +160,14 @@ function draw(c, id, o) {
     c.strokeStyle = col; c.lineWidth = sp.legW;
     c.beginPath(); c.moveTo(l.x + (l.far ? sp.legW * 0.45 : 0), l.hy);
     c.quadraticCurveTo(l.x + (sp.biped ? -sp.legW * 0.5 : 0) + (l.far ? sp.legW * 0.45 : 0), (l.hy + l.fy) / 2, l.fx, l.fy - sp.legW * 0.5); c.stroke();
-    c.fillStyle = col; c.beginPath(); c.ellipse(l.fx + sp.legW * 0.28, l.fy - sp.legW * 0.32, sp.legW * 0.78, sp.legW * 0.36, 0, 0, TAU); c.fill();
-    if (!sil && !l.far) { c.fillStyle = '#fff8e0'; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(l.fx + sp.legW * (0.35 + i * 0.3), l.fy - sp.legW * 0.14, sp.legW * 0.11, 0, TAU); c.fill(); } }
+    c.fillStyle = sp.hoof && !sil ? sp.hoof : col; c.beginPath(); c.ellipse(l.fx + sp.legW * 0.28, l.fy - sp.legW * 0.32, sp.legW * 0.78, sp.legW * 0.36, 0, 0, TAU); c.fill();
+    if (!sil && !l.far && !sp.hoof) { c.fillStyle = '#fff8e0'; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(l.fx + sp.legW * (0.35 + i * 0.3), l.fy - sp.legW * 0.14, sp.legW * 0.11, 0, TAU); c.fill(); } }
   };
   for (const l of r.legs) if (l.far) leg(l);
 
   // hale
-  c.fillStyle = C(sp.col); blobs(c, r.t0, r.tm, r.tip, sp.bh * 1.0, 6, 22);
+  c.fillStyle = C(sp.col); blobs(c, r.t0, r.tm, r.tip, sp.tailW || sp.bh * 1.0, sp.tailEnd || 6, 22);
+  if (sp.tuft) { c.fillStyle = C(sp.tuft); c.beginPath(); c.ellipse(r.tip.x, r.tip.y, 11, 8, 0.5, 0, TAU); c.fill(); }
   if (sp.spikes) { c.fillStyle = C('#fff3d6'); for (const k of [0.84, 0.95]) { const q = qp(r.t0, r.tm, r.tip, k); tri(c, q.x, q.y, -Math.PI / 2 - 0.5, 26, 8); c.fill(); tri(c, q.x, q.y, Math.PI / 2 + 0.6, 20, 7); c.fill(); } }
   if (sp.club) { c.fillStyle = C(sp.acc); c.beginPath(); c.ellipse(r.tip.x, r.tip.y, 17, 13, 0, 0, TAU); c.fill(); }
   // plater og seil bak kroppen
@@ -146,17 +177,39 @@ function draw(c, id, o) {
   }
   for (const pl of plateList(sp, r)) { c.fillStyle = C(sp.acc); plateShape(c, pl, 40); c.fill(); }
   // hals
+  const nd = { x: (r.hd.x - r.n0.x) / sp.neck, y: (r.hd.y - r.n0.y) / sp.neck };      // retningen på halsen
+  if (sp.neckMane) { const o = sp.neckW * 0.5; c.strokeStyle = C(sp.dark); c.lineWidth = 9; c.beginPath(); c.moveTo(r.n0.x + nd.y * o, r.n0.y - nd.x * o); c.lineTo(r.hd.x + nd.y * o, r.hd.y - nd.x * o); c.stroke(); }
   c.strokeStyle = C(sp.col); c.lineWidth = sp.neckW;
   c.beginPath(); c.moveTo(r.n0.x - sp.bw * 0.2, r.n0.y + sp.bh * 0.25); c.lineTo(r.n0.x, r.n0.y); c.lineTo(r.hd.x, r.hd.y); c.stroke();
+  if (!sil && sp.stripes) {
+    c.strokeStyle = sp.dark; c.lineWidth = 4; c.lineCap = 'butt';
+    for (let d = 7; d < sp.neck - 6; d += 10) { const x = r.n0.x + nd.x * d, y = r.n0.y + nd.y * d, o = sp.neckW * 0.5; c.beginPath(); c.moveTo(x + nd.y * o, y - nd.x * o); c.lineTo(x - nd.y * o * 0.5, y + nd.x * o * 0.5); c.stroke(); }
+    c.lineCap = 'round';
+  }
+  if (!sil && sp.patches) {
+    c.fillStyle = sp.acc;
+    for (let d = 10, i = 0; d < sp.neck - 8; d += 15, i++) { const o = (i % 2 ? 0.2 : -0.2) * sp.neckW; c.beginPath(); c.ellipse(r.n0.x + nd.x * d + nd.y * o, r.n0.y + nd.y * d - nd.x * o, 6.5, 5.5, i, 0, TAU); c.fill(); }
+  }
   // kropp
   c.save(); c.translate(r.B.x, r.B.y); c.rotate(-r.tilt);
   c.fillStyle = C(sp.col); c.beginPath(); c.ellipse(0, 0, sp.bw, sp.bh, 0, 0, TAU); c.fill();
   if (!sil) {
     c.save(); c.clip();
     c.fillStyle = sp.belly; c.beginPath(); c.ellipse(sp.bw * 0.1, sp.bh * 0.85, sp.bw * 0.95, sp.bh * 0.6, 0, 0, TAU); c.fill();
-    c.fillStyle = sp.dark; c.globalAlpha = 0.45;
-    for (const [x, y, s] of [[-0.5, -0.45, 0.16], [-0.15, -0.6, 0.2], [0.25, -0.5, 0.15], [-0.7, -0.1, 0.11], [0.55, -0.25, 0.1]]) { c.beginPath(); c.ellipse(x * sp.bw, y * sp.bh, s * sp.bw, s * sp.bh * 1.1, 0, 0, TAU); c.fill(); }
-    c.globalAlpha = 1;
+    if (!sp.plain) {
+      c.fillStyle = sp.dark; c.globalAlpha = 0.45;
+      for (const [x, y, s] of [[-0.5, -0.45, 0.16], [-0.15, -0.6, 0.2], [0.25, -0.5, 0.15], [-0.7, -0.1, 0.11], [0.55, -0.25, 0.1]]) { c.beginPath(); c.ellipse(x * sp.bw, y * sp.bh, s * sp.bw, s * sp.bh * 1.1, 0, 0, TAU); c.fill(); }
+      c.globalAlpha = 1;
+    }
+    if (sp.stripes) {
+      c.strokeStyle = sp.dark; c.lineWidth = sp.bw * 0.1; c.lineCap = 'butt';
+      for (let i = -4; i <= 4; i++) { const x = i * sp.bw * 0.22; c.beginPath(); c.moveTo(x - sp.bw * 0.05, -sp.bh * 1.1); c.quadraticCurveTo(x + sp.bw * 0.09, -sp.bh * 0.3, x - sp.bw * 0.03, sp.bh * (i % 2 ? 0.7 : 0.4)); c.stroke(); }
+      c.lineCap = 'round';
+    }
+    if (sp.patches) {
+      c.fillStyle = sp.acc;
+      for (const [x, y, s] of [[-0.72, -0.35, 0.17], [-0.38, -0.62, 0.19], [-0.3, 0.05, 0.2], [0.05, -0.4, 0.2], [0.12, 0.3, 0.16], [0.45, -0.62, 0.17], [0.5, 0.0, 0.19], [0.82, -0.3, 0.13], [-0.7, 0.25, 0.13]]) { c.beginPath(); c.ellipse(x * sp.bw, y * sp.bh, s * sp.bw, s * sp.bw * 0.85, x * 3, 0, TAU); c.fill(); }
+    }
     if (sp.scutes) { c.fillStyle = sp.acc; for (let i = 0; i < 7; i++) for (let j = 0; j < 2; j++) { c.beginPath(); c.arc((-0.78 + i * 0.26 + j * 0.13) * sp.bw, (-0.72 + j * 0.34) * sp.bh, sp.bh * 0.13, 0, TAU); c.fill(); } }
     if (o.mud) { c.fillStyle = '#7a5230'; c.globalAlpha = Math.min(1, o.mud); for (const [x, y, s] of [[-0.45, 0.62, 0.2], [0.15, 0.75, 0.24], [0.6, 0.45, 0.15], [-0.78, 0.3, 0.12], [-0.1, 0.3, 0.1], [0.35, 0.2, 0.08]]) { c.beginPath(); c.ellipse(x * sp.bw, y * sp.bh, s * sp.bw, s * sp.bh, 0, 0, TAU); c.fill(); } c.globalAlpha = 1; }
     c.restore();
@@ -181,6 +234,30 @@ function draw(c, id, o) {
   }
   if (sp.crest) { c.fillStyle = C(sp.acc); blobs(c, { x: 0, y: -hh * 0.2 }, { x: -hw * 0.5, y: -hh * 0.9 }, { x: -hw * 1.25, y: -hh * 1.1 }, hh * 0.5, hh * 0.3, 12); }
   if (sp.feathers) { c.fillStyle = C(sp.acc); for (let i = 0; i < 3; i++) { tri(c, -hw * 0.2 - i * 3, -hh * 0.3, -2.3 - i * 0.3, hh * 0.9, hh * 0.4); c.fill(); } }
+  if (sp.mane) {
+    c.fillStyle = C(sp.acc); c.beginPath(); c.arc(-hw * 0.12, 0, hh * 0.72, 0, TAU);
+    for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, x = -hw * 0.12 + Math.cos(a) * hh * 0.68, y = Math.sin(a) * hh * 0.68; c.moveTo(x + hh * 0.3, y); c.arc(x, y, hh * 0.3, 0, TAU); }
+    c.fill();
+  }
+  if (sp.ears === 'round') {
+    c.fillStyle = C(sp.col); c.beginPath(); c.arc(-hw * 0.2, -hh * 0.5, hh * 0.24, 0, TAU); c.fill();
+    if (!sil) { c.fillStyle = sp.dark; c.beginPath(); c.arc(-hw * 0.2, -hh * 0.5, hh * 0.13, 0, TAU); c.fill(); }
+  } else if (sp.ears === 'point') {
+    c.fillStyle = far; tri(c, -hw * 0.08, -hh * 0.3, -1.45, hh * 0.75, hh * 0.45); c.fill();
+    c.fillStyle = C(sp.col); tri(c, -hw * 0.26, -hh * 0.25, -1.8, hh * 0.8, hh * 0.5); c.fill();
+  } else if (sp.ears === 'long') {
+    c.fillStyle = far; c.beginPath(); c.ellipse(hw * 0.02, -hh * 1.0, hh * 0.19, hh * 0.68, 0.12, 0, TAU); c.fill();
+    c.fillStyle = C(sp.col); c.beginPath(); c.ellipse(-hw * 0.22, -hh * 1.0, hh * 0.21, hh * 0.72, -0.22, 0, TAU); c.fill();
+    if (!sil) { c.fillStyle = sp.acc; c.beginPath(); c.ellipse(-hw * 0.22, -hh * 1.0, hh * 0.1, hh * 0.5, -0.22, 0, TAU); c.fill(); }
+  } else if (sp.ears === 'small') {
+    c.fillStyle = C(sp.col); c.beginPath(); c.ellipse(-hw * 0.28, -hh * 0.5, hh * 0.17, hh * 0.34, -0.6, 0, TAU); c.fill();
+  }
+  if (sp.ossicones) {
+    c.strokeStyle = C(sp.col); c.lineWidth = 5;
+    for (const x of [-0.12, 0.08]) { c.beginPath(); c.moveTo(hw * x, -hh * 0.35); c.lineTo(hw * (x - 0.05), -hh * 0.95); c.stroke(); }
+    c.fillStyle = C(sp.tuft); for (const x of [-0.12, 0.08]) { c.beginPath(); c.arc(hw * (x - 0.05), -hh * 0.98, 4.5, 0, TAU); c.fill(); }
+  }
+  if (sp.tusks) { c.fillStyle = C(sp.acc); tri(c, hw * 0.22, hh * 0.28, 0.95, hh * 0.85, hh * 0.2); c.fill(); }
   // underkjeve
   c.save(); c.translate(-hw * 0.1, hh * 0.18); c.rotate(mouth * 0.55);
   c.fillStyle = C(sp.col); jawShape(c, sp); c.fill();
@@ -192,6 +269,15 @@ function draw(c, id, o) {
   c.restore();
   c.fillStyle = C(sp.col); headShape(c, sp); c.fill();
   if (sp.bump) { c.beginPath(); c.arc(hw * 0.05, -hh * 0.42, hh * 0.3, 0, TAU); c.fill(); }
+  if (sp.trunk) {      // snabelen løfter seg når elefanten trompeterer
+    c.fillStyle = C(sp.col);
+    blobs(c, { x: hw * 0.36, y: hh * 0.08 }, { x: hw * (0.8 + mouth * 0.5), y: hh * (0.85 - mouth * 0.6) }, { x: hw * (0.55 + mouth * 0.9), y: hh * (1.5 - mouth * 2.1) }, hh * 0.44, hh * 0.2, 16);
+  }
+  if (sp.ears === 'big') {
+    c.fillStyle = C(sp.dark); c.beginPath(); c.ellipse(-hw * 0.3, hh * 0.05, hw * 0.34, hh * 0.6, 0.15, 0, TAU); c.fill();
+    if (!sil) { c.fillStyle = sp.belly; c.beginPath(); c.ellipse(-hw * 0.28, hh * 0.05, hw * 0.24, hh * 0.48, 0.15, 0, TAU); c.fill(); }
+  }
+  if (sp.nhorn) { c.fillStyle = C(sp.acc); tri(c, hw * 0.68 * s, -hh * 0.2, -1.15, hh * 0.95, hh * 0.34); c.fill(); tri(c, hw * 0.42 * s, -hh * 0.3, -1.3, hh * 0.45, hh * 0.26); c.fill(); }
   if (sp.horns) {
     c.fillStyle = C(sp.acc);
     tri(c, hw * 0.12, -hh * 0.38, -0.75, hh * 1.25, hh * 0.3); c.fill();
@@ -213,7 +299,8 @@ function draw(c, id, o) {
       if (o.sad) { c.strokeStyle = sp.dark; c.lineWidth = 3; c.beginPath(); c.moveTo(ex - er * 1.2, ey - er * 0.9); c.lineTo(ex + er * 0.9, ey - er * 1.5); c.stroke(); }
     }
     c.fillStyle = 'rgba(255,120,140,.45)'; c.beginPath(); c.ellipse(hw * 0.0, hh * 0.18, hh * 0.16, hh * 0.1, 0, 0, TAU); c.fill();
-    c.fillStyle = sp.dark; c.beginPath(); c.arc(hw * 0.72 * s, -hh * 0.08, Math.max(1.6, hh * 0.05), 0, TAU); c.fill();
+    if (sp.nose) { c.fillStyle = sp.nose; c.beginPath(); c.ellipse(hw * 0.82 * s, -hh * 0.06, hh * 0.11, hh * 0.09, 0, 0, TAU); c.fill(); }
+    else if (!sp.trunk) { c.fillStyle = sp.dark; c.beginPath(); c.arc(hw * 0.72 * s, -hh * 0.08, Math.max(1.6, hh * 0.05), 0, TAU); c.fill(); }
     if (mouth < 0.08) { c.strokeStyle = sp.dark; c.lineWidth = 2.5; c.beginPath(); c.moveTo(hw * 0.2 * s, hh * 0.3); c.quadraticCurveTo(hw * 0.55 * s, hh * (o.sad ? 0.3 : 0.44), hw * 0.8 * s, hh * 0.26); c.stroke(); }
   }
   c.restore();
@@ -241,7 +328,7 @@ function drawSkeleton(c, id, o) {
   c.lineJoin = 'round';
   if (!only || only === 'tail') {
     const n = Math.round(sp.tail / 11);
-    for (let i = n; i >= 1; i--) { const k = i / n, q = qp(r.t0, r.tm, r.tip, k); vert(c, q.x, q.y, lerp(7, 2.5, k), lerp(13, 3, k), -Math.PI / 2 - 0.3); }
+    for (let i = n; i >= 1; i--) { const k = i / n, q = qp(r.t0, r.tm, r.tip, k); if (sp.tailW && sp.tailW < 12) vert(c, q.x, q.y, lerp(4.5, 2.5, k), 0, 0); else vert(c, q.x, q.y, lerp(7, 2.5, k), lerp(13, 3, k), -Math.PI / 2 - 0.3); }
     if (sp.club) { c.beginPath(); c.ellipse(r.tip.x, r.tip.y, 16, 12, 0, 0, TAU); fillLine(c); }
     if (sp.spikes) for (const k of [0.84, 0.95]) { const q = qp(r.t0, r.tm, r.tip, k); tri(c, q.x, q.y, -Math.PI / 2 - 0.5, 26, 8); fillLine(c); }
   }
@@ -276,6 +363,7 @@ function drawSkeleton(c, id, o) {
     if (sp.frill) { c.beginPath(); c.ellipse(-hw * 0.42, -hh * 0.3, hh * 0.75, hh * 1.05, -0.35, 0, TAU); fillLine(c);
       c.fillStyle = 'rgba(90,70,40,.45)'; c.beginPath(); c.ellipse(-hw * 0.5, -hh * 0.45, hh * 0.25, hh * 0.4, -0.35, 0, TAU); c.fill(); }
     if (sp.crest) { c.strokeStyle = BONE_LINE; c.lineWidth = hh * 0.42 + 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(0, -hh * 0.2); c.quadraticCurveTo(-hw * 0.5, -hh * 0.9, -hw * 1.25, -hh * 1.1); c.stroke(); c.strokeStyle = BONE; c.lineWidth = hh * 0.42; c.stroke(); }
+    if (sp.tusks) { tri(c, hw * 0.22, hh * 0.28, 0.95, hh * 0.85, hh * 0.2); fillLine(c); }
     c.save(); c.translate(-hw * 0.1, hh * 0.18); c.rotate(0.22); jawShape(c, sp); fillLine(c); c.restore();
     // hodeskallen tegnes som én form uten strek imellom
     c.strokeStyle = BONE_LINE; c.lineWidth = 5; headShape(c, sp); c.stroke();
@@ -294,7 +382,7 @@ function partCenter(id, part) {
   const sp = SPECIES[id], r = rig(sp, { t: 0 });
   if (part === 'head') return { x: lerp(r.n0.x, r.hd.x, 0.75) + sp.hw * 0.25, y: lerp(r.n0.y, r.hd.y, 0.75), r: Math.max(sp.hw * 0.9, sp.neck * 0.5) };
   if (part === 'body') return { x: r.B.x, y: r.B.y - (sp.sail ? sp.bh * 0.5 : 0), r: sp.bw * 0.9 };
-  if (part === 'tail') { const q = qp(r.t0, r.tm, r.tip, 0.5); return { x: q.x, y: q.y, r: sp.tail * 0.5 }; }
+  if (part === 'tail') { const q = qp(r.t0, r.tm, r.tip, 0.5); return { x: q.x, y: q.y, r: Math.max(sp.tail * 0.5, 24) }; }
   return { x: sp.biped ? 5 : 0, y: -sp.leg * 0.45, r: Math.max(sp.leg * 0.55, sp.biped ? 30 : sp.bw * 0.6) };
 }
 
@@ -339,6 +427,18 @@ function rock(c, x, y, r, col) {
   c.moveTo(x - r, y); c.quadraticCurveTo(x - r * 1.05, y - r * 0.9, x - r * 0.3, y - r * 1.05); c.quadraticCurveTo(x + r * 0.6, y - r * 1.2, x + r * 0.95, y - r * 0.45); c.quadraticCurveTo(x + r * 1.1, y, x + r * 0.8, y); c.closePath(); c.fill();
   c.fillStyle = 'rgba(255,255,255,.25)'; c.beginPath(); c.ellipse(x - r * 0.25, y - r * 0.7, r * 0.35, r * 0.18, -0.4, 0, TAU); c.fill();
 }
+// Én gjerdestolpe med fot i (x, y), og to bord bort til neste stolpe (nx, ny) hvis den er oppgitt.
+function fencePost(c, x, y, h, nx, ny, nh) {
+  c.lineCap = 'round';
+  if (nx != null) {
+    for (const k of [0.82, 0.45]) {
+      c.strokeStyle = '#8a5a34'; c.lineWidth = Math.max(3, h * 0.17); c.beginPath(); c.moveTo(x, y - h * k); c.lineTo(nx, ny - nh * k); c.stroke();
+      c.strokeStyle = '#c98f55'; c.lineWidth = Math.max(1.5, h * 0.09); c.stroke();
+    }
+  }
+  c.strokeStyle = '#7a4a22'; c.lineWidth = Math.max(4, h * 0.2); c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - h); c.stroke();
+  c.strokeStyle = '#b57a44'; c.lineWidth = Math.max(2, h * 0.11); c.stroke();
+}
 // Himmel, sol, skyer, vulkan, åser og bakke. cam flytter landskapet sidelengs.
 function scene(c, W, H, gy, t, o) {
   o = o || {}; const cam = o.cam || 0;
@@ -362,6 +462,6 @@ function scene(c, W, H, gy, t, o) {
   c.fillStyle = gg; c.fillRect(0, gy, W, H - gy);
 }
 
-DINO.SPECIES = SPECIES; DINO.IDS = IDS; DINO.PARTS = PARTS;
-DINO.art = { draw, drawSkeleton, partCenter, bounds, rig, scene, volcano, palm, fern, rock, BONE, BONE_LINE };
+DINO.SPECIES = SPECIES; DINO.IDS = IDS; DINO.ANIMAL_IDS = ANIMAL_IDS; DINO.PARTS = PARTS;
+DINO.art = { draw, drawSkeleton, partCenter, bounds, rig, scene, volcano, palm, fern, rock, fencePost, BONE, BONE_LINE };
 })();
