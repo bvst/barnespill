@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Tegnestua</title>
+<meta name="description" content="Fem tegnespill: tegn fritt, fargelegg, trylletegn, prikk til prikk og levende tegninger.">
+<meta name="theme-color" content="#FF8A5C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tegnestua">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="home">
+  <h1>Tegnestua</h1>
+  <div id="cards"></div>
+  <button id="mute" aria-label="Lyd av eller på">🔊</button>
+  <a id="back" href="../">Alle spill</a>
+</div>
+<div id="work" hidden>
+  <div id="tools" class="bar"></div>
+  <div id="stage"></div>
+  <div id="palette" class="bar"></div>
+</div>
+<div id="fx"></div>
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/paper.js"></script>
+<script src="js/pictures.js"></script>
+<script src="js/gallery.js"></script>
+<script src="js/modes.js"></script>
+<script src="js/color.js"></script>
+<script src="js/dots.js"></script>
+<script src="js/alive.js"></script>
+<script src="js/main.js"></script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+</script>
+</body>
+</html>
