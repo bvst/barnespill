@@ -30,7 +30,7 @@ Spillene er delt i grupper, i samme rekkefølge som på forsiden.
 ### 🦖 Dinosaurer
 | Spill | Mappe | Kort om spillet |
 |---|---|---|
-| 🦴 Dyregraveren | [`dinograveren/`](dinograveren/) | Gni bort sanden og finn bein fra dinosaurer og andre dyr (løve, elefant, sjiraff, kanin …), sett skjelettet sammen, og se dyret bli levende. Mange kattedyr: løve, tiger, gepard, leopard, gaupe, snøleopard og svart panter. Parken har innhegninger med gjerder mellom: rovdyr jager planteetere og slåss med hverandre til hvert rovdyr har fått sin egen innhegning. Med et valg på forsiden kan rovdyrene også spise dyrene de får tak i. 22 dyr å finne. |
+| 🦴 Dyregraveren | [`dinograveren/`](dinograveren/) | Gni bort sanden og finn bein fra dinosaurer og andre dyr (løve, elefant, sjiraff, kanin …), sett skjelettet sammen, og se dyret bli levende. Mange kattedyr: løve, tiger, gepard, leopard, gaupe, snøleopard og svart panter. Parken har innhegninger med gjerder mellom: rovdyr jager planteetere og slåss med hverandre til hvert rovdyr har fått sin egen innhegning, og barnet kan trykke på den som skal vinne. Med et valg på forsiden kan rovdyrene også spise dyrene de får tak i. 22 dyr å finne. |
 | 🥚 Dinoegget | [`dinoegget/`](dinoegget/) | Velg et egg, bank på det så det klekkes, og gi ungen riktig mat (blader, kjøtt eller fisk) til den har vokst seg stor. |
 | 🦖 Dinotrampen | [`dinotrampen/`](dinotrampen/) | Fri lek uten mål: velg en dinosaur og tramp gjennom jungelen. Brøl, hopp, spis, plask i gjørme, spark steiner og få dinosaurunger på slep. |
 | 🌋 Dinoredderen | [`dinoredderen/`](dinoredderen/) | Hjelp dinosaurungene hjem til mamma: dra stokker over elva, flytt steiner og vekk den som sover midt i veien. |

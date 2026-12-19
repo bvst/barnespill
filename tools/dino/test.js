@@ -64,8 +64,18 @@ const PLAY = {
     await p.evaluate(() => { const g = DINO.game, d = g.park.dinos.find((d) => d.id === 'tiger'); d.zone = g.S.zone.love; }); await p.waitForTimeout(1500); await shot('slass');
     const lz = await p.evaluate(() => DINO.game.S.zone.love);
     check(await conf() === String(lz), tag + ': løve og tiger slåss i samme innhegning');
-    await apart(lz, 'tiger'); await dragTo('tiger', 14); await p.waitForTimeout(600);
-    check(await conf() === '', tag + ': fred når tigeren har fått sin egen innhegning');
+    // et trykk på løven gjør den til vinner, og tigeren hopper over gjerdet til en ledig innhegning
+    const tap = async (id) => { const q = await p.evaluate((id) => { const g = DINO.game, L = g.parkLayout(), d = g.park.dinos.find((d) => d.id === id), a = g.dinoPos(d, L), b = DINO.art.bounds(DINO.SPECIES[id]);
+      return { x: a.x + b.cx * a.s * d.dir * 0.3, y: a.y - b.h * a.s * 0.45 }; }, id); await p.mouse.click(q.x, q.y); };
+    await apart(lz, 'tiger'); await tap('love'); await p.waitForTimeout(300); await shot('vinner'); await p.waitForTimeout(1200);
+    const tz = await p.evaluate(() => DINO.game.S.zone.tiger);
+    check(tz !== lz && await conf() === '', tag + ': løven vinner når man trykker på den, og tigeren hopper til en ledig innhegning');
+    check(await p.evaluate(() => DINO.game.S.found.includes('tiger')), tag + ': taperen blir ikke spist når valget er av');
+    // med spisevalget på spiser vinneren taperen
+    await p.evaluate(() => { const g = DINO.game; g.S.eat = true; g.park.dinos.find((d) => d.id === 'gepard').zone = g.S.zone.love; }); await p.waitForTimeout(300);
+    await apart(lz, 'gepard'); await tap('love'); await p.waitForTimeout(500);
+    check(await p.evaluate(() => !DINO.game.S.found.includes('gepard') && DINO.game.S.found.includes('love')) && await conf() === '', tag + ': vinneren spiser taperen når valget er på');
+    await p.evaluate(() => { DINO.game.S.eat = false; });
     // med spisevalget på blir kaninen spist hos T. rex, og må graves fram på nytt
     await p.evaluate(() => { const g = DINO.game; g.S.eat = true; g.park.dinos.find((d) => d.id === 'kanin').zone = 0; });
     await p.waitForFunction(() => !DINO.game.S.found.includes('kanin'), null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(400); await shot('spist');
