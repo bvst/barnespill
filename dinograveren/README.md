@@ -12,6 +12,8 @@ Barnet er forsker og graver fram dinosaurer og andre dyr. Spillet passer fra omt
 3. **Levende:** skjelettet blir til et levende dyr som brøler, og spillet sier hva det heter og én ting om det.
 4. **Parken:** parken har innhegninger med gjerder mellom. Det nye dyret venter ved gjerdet med et lite merke som viser hva det spiser (🍖, 🐟 eller 🌿), og barnet drar det inn i en innhegning (eller trykker på en). Trykk på et dyr, så brøler det og spillet sier navnet. Trykk på hakken ⛏️ for å grave etter neste.
 
+Med 🏠 øverst til venstre kommer man tilbake til forsiden av spillet, der «Alle spill» står.
+
 ## Innhegningene
 - **Planteetere** kan bo sammen.
 - **Rovdyr** (kjøttetere og fiskeeteren Spinosaurus) må bo alene. Står et rovdyr sammen med planteetere, jager det dem rundt. Står to rovdyr sammen, for eksempel løven og tigeren, slåss de: de braker sammen i en støvsky og spretter fra hverandre igjen.

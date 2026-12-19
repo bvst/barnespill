@@ -189,14 +189,15 @@ function startPark() {
   K.sayAfter(say);
 }
 function parkLayout() {
-  const n = ALL.length, aw = V.W - 24 - V.safe.left - V.safe.right;
+  const n = ALL.length, barL = V.safe.left + 72, aw = V.W - barL - 12 - V.safe.right;      // hjem-knappen står til venstre for samlingen
   let barH = clamp(u() * 0.11, 50, 78);
-  const rows = aw / n < 36 ? 2 : 1, per = Math.ceil(n / rows);          // på smale skjermer står samlingen i to rader
+  const rows = aw / n < 30 ? 2 : 1, per = Math.ceil(n / rows);          // på smale skjermer står samlingen i to rader
   if (rows === 2) barH *= 0.8;
   const g = GRIDS.find((q) => q[0] === S.pens) || GRIDS[0], land = V.W >= V.H * 1.1, gc = land ? g[1] : g[2], gr = land ? g[2] : g[1];
   const barAll = barH * rows, gy = V.safe.top + barAll + 16 + (V.H - V.safe.top - barAll) * (g[0] > 3 ? 0.13 : 0.2);
   const r = clamp(u() * 0.085, 36, 60), bot = V.H - V.safe.bottom, zw = V.W / gc, zh = (bot - gy) / gr;
-  return { barH, rows, per, bw: Math.min(aw, per * barH * 1.05), gy, r, bot, gc, gr, zw, zh, n: g[0],
+  const bw = Math.min(aw, per * barH * 1.05);
+  return { barH, rows, per, bw, barX: barL + (aw - bw) / 2, gy, r, bot, gc, gr, zw, zh, n: g[0],
     bx: V.W - V.safe.right - r - 16, by: bot - r - 16, s: clamp(Math.min(zw / 520, zh / 300), 0.16, 0.8) };
 }
 function zoneRect(i, L) { return { x: (i % L.gc) * L.zw, y: L.gy + Math.floor(i / L.gc) * L.zh, w: L.zw, h: L.zh }; }
@@ -344,7 +345,7 @@ function drawPark() {
   items.sort((a, b) => a.y - b.y); for (const it of items) it.draw();
   for (let i = 0; i < L.n; i++) if (P.conf[i] && !held) { const z = zoneRect(i, L); K.emoji('❗', z.x + z.w / 2, z.y + z.h * 0.2 + Math.sin(V.t * 6) * 5, clamp(Math.min(u() * 0.07, z.h * 0.3), 24, 54)); }
   // samlingen øverst
-  const cw = L.bw / L.per, bx = V.W / 2 - L.bw / 2, by = V.safe.top + 10;
+  const cw = L.bw / L.per, bx = L.barX, by = V.safe.top + 10;
   c.fillStyle = 'rgba(255,250,240,.9)'; K.rr(bx, by, L.bw, L.barH * L.rows, L.barH / 2); c.fill();
   ALL.forEach((id, i) => {
     const x = bx + (i % L.per + 0.5) * cw, y = by + L.barH * (Math.floor(i / L.per) + 0.8), b = A.bounds(SP[id]), s = Math.min(cw * 0.82 / b.w, L.barH * 0.62 / b.h);
@@ -424,6 +425,7 @@ K.run({
   },
   draw() {
     if (scene === 'title') drawTitle(); else if (scene === 'dig') drawDig(); else if (scene === 'build') drawBuild(); else if (scene === 'alive') drawAlive(); else drawPark();
+    if (scene !== 'title') K.drawHome();
     K.drawParts();
   },
   down(x, y) {
@@ -431,7 +433,8 @@ K.run({
       if (K.soundHit(x, y)) return;
       const e = eatBtn(); if (K.hit(x, y, e.x, e.y, e.r)) { S.eat = !S.eat; save(); K.sfx.tap(); K.say(S.eat ? 'eat_on' : 'eat_off'); return; }
       K.sfx.pop(); if (S.found.length) startPark(); else { startDig(); }
-    } else if (scene === 'dig') { drag = { x, y }; scratch(x, y, x, y); }
+    } else if (K.homeHit(x, y)) go('title');
+    else if (scene === 'dig') { drag = { x, y }; scratch(x, y, x, y); }
     else if (scene === 'build') {
       const L = buildLayout(build.id); let best = null, bd = 1e9;
       for (const p of build.pieces) { if (p.placed) continue; const d = dist(x, y, p.x, p.y); if (d < Math.max(L.cw * 0.5, p.pc.r * p.sc * 1.2) && d < bd) { bd = d; best = p; } }

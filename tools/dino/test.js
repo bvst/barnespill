@@ -43,6 +43,11 @@ const PLAY = {
         return { x: a.x + b.cx * a.s * d.dir * 0.3, y: a.y - b.h * a.s * 0.45, tx: t.x + b.cx * a.s * d.dir * 0.3, ty: t.y - b.h * a.s * 0.45 }; }, [id, zone]);
       await p.mouse.move(q.x, q.y); await p.mouse.down(); await p.mouse.move(q.tx, q.ty, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(300);
     };
+    const hp = await p.evaluate(() => DINO.core.homePos());
+    await p.mouse.click(hp.x, hp.y); await p.waitForTimeout(200);
+    check(await p.evaluate(() => DINO.game.scene === 'title' && document.body.classList.contains('title')), tag + ': hjem-knappen går til forsiden av spillet');
+    await p.mouse.click(w / 2, h * 0.86); await p.waitForTimeout(500);
+    check(await p.evaluate(() => DINO.game.scene === 'park' && !!DINO.game.park.newcomer), tag + ': tilbake i parken etter forsiden');
     await shot('nytt-dyr'); await dragTo('trex', 1);
     check(await p.evaluate(() => DINO.game.S.zone.trex === 1 && !DINO.game.park.newcomer), tag + ': dyret kan dras inn i en innhegning');
     // Alle dyrene er funnet: hvert rovdyr i sin egen innhegning og planteeterne sammen, bortsett fra sebraen som står hos T. rex.
@@ -72,6 +77,10 @@ const PLAY = {
   },
   async dinoegget(p, w, h, tag, shot) {
     await p.mouse.click(w / 2, h * 0.88); await p.waitForTimeout(600); await shot('reir');
+    const hp = await p.evaluate(() => DINO.core.homePos());
+    await p.mouse.click(hp.x, hp.y); await p.waitForTimeout(200);
+    check(await p.evaluate(() => DINO.game.scene) === 'title', tag + ': hjem-knappen går til forsiden av spillet');
+    await p.mouse.click(w / 2, h * 0.88); await p.waitForTimeout(600);
     const e = await p.evaluate(() => DINO.game.eggSpot(2, DINO.game.L()));
     await p.mouse.click(e.x, e.y - e.s * 0.8); await p.waitForTimeout(1500);
     check(await p.evaluate(() => DINO.game.scene) === 'care', tag + ': valgte et egg');
@@ -95,6 +104,10 @@ const PLAY = {
   },
   async dinotrampen(p, w, h, tag, shot) {
     await p.mouse.click(w / 2, h * 0.88); await p.waitForTimeout(400); await shot('velg');
+    const hp = await p.evaluate(() => DINO.core.homePos());
+    await p.mouse.click(hp.x, hp.y); await p.waitForTimeout(200);
+    check(await p.evaluate(() => DINO.game.scene) === 'title', tag + ': hjem-knappen går til forsiden av spillet');
+    await p.mouse.click(w / 2, h * 0.88); await p.waitForTimeout(400);
     const id = { 'ipad-land': 'trex', 'phone-port': 'brachiosaurus', 'phone-land': 'spinosaurus' }[tag.split(' ')[1]] || 'trex';
     const k = await p.evaluate((id) => DINO.game.cards().find((k) => k.id === id), id);
     await p.mouse.click(k.x + k.w / 2, k.y + k.h / 2); await p.waitForTimeout(400);
