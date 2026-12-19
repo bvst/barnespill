@@ -1,6 +1,6 @@
 # Felles kode for dinosaurspillene 🦕
 
-[Dinograveren](../../dinograveren/), [Dinoegget](../../dinoegget/), [Dinotrampen](../../dinotrampen/) og [Dinoredderen](../../dinoredderen/) bruker de samme dinosaurene, lydene og den samme talen. Den felles koden ligger her og kopieres inn i hvert spill, slik at hvert spill er en selvstendig webapp som virker offline.
+[Dyregraveren](../../dinograveren/), [Dinoegget](../../dinoegget/), [Dinotrampen](../../dinotrampen/) og [Dinoredderen](../../dinoredderen/) bruker de samme dinosaurene, lydene og den samme talen. Den felles koden ligger her og kopieres inn i hvert spill, slik at hvert spill er en selvstendig webapp som virker offline.
 
 | Fil | Hva den gjør |
 |---|---|
@@ -24,7 +24,7 @@ node tools/dino/test.js [mappe-for-skjermbilder]
 Tyrannosaurus rex, Triceratops, Stegosaurus, Brachiosaurus, Ankylosaurus, Velociraptor, Parasaurolophus og Spinosaurus. De står i `SPECIES` øverst i `dino.js`, med mål, farger, hva de spiser (`blad`, `kjott` eller `fisk`) og hvor dypt de brøler. En ny dinosaur der dukker opp i alle fire spillene, men trenger også taletekster i `js/phrases.js` i hvert spill.
 
 ## De andre dyrene
-Løve, tiger, gepard, leopard, snøleopard, svart panter, gaupe, sebra, elefant, ulv, sjiraff, krokodille, neshorn og kanin står i `ANIMALS` rett under, og tegnes med den samme kroppen som dinosaurene pluss noen ekstra valg (manke, snabel, striper, flekker, ører, tynn hale …). De ligger i `DINO.ANIMAL_IDS` og brukes bare i Dinograveren; `DINO.IDS` er fortsatt bare dinosaurene, så de tre andre spillene er uendret.
+Løve, tiger, gepard, leopard, snøleopard, svart panter, gaupe, sebra, elefant, ulv, sjiraff, krokodille, neshorn og kanin står i `ANIMALS` rett under, og tegnes med den samme kroppen som dinosaurene pluss noen ekstra valg (manke, snabel, striper, flekker, ører, tynn hale …). De ligger i `DINO.ANIMAL_IDS` og brukes bare i Dyregraveren; `DINO.IDS` er fortsatt bare dinosaurene, så de tre andre spillene er uendret.
 
 ## Tale
 Barna som spiller kan ikke lese, så spillene snakker norsk. Tekstene står i `js/phrases.js` i hvert spill, og hvert spill har ett taleklipp per tekst i `voice/<nøkkel>.mp3`.

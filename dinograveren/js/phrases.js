@@ -1,5 +1,5 @@
 'use strict';
-/* Dinograveren – taletekster. Finnes voice/<nøkkel>.mp3, spilles den; ellers leser enhetens norske talesyntese teksten. */
+/* Dyregraveren – taletekster. Finnes voice/<nøkkel>.mp3, spilles den; ellers leser enhetens norske talesyntese teksten. */
 window.DINO = window.DINO || {};
 DINO.PHRASES = {
   hello: 'Hei, dinosaurforsker! Skal vi grave etter dinosaurer?',

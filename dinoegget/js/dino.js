@@ -27,7 +27,7 @@ const SPECIES = {
     bw: 76, bh: 42, tilt: 0.18, leg: 54, legW: 21, neck: 40, neckA: -0.6, neckW: 28, hw: 34, hh: 24, snout: 1.9, tail: 130, tailUp: 6, teeth: true, arms: true, sail: true, pitch: 0.75 },
 };
 const IDS = Object.keys(SPECIES);
-// Andre dyr. De brukes bare i Dinograveren (DINO.ANIMAL_IDS); DINO.IDS er fortsatt bare dinosaurene.
+// Andre dyr. De brukes bare i Dyregraveren (DINO.ANIMAL_IDS); DINO.IDS er fortsatt bare dinosaurene.
 // Ekstra valg: plain (ingen dinoflekker), tailW/tailEnd (tynn hale), tuft, ears (round, point, tuft, long, small, big),
 // mane, neckMane, stripes, patches, dots og rosettes (farge på flekkene), tear, ruff, trunk, tusks, nhorn, ossicones, nose, hoof, far (farge på beina bak), squeak.
 const ANIMALS = {

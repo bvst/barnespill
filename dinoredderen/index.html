@@ -29,6 +29,12 @@
 <script>
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    // Når en ny versjon av spillet er hentet, lastes forsiden av spillet på nytt så man ser den med en gang
+    // (bare på forsiden, så ingen blir avbrutt midt i spillet, og ikke første gang spillet lagres).
+    if (navigator.serviceWorker.controller) {
+      let done = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (!done && document.body.classList.contains('title')) { done = true; location.reload(); } });
+    }
   }
 </script>
 </body>

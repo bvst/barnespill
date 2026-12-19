@@ -4,7 +4,7 @@
 // (se index.html), så alle spillene lastes ned første gang forsiden åpnes med nett.
 // Rører bare cacher som begynner på «forside-» (og den gamle «rallypals-vN»).
 const PREFIX = 'forside-';
-const CACHE = PREFIX + 'a4f82eea1b';
+const CACHE = PREFIX + '44d075d496';
 const CORE = ['./', './index.html', './barnelas.js', './manifest.webmanifest', './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
