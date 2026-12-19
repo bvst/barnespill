@@ -1,5 +1,5 @@
 'use strict';
-/* Dinograveren – grav fram bein fra dinosaurer og andre dyr, sett sammen skjelettet og fyll dyreparken.
+/* Dyregraveren – grav fram bein fra dinosaurer og andre dyr, sett sammen skjelettet og fyll dyreparken.
    Parken har innhegninger med gjerder mellom. Rovdyr jager planteetere og slåss med andre rovdyr, så hvert
    rovdyr må ha sin egen innhegning. Med 🍖-valget på forsiden kan rovdyrene også spise dyrene de får tak i. */
 (function () {
@@ -388,7 +388,7 @@ function drawTitle() {
   // en løve og en tiger titter fram, så man ser at det er flere slags dyr å finne
   const as = clamp(u() / 900, 0.3, 0.75);
   for (const [id, x, dir] of [['love', 0.16, 1], ['tiger', 0.86, -1]]) { c.save(); c.translate(V.W * x, gy + 6); c.scale(as * dir, as); A.draw(c, id, { t: V.t, blink: (V.t % 3.1) < 0.12 }); c.restore(); }
-  K.title('Dinograveren', V.W / 2, V.safe.top + V.H * 0.14, clamp(u() * 0.13, 36, 84), '#a8571c', V.W * 0.9);
+  K.title('Dyregraveren', V.W / 2, V.safe.top + V.H * 0.14, clamp(u() * 0.13, 36, 84), '#a8571c', V.W * 0.9);
   K.emoji('⛏️', V.W / 2 + Math.sin(V.t * 2) * 6, V.safe.top + V.H * 0.27, clamp(u() * 0.09, 30, 60), Math.sin(V.t * 4) * 0.25);
   K.button(V.W / 2, V.H * 0.86 - V.safe.bottom, clamp(u() * 0.1, 40, 64), '▶', { col: '#5bbd4e', pulse: true });
   K.drawSound();

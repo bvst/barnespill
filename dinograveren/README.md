@@ -1,6 +1,8 @@
-# Dinograveren 🦴
+# Dyregraveren 🦴
 
 Del av [Barnespill](../README.md).
+
+Spillet het først Dinograveren, og mappen heter fortsatt `dinograveren/` (den kan ikke flyttes uten at installerte spill og offline-lagringen slutter å virke).
 
 Barnet er forsker og graver fram dinosaurer og andre dyr. Spillet passer fra omtrent 3–6 år, og har ingen tid og ingen måte å tape på.
 
