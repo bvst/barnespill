@@ -1,7 +1,7 @@
 // Laget av tools/dino/build.js – ikke endre her, endre i tools/dino/ og bygg på nytt.
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
 // Flere spill deler samme nettside, så den sletter bare sine egne cacher (prefiks "dinograveren-").
-const CACHE = 'dinograveren-935997052e';
+const CACHE = 'dinograveren-ffbc8ce975';
 const FILES = [
   './',
   './index.html',
@@ -30,7 +30,6 @@ const FILES = [
   './voice/eat_off.mp3',
   './voice/eat_on.mp3',
   './voice/eaten.mp3',
-  './voice/fight.mp3',
   './voice/found_ankylosaurus.mp3',
   './voice/found_brachiosaurus.mp3',
   './voice/found_elefant.mp3',
