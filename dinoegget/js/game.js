@@ -176,10 +176,11 @@ K.run({
     if (cr.phase === 'big' && !cr.roared && cr.pt > 0.5) { cr.roared = true; K.roar(SP[cr.id].pitch, 0.5); K.confetti(); K.sfx.fanfare(); K.say('big_' + cr.id); }
     if (cr.phase === 'leave') { cr.walk += dt * 6; cr.x += dt * V.W * 0.45; if (cr.pt > 2.6) startNest(); }
   },
-  draw() { if (scene === 'title') drawTitle(); else if (scene === 'nest') drawNestScene(); else drawCare(); K.drawParts(); },
+  draw() { if (scene === 'title') drawTitle(); else if (scene === 'nest') drawNestScene(); else drawCare(); if (scene !== 'title') K.drawHome(); K.drawParts(); },
   down(x, y) {
     const l = L();
     if (scene === 'title') { if (K.soundHit(x, y)) return; K.sfx.pop(); K.say('hello'); startNest(); }
+    else if (K.homeHit(x, y)) go('title');
     else if (scene === 'nest') {
       if (nest.chosen >= 0) return;
       nest.eggs.forEach((id, i) => { const e = eggSpot(i, l); if (nest.chosen < 0 && dist(x, y, e.x, e.y - e.s * 0.8) < e.s * 1.2) { nest.chosen = i; K.sfx.pop(); } });

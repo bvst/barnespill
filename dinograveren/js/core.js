@@ -257,6 +257,11 @@ function soundHit(x, y) {
   prefs.sound = muted; setMuted(!prefs.sound); save('dino_felles_v1', prefs); sfx.tap(); return true;
 }
 
+// ---------- Hjem-knapp (øverst til venstre inne i spillet): tilbake til forsiden av spillet ----------
+function homePos() { return { x: V.safe.left + 36, y: V.safe.top + 36, r: 24 }; }
+function drawHome() { const p = homePos(); button(p.x, p.y, p.r, '🏠', { col: '#fffaf0' }); }
+function homeHit(x, y) { const p = homePos(); if (!hit(x, y, p.x, p.y, p.r)) return false; sfx.pop(); stopVoice(); return true; }
+
 // ---------- Trykk og dra ----------
 let G = null;
 function pos(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
@@ -289,5 +294,5 @@ function setTitle(on) { document.body.classList.toggle('title', !!on); }
 
 DINO.core = { c, V, TAU, FONT, clamp, lerp, ease, rnd, pick, shuffle, dist, load, save, emoji, text, title, rr, button, hit,
   addPart, burst, confetti, drawParts, sfx, roar, tone, noise, say, sayAfter, stopVoice, speaking: () => !!current || queue.length > 0,
-  lastSaid: () => lastSaid, drawSound, soundHit, run, setTitle, initAudio };
+  lastSaid: () => lastSaid, drawSound, soundHit, drawHome, homeHit, homePos, run, setTitle, initAudio };
 })();

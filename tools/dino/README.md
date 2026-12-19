@@ -4,7 +4,7 @@
 
 | Fil | Hva den gjør |
 |---|---|
-| `core.js` | Lerret, trykk og dra, knapper, partikler, lydeffekter, dinosaurbrøl og avspilling av tale |
+| `core.js` | Lerret, trykk og dra, knapper, hjem-knappen (🏠 øverst til venstre, tilbake til forsiden av spillet), partikler, lydeffekter, dinosaurbrøl og avspilling av tale |
 | `dino.js` | Tegner de åtte dinosaurene og fjorten andre dyr (med kjøtt og som skjelett) og landskapet: vulkan, palmer, bregner, steiner og gjerder |
 | `build.js` | Kopierer `core.js` og `dino.js` inn i hvert spill og skriver `index.html`, `style.css`, `manifest.webmanifest`, `js/voicelist.js` og `sw.js` |
 | `test.js` | Spiller gjennom alle fire spillene på tre skjermstørrelser, og sjekker at de virker uten nett |

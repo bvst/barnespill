@@ -250,10 +250,10 @@ function drawTitle() {
 
 K.run({
   update(dt) { st += dt; if (scene === 'play') update(dt); },
-  draw() { if (scene === 'title') drawTitle(); else if (scene === 'pick') drawPick(); else drawPlay(); K.drawParts(); },
+  draw() { if (scene === 'title') drawTitle(); else if (scene === 'pick') { drawPick(); K.drawHome(); } else drawPlay(); K.drawParts(); },
   down(x, y, id) {
     if (scene === 'title') { if (K.soundHit(x, y)) return; K.sfx.pop(); go('pick'); K.say('pick'); }
-    else if (scene === 'pick') { const k = cards().find((k) => x >= k.x && x < k.x + k.w && y >= k.y && y < k.y + k.h); if (k) { K.sfx.pop(); start(k.id); } }
+    else if (scene === 'pick') { if (K.homeHit(x, y)) return go('title'); const k = cards().find((k) => x >= k.x && x < k.x + k.w && y >= k.y && y < k.y + k.h); if (k) { K.sfx.pop(); start(k.id); } }
     else {
       const B = btns();
       if (K.hit(x, y, B.roar.x, B.roar.y, B.r)) return roar();
