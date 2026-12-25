@@ -35,6 +35,6 @@ h1 { position: fixed; top: calc(env(safe-area-inset-top) + 2vh); left: 0; right:
 #back { position: fixed; left: calc(env(safe-area-inset-left) + 12px); top: calc(env(safe-area-inset-top) + 14px); font-weight: 600; font-size: 14px; color: #2b2140; text-decoration: none; background: rgba(255,255,255,.65); padding: 7px 12px; border-radius: 14px; }
 @media (orientation: portrait) {
   h1 { top: calc(env(safe-area-inset-top) + 74px); font-size: 13.5vw; }
-  #story { flex: 0 0 auto; margin: 0 20vw; }
+  #story { flex: 0 0 auto; margin: 0 calc(50vw - 92px); }
   .go { width: 19vw; }
 }

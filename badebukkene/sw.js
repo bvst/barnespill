@@ -1,7 +1,7 @@
 // Service worker: lagrer hele spillet på enheten slik at det virker uten nett.
 // Versjonen i CACHE settes av tools/cache-versions.js: kjør den fra rota når du endrer filene, slik at enhetene henter den nye versjonen.
 // Flere spill deler samme nettside, så den sletter bare sine egne cacher (prefiks "badebukkene-").
-const CACHE = 'badebukkene-2da34d82a6';
+const CACHE = 'badebukkene-2f31f60617';
 const FILES = [
   './',
   './index.html',
