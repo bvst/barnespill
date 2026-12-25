@@ -1,0 +1,17 @@
+{
+  "name": "Badebukkene",
+  "short_name": "Badebukkene",
+  "description": "Bukkene Bruse gidder ikke mer gress, og drar på badeland.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#5CC8EE",
+  "theme_color": "#5CC8EE",
+  "lang": "no",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

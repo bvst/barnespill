@@ -25,6 +25,7 @@ Spillene er delt i grupper, i samme rekkefølge som på forsiden.
 |---|---|---|
 | 🏁 Dyreløpet | [`dyrelopet/`](dyrelopet/) | To baner: Dyrebanen (gepard, kanin, bjørn, pingvin) og Kattebanen (løve, tiger, gepard, leopard). Bytt dyr underveis, samle ting og få ekstra fart. |
 | 🏎️ Bilvenner | [`rallypals/`](rallypals/) | 3D-bilspill: velg sjåfør og kjøretøy, og kjør 9 baner som blir vanskeligere – med hemmelige snarveier bak busker (fulle av hummere!), loop, kjøring på veggen, tunnel under havet og hopp over vann. |
+| 🐐 Badebukkene | [`badebukkene/`](badebukkene/) | 3D-spill der de tre bukkene Bruse drar på badeland i stedet for til seters: finn riktig badering, skli i vannsklia og fang badeender, lag kjempeplask fra stupetårnet og ha vannkrig med trollet. Spill hele fortellingen, eller én lek om gangen. |
 | ✈️ Flyskolen | [`flyskolen/`](flyskolen/) | Sett sammen og fly propellfly, passasjerfly og jagerfly: gi gass, lett, fang stjerner og land. Se hvordan vingen, propellen, jetmotoren og rorene virker. Norsk tale. |
 
 ### 🦖 Dinosaurer
